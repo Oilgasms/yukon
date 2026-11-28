@@ -40,5 +40,6 @@ window.COVERS = {
  "film:wildwood|2026": "data/covers/52449f6b609c3857.jpg",
  "film:missing link|2019": "data/covers/49bfd48362fcafc5.jpg",
  "film:dog day afternoon|1975": "data/covers/250fee4a3f590a8c.jpg",
- "film:sense and sensibility|2026": "data/covers/e652d0c3cebe80e2.jpg"
+ "film:sense and sensibility|2026": "data/covers/e652d0c3cebe80e2.jpg",
+ "film:rocky|1976": "data/covers/43d9264712657655.jpg"
 };
