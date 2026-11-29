@@ -1,12 +1,12 @@
 {
-  "ran": "2026-11-28T20:53:45.314Z",
+  "ran": "2026-11-29T08:42:04.919Z",
   "Google Sheets": "workouts.xlsx, bible.xlsx, books.xlsx",
-  "Strava": "61 activities",
-  "Letterboxd": "59 films (1 new)",
+  "Strava": "62 activities",
+  "Letterboxd": "59 films (0 new)",
   "Book lines": "10 books (none new)",
-  "Covers": "42 saved (1 new)",
-  "Weather": "-2.6°C, code 45",
-  "Commute weather": "401 days (20 refreshed)",
+  "Covers": "42 saved (0 new)",
+  "Weather": "-2.6°C, code 3",
+  "Commute weather": "401 days (21 refreshed)",
   "Bible ticks": "100 ticked (0 new, dated 2026-11-28)",
   "Cronometer": "5 days (to 2026-11-13)"
 }
