@@ -343,6 +343,20 @@ function parseNutrition(csv) {
     .filter((d) => d.kcal != null && d.kcal > 0).sort((a, b) => (a.date < b.date ? -1 : 1));
 }
 
+// Aurora: NOAA's planetary Kp index (observed, then forecast) in 3-hour blocks, so the town's
+// northern lights come out on the nights Whitehorse really has a chance of seeing them.
+async function aurora() {
+  const j = await fetch('https://services.swpc.noaa.gov/products/noaa-planetary-k-index-forecast.json').then((r) => r.json());
+  // NOAA has served this both as rows under a header row and as a list of objects; read either.
+  let rows = j;
+  if (Array.isArray(j[0])) { const h = j[0]; rows = j.slice(1).map((r) => Object.fromEntries(h.map((k, i) => [k, r[i]]))); }
+  const blocks = rows.map((r) => ({ t: String(r.time_tag || '').replace(' ', 'T').slice(0, 16) + 'Z', kp: +(r.kp ?? r.Kp), obs: String(r.observed || '') }))
+    .filter((b) => b.t.length > 10 && isFinite(b.kp)).map((b) => [b.t, Math.round(b.kp * 100) / 100, b.obs === 'observed' ? 1 : 0]);
+  if (!blocks.length) throw new Error('no Kp blocks');
+  await writeFile(new URL('aurora.js', DATA), 'window.AURORA_KP = ' + JSON.stringify({ at: new Date().toISOString(), blocks }) + ';\n');
+  return `${blocks.length} blocks, max Kp ${Math.max(...blocks.map((b) => b[1]))}`;
+}
+
 // Weather: what it's doing in Whitehorse right now, saved for when the page itself can't ask.
 async function weather() {
   const j = await fetch('https://api.open-meteo.com/v1/forecast?latitude=60.72&longitude=-135.05&current=weather_code,temperature_2m,wind_speed_10m&timezone=America%2FWhitehorse').then((r) => r.json());
@@ -434,6 +448,7 @@ await step('Covers', covers);
 await step('Weather', weather);
 await step('Commute weather', commuteWeather);
 await step('Bible ticks', bibleTicks);
+await step('Aurora', aurora);
 await step('Cronometer', cronometer);
 await writeFile(new URL('status.json', DATA), JSON.stringify(status, null, 2) + '\n');
 if (['Google Sheets', 'Strava', 'Letterboxd'].every((k) => String(status[k]).startsWith('FAILED'))) process.exit(1);

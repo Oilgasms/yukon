@@ -11505,7 +11505,7 @@
       var tx = -2.4, tz = 1.8;
       [[1.3, 1.6, 1.2], [1.0, 1.4, 2.2], [0.7, 1.2, 3.1]].forEach(function (c) { P(o, self.geo.cone6, self.mat('pine', 1), c[0], c[1], c[0], tx, c[2], tz); });
       // the advent tree: an ornament for every active day from Dec 1 to 24, and the star turns gold at 20
-      var AD = self.advent = { orns: [], tx: tx, tz: tz };
+      var AD = self.advent = { orns: [], tx: tx, tz: tz, o: o };
       for (var b = 0; b < 24; b++) { var ba = b * 2.39, lv = b % 6, br = 1.15 - lv * 0.16; var orn = P(o, self.geo.ball, self.mat(b % 3 ? 'flag' : 'lantern', b), 0.09, 0.09, 0.09, tx + Math.cos(ba) * br, 0.9 + lv * 0.38, tz + Math.sin(ba) * br); orn.visible = false; AD.orns.push(orn); }
       AD.star = P(o, self.geo.cone4, self.mat('gold'), 0.22, 0.4, 0.22, tx, 3.95, tz); AD.star.visible = false;
       AD.tin = P(o, self.geo.cone4, self.mat('stoneDark'), 0.18, 0.32, 0.18, tx, 3.9, tz);
@@ -15139,7 +15139,7 @@
   // square's benches with the paper, greet you (and each other), and are all home by dark.
   var MOUSE_NAMES = ['Mrs. Whiskers', 'Mr. Pemberton', 'Old Tom', 'Mabel', 'Bramble', 'Fennimore', 'Clementine', 'Bartholomew', 'Primrose', 'Wilfred', 'Hazel', 'Rupert'];
   var HELLOS = ['hello!', 'top of the morning!', 'lovely day for it', 'afternoon, raccoon', 'mind the bins, dear', 'oh! you startled me', 'you\u2019re new around here', 'cheerio!', 'good day to you', 'how do?'];
-  var MOUSE_CHAT = ['morning!', 'how do', 'lovely weather', 'did you hear?', 'give my best to the missus', 'quite right', 'see you at the pub'];
+  var MOUSE_CHAT = ['good morrow, neighbour!', 'hullo hullo!', '*twitches whiskers hello*', 'the hedgerow’s ever so pretty today', 'did you hear the news?', 'give my love to the little ones', 'quite right, quite right', 'see you at the Slow Pour?', 'nettle tea later?', 'mind the frost on the path', 'such a nip in the air!', 'the acorns are lovely and fat this year', '*bobs a little curtsy*', '*tips cap*', 'blackberry jam’s nearly done!', 'snug as a dormouse, me', 'fancy a crumpet?', 'off to the burrow, are you?', '*nose-boop*', 'what a day, what a day'];
   // Walk the street network from one street point to another: up each street to where it
   // branches off its parent, across, and back down.
   function streetChain(si, ti) {
@@ -15389,7 +15389,7 @@
     }
     if (today.length) {
       var e = pickOne(today), prs = prBits(e);
-      if (prs.length) { var pr = pickOne(prs); L.push('a ' + pr.name + ' PR today' + (pr.w ? ', ' + pr.w + ' lb' : '') + '! the whole street heard the bar hit the floor', 'I heard about that ' + pr.name + ' PR! strong as an ox', (pr.w ? pr.w + ' lb on the ' + pr.name + '?! ' : 'new best on the ' + pr.name + '! ') + 'they’ll be hoisting a flag over Main Street'); }
+      if (prs.length) { var pr = pickOne(prs); L.push('a ' + pr.name + ' PR today' + (pr.w ? ', ' + pr.w + ' lb' : '') + '! the whole lane heard the bar go clunk', 'I heard about that ' + pr.name + ' PR! strong as an ox', (pr.w ? pr.w + ' lb on the ' + pr.name + '?! ' : 'new best on the ' + pr.name + '! ') + 'they’ll be hoisting a flag over Main Street'); }
       if (e.prCount > 1) L.push(e.prCount + ' PRs in one session?! goodness me, save some for tomorrow');
       if (e.tonnage) L.push('moved ' + Math.round(e.tonnage).toLocaleString() + ' lb today? my back hurts just hearing it', Math.round(e.tonnage).toLocaleString() + ' lb today. that’s about ' + Math.round(e.tonnage / 0.05).toLocaleString() + ' mice, I worked it out');
       (e.groups || []).forEach(function (g) { if (LIFT_GROUP_LINES[g]) L = L.concat(LIFT_GROUP_LINES[g]); });
@@ -15399,7 +15399,7 @@
       if (gapL === 1) L.push('lifted yesterday? you’re walking a bit stiff, dear', 'how are the muscles after yesterday’s lift? sore?');
       if (gapL >= 2 && gapL < 5) L.push('no lifting since ' + (last.day || gapL + ' days ago') + '? the builders downtown are on a tea break', gapL + ' days since you lifted. the empty lots downtown are waiting, love');
       else if (gapL >= 5 && gapL < 8) L.push(gapL + ' days without lifting! the scaffolding downtown is getting rusty', 'the grizzly’s been asking where you’ve got to. ' + gapL + ' days!', 'the dumbbells are gathering dust, I hear');
-      else if (gapL >= 8) L.push('a whole ' + gapL + ' days without lifting?! the stonemasons have gone fishing', 'not a new building downtown in ' + gapL + ' days. we’re all a bit worried');
+      else if (gapL >= 8) L.push('a whole ' + gapL + ' days without lifting?! the stonemasons have gone fishing in the millpond', 'not a new building downtown in ' + gapL + ' days. we’re all a bit worried');
       var recentPR = week.filter(function (w) { return w.ago > 0 && w.e.prCount; })[0];
       if (recentPR) { var rp = pickOne(prBits(recentPR.e).concat([{ name: '' }])); L.push('still talking about that ' + (rp.name ? rp.name + ' ' : '') + 'PR ' + (recentPR.ago === 1 ? 'yesterday' : 'the other day') + '!'); }
     }
@@ -15436,7 +15436,7 @@
     if (runs.length) {
       var lr = runs.slice().sort(function (a, b) { return (b.e.km || 0) - (a.e.km || 0); })[0];
       if (lr.e.km >= 3) L.push('that ' + km1(lr.e.km) + ' km run ' + when(lr.ago) + '… how were the legs after?', 'I heard about your ' + km1(lr.e.km) + ' km ' + when(lr.ago) + '. that’s about ' + Math.round(lr.e.km * 1000 / 0.08).toLocaleString() + ' mouse-lengths');
-      if (lr.e.km >= 15) L.push(km1(lr.e.km) + ' km in one go?! I need a lie down just thinking about it');
+      if (lr.e.km >= 15) L.push(km1(lr.e.km) + ' km in one go?! I need a little lie-down in the moss just thinking about it');
       if (lr.ago > 0) L.push('how did the run go ' + when(lr.ago) + '? the deer said you looked quick');
     }
     // Riding.
@@ -15465,7 +15465,7 @@
     // Who you've been out with.
     var fr = {}; wk.forEach(function (o) { (o.e.friends || []).forEach(function (f) { fr[f] = (fr[f] || 0) + 1; }); });
     var top = Object.keys(fr).sort(function (a, b) { return fr[b] - fr[a]; })[0];
-    if (top) { L.push('you and ' + top + ' again this week! inseparable', 'how’s ' + top + '? give them my best'); if (fr[top] >= 2) L.push(fr[top] + ' outings with ' + top + ' this week. Mabel has theories'); }
+    if (top) { L.push('you and ' + top + ' again this week! inseparable', 'how’s ' + top + '? give them my best'); if (fr[top] >= 2) L.push(fr[top] + ' outings with ' + top + ' this week. Mabel has *theories* *giggles*'); }
     // Bible.
     var bib = of(wk, ['bible']).filter(function (o) { return o.e.book; });
     if (bib.length) {
@@ -15535,6 +15535,38 @@
     return l;
   };
   // ---- The Town Crier: the week in Whitehorse, as the mice would write it up ----
+  // Monday's week in review: last week (Mon–Sun) against the week before, line by line.
+  Town.prototype.weekReview = function () {
+    var s = this.st, t = this.today;
+    if (!t || !s.byDay) return null;
+    var t0 = Date.parse(t), dow = new Date(t0).getUTCDay(), mon = t0 - ((dow + 6) % 7) * 864e5;
+    function week(start) {
+      var w = { work: 0, runKm: 0, rideKm: 0, commute: 0, lift: 0, lb: 0, pr: 0, bible: 0, book: 0, film: 0, days: 0 };
+      for (var d = 0; d < 7; d++) {
+        var key = new Date(start + d * 864e5).toISOString().slice(0, 10), any = false, com = false;
+        (s.byDay[key] || []).forEach(function (e) {
+          if (e.projected || e.planned) return;
+          if (!NOT_WORKOUTS[e.kind]) { w.work++; any = true; }
+          if (e.kind === 'run') w.runKm += e.km || 0;
+          if (e.kind === 'bike' || e.kind === 'mtb' || e.kind === 'commute') w.rideKm += e.km || 0;
+          if (e.kind === 'commute') com = true;
+          if (e.kind === 'lift') { w.lift++; w.lb += e.tonnage || 0; w.pr += e.prCount || 0; }
+          if (e.kind === 'bible') w.bible += e.count || 1;
+          if (e.kind === 'book') w.book++;
+          if (e.kind === 'movie') w.film++;
+        });
+        if (any) w.days++; if (com) w.commute++;
+      }
+      return w;
+    }
+    var a = week(mon - 7 * 864e5), b = week(mon - 14 * 864e5);
+    var rows = [['Days active', 'days', 1], ['Workouts', 'work', 1], ['Run km', 'runKm', 1], ['Ride km', 'rideKm', 1], ['Commute days', 'commute', 1], ['Lifting sessions', 'lift', 1], ['Pounds moved', 'lb', 1], ['PRs', 'pr', 1], ['Bible chapters', 'bible', 1], ['Books finished', 'book', 1], ['Films', 'film', 1]]
+      .filter(function (r) { return a[r[1]] || b[r[1]]; }).map(function (r) { return { label: r[0], now: a[r[1]], before: b[r[1]] }; });
+    var up = rows.filter(function (r) { return r.now > r.before; }).length, down = rows.filter(function (r) { return r.now < r.before; }).length;
+    var line = !a.work && !a.bible ? 'A quiet week. The zombies have noticed — get out there!' : up > down + 1 ? 'Up on the week before almost everywhere. The town is buzzing.' : down > up + 1 ? 'A lighter week than the one before. Fresh start today.' : 'Steady as she goes. Consistency builds towns.';
+    var fmt = function (ms) { return new Date(ms).toLocaleDateString('en-CA', { month: 'short', day: 'numeric', timeZone: 'UTC' }); };
+    return { id: new Date(mon).toISOString().slice(0, 10), range: fmt(mon - 7 * 864e5) + ' – ' + fmt(mon - 864e5), rows: rows, line: line, days: a.days };
+  };
   Town.prototype.crier = function () {
     var s = this.st, t = this.today;
     if (!t || !s.byDay) return null;
@@ -15614,6 +15646,493 @@
     var ev = pickOne(evs), line = pickOne(NOTICED[ev.kind]);
     return line.replace('{sport}', String(ev.sport || 'a game').toLowerCase());
   };
+  // ---- the mice who know their stuff ----
+  // Each named mouse has a beat they follow closely (Pemberton the lifting, Hazel the running,
+  // Mrs. Whiskers the books…) and talks about it with the real numbers: progress over weeks, stalls,
+  // records, comparisons with last month, what's next. Some remarks run to a short conversation,
+  // and every mouse remembers when you last spoke and catches up on what you've done since.
+  var MOUSE_BEAT = {
+    'Mr. Pemberton': ['lift'], 'Bartholomew': ['records'], 'Hazel': ['run'], 'Old Tom': ['commute', 'milestone'], 'Bramble': ['ride'],
+    'Mrs. Whiskers': ['books'], 'Fennimore': ['films'], 'Mabel': ['friends', 'run'], 'Wilfred': ['streak'], 'Rupert': ['milestone'],
+    'Primrose': ['balance'], 'Clementine': ['weight', 'run'], 'Professor Quill': ['bible'], 'Mayor Fitzwilliam': ['month'],
+    'Captain Barnacle': ['streak', 'milestone'], 'Madame Zelda': ['forecast']
+  };
+  var MON3 = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  var ROAD_MARKS = [[72, 'Carcross'], [158, 'Haines Junction'], [175, 'Skagway'], [440, 'Watson Lake'], [533, 'Dawson City'], [960, 'Fairbanks'], [1240, 'Anchorage'], [2400, 'Vancouver'], [3700, 'Calgary and back']];
+  var GROUP_WORD = { post: 'posterior chain', hams: 'hamstrings' };
+  function gw(g) { return GROUP_WORD[g] || g; }
+  function md(d) { return MON3[+d.slice(5, 7) - 1] + ' ' + (+d.slice(8, 10)); }
+  function r1(x) { return Math.round(x * 10) / 10; }
+  function nf(x) { return Math.round(x).toLocaleString(); }
+  function paceStr(secPerKm) { var m = Math.floor(secPerKm / 60), s = Math.round(secPerKm % 60); if (s === 60) { m++; s = 0; } return m + ':' + (s < 10 ? '0' : '') + s; }
+  function exName(n) { return String(n || '').toLowerCase().replace(/^barbell /, '').replace(/\bdb\b/g, 'dumbbell').replace(/\s+/g, ' ').trim(); }
+  // everything the mice need, worked out once a day
+  Town.prototype.deepData = function () {
+    var s = this.st, t = this.today;
+    if (!t || !s.byDay) return null;
+    var nk = Object.keys(s.byDay).length + '|' + (s.sessions || 0) + '|' + (s.prs || 0);
+    if (this.deepC && this.deepC.t === t && this.deepC.n === nk) return this.deepC;
+    var tt = Date.parse(t), evs = [];
+    Object.keys(s.byDay).forEach(function (d) { if (d <= t && /^\d{4}-/.test(d)) (s.byDay[d] || []).forEach(function (e) { if (!e.projected && !e.planned) evs.push({ d: d, e: e, ago: Math.round((tt - Date.parse(d)) / 864e5) }); }); });
+    evs.sort(function (a, b) { return a.d < b.d ? -1 : a.d > b.d ? 1 : 0; });
+    // lifting: the top set of each exercise in each session
+    var ex = {};
+    evs.forEach(function (o) {
+      if (o.e.kind !== 'lift' || !o.e.sets) return;
+      var top = {};
+      o.e.sets.forEach(function (x) { var n = exName(x.n); if (!n || !(x.w > 0)) return; if (!top[n] || x.w > top[n].w || (x.w === top[n].w && x.r > top[n].r)) top[n] = { w: x.w, r: x.r }; });
+      Object.keys(top).forEach(function (n) { (ex[n] = ex[n] || []).push({ d: o.d, ago: o.ago, w: top[n].w, r: top[n].r, groups: o.e.groups || [] }); });
+    });
+    var C = this.deepC = { t: t, tt: tt, evs: evs, ex: ex, n: nk };
+    C.of = function (kinds, maxAgo, minAgo) { return evs.filter(function (o) { return kinds.indexOf(o.e.kind) >= 0 && (maxAgo == null || o.ago <= maxAgo) && (!minAgo || o.ago >= minAgo); }); };
+    C.when = function (o) { var a = o.ago; return a === 0 ? 'today' : a === 1 ? 'yesterday' : a < 7 ? 'on ' + WEEKDAY[new Date(Date.parse(o.d)).getUTCDay()] : 'on ' + md(o.d); };
+    // this month so far, and last month up to the same day
+    var dom = +t.slice(8, 10), m0 = t.slice(0, 7), pm = new Date(Date.UTC(+t.slice(0, 4), +t.slice(5, 7) - 2, 1)).toISOString().slice(0, 7);
+    C.mtd = function (kinds) { return evs.filter(function (o) { return kinds.indexOf(o.e.kind) >= 0 && o.d.slice(0, 7) === m0; }); };
+    C.pmtd = function (kinds) { return evs.filter(function (o) { return kinds.indexOf(o.e.kind) >= 0 && o.d.slice(0, 7) === pm && +o.d.slice(8, 10) <= dom; }); };
+    C.ytd = function (kinds) { return evs.filter(function (o) { return kinds.indexOf(o.e.kind) >= 0 && o.d.slice(0, 4) === t.slice(0, 4); }); };
+    C.sum = function (list, f) { return list.reduce(function (a, o) { return a + (+o.e[f || 'km'] || 0); }, 0); };
+    C.workKinds = Object.keys(evs.reduce(function (a, o) { if (!NOT_WORKOUTS[o.e.kind]) a[o.e.kind] = 1; return a; }, {}));
+    return C;
+  };
+  // the conversation for a mouse's beat: an array of 1–3 lines, or null if there's nothing to say
+  Town.prototype.beatTalk = function (beat, m) {
+    var C = this.deepData(); if (!C) return null;
+    var s = this.st, self = this, O = [];
+    function add() { O.push([].slice.call(arguments).filter(Boolean)); }
+    if (beat === 'lift') {
+      var names = Object.keys(C.ex).filter(function (n) { return C.ex[n].length >= 3 && C.ex[n][C.ex[n].length - 1].ago <= 21; });
+      names.forEach(function (n) {
+        var H = C.ex[n], last = H[H.length - 1], win = H.filter(function (h) { return h.ago <= 70; }), first = win[0];
+        if (win.length >= 3 && last.w > first.w) add('your ' + n + ': ' + first.w + ' → ' + last.w + ' lb since ' + md(first.d) + '. that’s ' + r1(last.w - first.w) + ' lb in ' + Math.max(1, Math.round((Date.parse(last.d) - Date.parse(first.d)) / 6048e5)) + ' weeks!', 'keep that slope and ' + (function () { var st = last.w < 60 ? 2.5 : 5, gain = Math.min((last.w - first.w) / Math.max(1, win.length - 1) * 3, last.w * 0.08); return Math.max(last.w + st, Math.round((last.w + gain) / st) * st); })() + ' isn’t far off');
+        var l3 = H.slice(-3);
+        if (l3.length === 3 && l3.every(function (h) { return h.w === last.w; }) && (Date.parse(last.d) - Date.parse(l3[0].d)) >= 10 * 864e5) {
+          var best = l3.reduce(function (a, h) { return Math.max(a, h.r || 0); }, 0);
+          add(last.w + ' lb on the ' + n + ' three sessions running now, since ' + md(l3[0].d) + '.', best >= 8 ? 'you got ' + best + ' reps last time. that’s your body asking for ' + (last.w + 5) + ', dear' : 'try ' + (last.w + 5) + ' next time and take whatever reps come. stalls break from the top');
+        }
+      });
+      // a muscle group gone quiet
+      var gl = {}; C.of(['lift'], 60).forEach(function (o) { (o.e.groups || []).forEach(function (g) { if (gl[g] == null || o.ago < gl[g].ago) gl[g] = o; }); });
+      Object.keys(gl).forEach(function (g) { if (g !== 'full' && gl[g].ago >= 10 && gl[g].ago <= 45) add('no ' + gw(g) + ' since ' + md(gl[g].d) + ' — ' + gl[g].ago + ' days.', 'the rest of you is skipping ahead of your ' + gw(g) + ', love. give it a day this week'); });
+      // this week's heaviest set and how the week compares
+      var wk = C.of(['lift'], 6), top = null;
+      wk.forEach(function (o) { (o.e.sets || []).forEach(function (x) { if (x.w > 0 && (!top || x.w > top.w)) top = { w: x.w, r: x.r, n: exName(x.n), o: o }; }); });
+      if (top) add(top.w + ' × ' + top.r + ' on the ' + top.n + ' ' + C.when(top.o) + '. heaviest thing you’ve picked up all week');
+      var lbW = C.sum(wk, 'tonnage'), base = C.sum(C.of(['lift'], 34, 7), 'tonnage') / 4;
+      if (lbW && base) { var pc = Math.round((lbW / base - 1) * 100); add(nf(lbW) + ' lb moved this week, ' + (pc >= 0 ? pc + '% above' : -pc + '% below') + ' your usual ' + nf(base) + '.', pc >= 15 ? 'big week. eat well and sleep long, the gains happen in bed' : pc <= -25 ? 'a lighter week does no harm. come back hungry' : null); }
+    }
+    if (beat === 'records') {
+      ['squat', 'bench', 'deadlift', 'ohp'].forEach(function (k) {
+        var re = { squat: /squat/, bench: /bench press/, deadlift: /^(conventional )?deadlift|^deadlift/, ohp: /overhead press|^ohp|military/ }[k];
+        var best = null; Object.keys(C.ex).forEach(function (n) { if (!re.test(n) || /single|split|goblet|db|dumbbell|incline|romanian|rdl/.test(n)) return; C.ex[n].forEach(function (h) { if (!best || h.w > best.w) best = { w: h.w, d: h.d, ago: h.ago, n: n }; }); });
+        if (!best) return;
+        if (best.ago <= 10) add('a fresh ' + best.w + ' lb ' + best.n + ' record on the anvil, forged ' + md(best.d) + '!', 'I’ve hung it over the forge. still warm');
+        else add('your ' + best.n + ' record of ' + best.w + ' lb was forged ' + md(best.d) + ' — ' + best.ago + ' days ago.', best.ago > 35 ? 'that iron’s gone cold. shall we warm it up together for ' + (best.w + 5) + '?' : 'still hot. one more good session and we strike again');
+      });
+      var prM = C.sum(C.mtd(['lift']), 'prCount'), prP = C.sum(C.pmtd(['lift']), 'prCount');
+      if (prM) add(prM + ' PRs so far this month' + (prP ? ' (' + prP + ' by this point last month)' : '') + '. I’m running out of iron for the plaques');
+    }
+    if (beat === 'run') {
+      var runs = C.of(['run'], 120).filter(function (o) { return o.e.km > 1 && o.e.secs; });
+      if (runs.length) {
+        var lr = runs[runs.length - 1], pace = lr.e.secs / lr.e.km, avg = runs.reduce(function (a, o) { return a + o.e.secs; }, 0) / runs.reduce(function (a, o) { return a + o.e.km; }, 0);
+        var d = Math.round(avg - pace);
+        add('your last run: ' + r1(lr.e.km) + ' km ' + C.when(lr) + ' at ' + paceStr(pace) + '/km' + (lr.e.elev > 80 ? ', with ' + Math.round(lr.e.elev) + ' m of climbing' : '') + '.', Math.abs(d) >= 8 ? (d > 0 ? d + ' seconds a km quicker than your usual ' + paceStr(avg) + '. lovely' : 'a gentle bit slower than your usual ' + paceStr(avg) + (lr.e.friends && lr.e.friends.length ? ', but you had ' + lr.e.friends[0] + ' to chat to' : ' — easy days are good for the heart')) : 'right on your usual cosy ' + paceStr(avg) + '. steady as a metronome');
+        if (lr.ago >= 5) add(lr.ago + ' days since you last ran, dear.', 'even a wee 3 km would keep your legs remembering how');
+        var lng = runs.slice().sort(function (a, b) { return b.e.km - a.e.km; })[0];
+        if (lng.e.km >= 10) add('the long one was ' + r1(lng.e.km) + ' km ' + C.when(lng) + ' — ' + paceStr(lng.e.secs / lng.e.km) + '/km' + (lng.e.elev > 150 ? ' over ' + Math.round(lng.e.elev) + ' m of hills' : '') + '.', 'I still tell the other mice about that one');
+      }
+      var km = C.sum(C.mtd(['run'])), pkm = C.sum(C.pmtd(['run']));
+      if (!km && pkm) add('no running yet this month. by now last month you’d done ' + r1(pkm) + ' km.', 'a short one this week? the trails miss you');
+      else if (km) add(r1(km) + ' km of running so far this month. at this point last month you had ' + r1(pkm) + '.', km > pkm ? 'ahead of the pace! the deer are worried' : 'plenty of month left to catch up');
+      var yk = C.sum(C.ytd(['run'])); if (yk > 20) { var nx = Math.ceil((yk + 1) / 50) * 50; add(r1(yk) + ' km run this year. ' + r1(nx - yk) + ' more and it’s ' + nx + '.'); }
+    }
+    if (beat === 'commute') {
+      var cm = C.of(['commute']), days = {}; cm.forEach(function (o) { days[o.d] = 1; });
+      var tot = C.sum(cm), nd = Object.keys(days).length;
+      if (nd) {
+        var past = ROAD_MARKS.filter(function (r) { return r[0] <= tot; }).pop(), next = ROAD_MARKS.filter(function (r) { return r[0] > tot; })[0];
+        add(nd + ' commutes, ' + nf(tot) + ' km all told.', (past ? 'that’s past ' + past[1] + ' already. ' : '') + (next ? nf(next[0] - tot) + ' km more and you’d have ridden to ' + next[1] : 'you could’ve ridden anywhere by now'));
+        var mdays = {}; C.mtd(['commute']).forEach(function (o) { mdays[o.d] = 1; }); var pdays = {}; C.pmtd(['commute']).forEach(function (o) { pdays[o.d] = 1; });
+        var mdn = Object.keys(mdays).length; add(mdn + (mdn === 1 ? ' day' : ' days') + ' on the bike to work this month, ' + Object.keys(pdays).length + ' by this point last month.');
+      }
+      var cold = this.coldRides ? this.coldRides() : [];
+      if (cold.length) {
+        var cw = cold.slice().sort(function (a, b) { return a.t - b.t; })[0], below = cold.filter(function (c) { return c.t <= -20; }).length, last = cold[cold.length - 1];
+        add('coldest ride in: ' + Math.round(cw.t) + '°C on ' + md(cw.date) + '. I was there. well, I was tucked up in bed under three quilts, but I heard', below ? below + ' commutes at minus twenty or worse. the old-timers by the stove can’t stop talking about it' : null);
+        if (last && (C.tt - Date.parse(last.date)) / 864e5 <= 2) add('it was ' + Math.round(last.t) + '°C when you rode in ' + (last.date === C.t ? 'this morning' : md(last.date)) + '.', last.t <= -25 ? 'that’s not a commute, that’s a grand adventure! *wraps you in a scarf*' : last.t <= -15 ? 'proper brave riding, that. warm your paws by the fire' : 'practically a spring picnic');
+      }
+    }
+    if (beat === 'ride') {
+      var rd = C.of(['bike', 'mtb'], 120);
+      if (rd.length) {
+        var lt = rd[rd.length - 1], el = C.sum(rd.filter(function (o) { return o.ago <= 30; }), 'elev');
+        add('last ride ' + C.when(lt) + ': ' + r1(lt.e.km) + ' km' + (lt.e.label && !/^(Morning|Afternoon|Evening|Lunch|Night) Ride$/.test(lt.e.label) ? ', “' + lt.e.label + '”' : '') + (lt.e.friends && lt.e.friends.length ? ' with ' + lt.e.friends.join(' and ') : '') + '.', el > 200 ? nf(el) + ' m of climbing on the bike this past month. my turnip patch is ever so much flatter' : null);
+        var mt = C.of(['mtb'], 60); if (mt.length >= 2) add(mt.length + ' fat-bike rides since ' + md(mt[0].d) + '. the trails are packed down soft as a quilt for you');
+      }
+      var rk = C.sum(C.ytd(['bike', 'mtb', 'commute'])); if (rk > 50) { var n2 = Math.ceil((rk + 1) / 100) * 100; add(nf(rk) + ' km on two wheels this year.', nf(n2 - rk) + ' to ' + nf(n2) + '. I’ll plant a little seed for every one'); }
+    }
+    if (beat === 'books') {
+      var bk = C.of(['book']);
+      if (bk.length) {
+        var lb = bk[bk.length - 1], since = lb.ago, rv = String(lb.e.review || '').replace(/\s+/g, ' ').trim();
+        var snip = rv ? rv.split(' ').slice(0, 9).join(' ') + (rv.split(' ').length > 9 ? '…' : '') : '';
+        add('“' + lb.e.title + '”' + (lb.e.author ? ' by ' + lb.e.author : '') + (lb.e.stars ? ', ' + lb.e.stars + ' stars' : '') + '.', snip ? 'you wrote “' + snip + '”. I’ve been thinking about it over my cocoa' : null);
+        if (since >= 14) add(since + ' days since you finished a book, dear.', since >= 30 ? 'the library candles are burning low. even a little one would do' : 'what are you reading now? *settles in with knitting* tell me everything');
+        var yb = C.ytd(['book']), pg = C.sum(yb, 'pages'), doy = Math.max(1, Math.round((C.tt - Date.UTC(+C.t.slice(0, 4), 0, 1)) / 864e5) + 1);
+        if (yb.length >= 2) add(yb.length + ' books and ' + nf(pg) + ' pages this year.', 'at this pace that’s ' + Math.round(yb.length / doy * 365) + ' by New Year’s Eve' + (pg ? ', about ' + Math.round(pg / doy) + ' pages a day' : ''));
+        var fav = yb.filter(function (o) { return o.e.stars >= 4.5; }); if (fav.length) { var f0 = pickOne(fav); add('your best this year? I’d say “' + f0.e.title + '”. ' + f0.e.stars + ' stars, finished ' + md(f0.d) + '.'); }
+      }
+    }
+    if (beat === 'films') {
+      var fl = C.of(['movie']);
+      if (fl.length) {
+        var lf = fl[fl.length - 1], rw = String(lf.e.review || '').replace(/\s+/g, ' ').trim();
+        add(lf.e.title + (lf.e.year ? ' (' + lf.e.year + ')' : '') + ' ' + C.when(lf) + (lf.e.stars != null ? ', ' + lf.e.stars + ' stars' : '') + '.', rw ? 'and you wrote “' + rw.split(' ').slice(0, 8).join(' ') + (rw.split(' ').length > 8 ? '…' : '') + '”. I’ve pinned it to my easel' : 'no review? a painter always signs the corner, you know');
+        var y = C.ytd(['movie']).filter(function (o) { return o.e.stars != null; });
+        if (y.length >= 3) { var av = y.reduce(function (a, o) { return a + +o.e.stars; }, 0) / y.length, hi = y.slice().sort(function (a, b) { return b.e.stars - a.e.stars; })[0]; add(y.length + ' films this year, averaging ' + r1(av) + ' stars.', 'top of the pile: ' + hi.e.title + ', ' + hi.e.stars + ' stars'); }
+      }
+    }
+    if (beat === 'friends') {
+      var seen = {}; C.evs.forEach(function (o) { (o.e.friends || []).forEach(function (f) { var r = seen[f] = seen[f] || { n: 0, m: 0, last: o }; r.n++; if (o.ago <= 30) r.m++; r.last = o; }); });
+      var fs = Object.keys(seen);
+      var topM = fs.filter(function (f) { return seen[f].m; }).sort(function (a, b) { return seen[b].m - seen[a].m; })[0];
+      if (topM) { var lo = seen[topM].last; add('you and ' + topM + ': ' + seen[topM].m + ' times this past month, last ' + C.when(lo) + (lo.e.label ? ' (' + String(lo.e.label).toLowerCase() + ')' : '') + '.', seen[topM].m >= 3 ? '*giggles behind paw* I’m not saying anything. I’m just saying' : null); }
+      fs.filter(function (f) { return seen[f].n >= 3 && seen[f].last.ago >= 21 && seen[f].last.ago <= 75; }).forEach(function (f) { add('haven’t seen you out with ' + f + ' since ' + md(seen[f].last.d) + '.', 'that’s ' + seen[f].last.ago + ' days! you used to be two peas in a pod. send them a little note, dear heart'); });
+    }
+    if (beat === 'streak') {
+      var act = {}; C.evs.forEach(function (o) { if (!NOT_WORKOUTS[o.e.kind]) act[o.d] = 1; });
+      var cur = 0; for (var i = 0; i < 400; i++) { var k = new Date(C.tt - i * 864e5).toISOString().slice(0, 10); if (act[k]) cur++; else if (i > 0) break; }
+      var best = s.bestStreak || 0;
+      if (cur >= 2) add(cur + ' days in a row now.', best > cur ? best + ' is your record. ' + (best - cur) + ' more and you’ve matched it' : 'that’s your longest ever! I’m telling the whole harbour');
+      var a30 = 0, p30 = 0; for (var j = 0; j < 60; j++) { var k2 = new Date(C.tt - j * 864e5).toISOString().slice(0, 10); if (act[k2]) { if (j < 30) a30++; else p30++; } }
+      add('active ' + a30 + ' of the last 30 days, against ' + p30 + ' the 30 before.', a30 > p30 ? 'the tide’s coming in, sailor' : a30 < p30 ? 'the tide goes out before it comes back in, shipmate. no fretting' : 'steady seas');
+    }
+    if (beat === 'milestone') {
+      var yr = C.t.slice(0, 4), wkN = C.evs.filter(function (o) { return o.d.slice(0, 4) === yr && !NOT_WORKOUTS[o.e.kind]; }).length;
+      var rn = Math.ceil((wkN + 1) / 50) * 50; add(wkN + ' workouts logged this year.', (rn - wkN) + ' more and it’s ' + rn + '. I’ve got a nugget set aside for the occasion');
+      var ch = C.sum(C.ytd(['bible']), 'count'); if (ch > 10) { var rc = Math.ceil((ch + 1) / 100) * 100; add(nf(ch) + ' Bible chapters read this year.', (rc - ch) + ' to go till ' + rc); }
+      var lbT = s.tonnage || 0; if (lbT > 10000) { var rt = Math.ceil((lbT + 1) / 250000) * 250000; add(nf(lbT) + ' lb lifted all told.', nf(rt - lbT) + ' lb more and you’ll have shifted ' + nf(rt) + '. that’s a lot of gold dust'); }
+    }
+    if (beat === 'balance') {
+      var mob = C.of(['mobility', 'pilates', 'stretch', 'yoga']);
+      if (mob.length) { var lm = mob[mob.length - 1]; add('last stretch was ' + C.when(lm) + '.', lm.ago >= 7 ? lm.ago + ' days! hips get tight as a garden hose in winter. ten minutes tonight?' : 'your hips thank you. so do my snowdrops'); }
+      var grp = {}; C.of(['lift'], 30).forEach(function (o) { (o.e.groups || []).forEach(function (g) { grp[g] = (grp[g] || 0) + 1; }); });
+      var gk = Object.keys(grp).sort(function (a, b) { return grp[b] - grp[a]; });
+      if (gk.length >= 3) add('this month’s garden: ' + gk.map(function (g) { return gw(g) + ' ' + grp[g]; }).join(', ') + '.', 'the ' + gw(gk[gk.length - 1]) + ' bed needs watering, I think');
+    }
+    if (beat === 'weight') {
+      var wt = C.of(['weight']).filter(function (o) { return +o.e.value > 0; });
+      if (wt.length >= 2) {
+        var lw = wt[wt.length - 1], ref = wt.filter(function (o) { return o.ago >= lw.ago + 21; }).pop() || wt[0], dw = r1(lw.e.value - ref.e.value);
+        add(lw.e.value + ' lb on the scales ' + C.when(lw) + '. ' + (dw === 0 ? 'same as ' + md(ref.d) : (dw > 0 ? 'up ' : 'down ') + Math.abs(dw) + ' lb since ' + md(ref.d)) + '.', dw > 0 && C.sum(C.of(['lift'], 30), 'prCount') >= 3 ? 'with ' + C.sum(C.of(['lift'], 30), 'prCount') + ' PRs this month, I’d call that muscle. have a warm roll, sweetpea' : 'the scales only tell a wee bit of the story, love');
+        if (lw.ago >= 10) add('not been on the King’s Scales since ' + md(lw.d) + '.', 'pop by the statue when you can. no fussing, only fresh bread');
+      }
+    }
+    if (beat === 'bible') {
+      var bb = C.of(['bible']).filter(function (o) { return o.e.planDate; }), lbb = bb[bb.length - 1];
+      if (lbb) {
+        var lag = Math.round((Date.parse(lbb.d) - Date.parse(lbb.e.planDate)) / 864e5), behind = Math.round((C.tt - Date.parse(lbb.e.planDate)) / 864e5);
+        if (behind >= 2) add('M’Cheyne has you on ' + md(C.t) + '; your last reading was ' + md(lbb.e.planDate) + '’s ' + lbb.e.label + '. ' + behind + ' days behind.', 'double up, eight chapters a day, and you’re caught up in ' + behind + ' days. or simply skip ahead. the plan is there to serve you, dear, not the other way round');
+        else add('right on M’Cheyne’s schedule: ' + lbb.e.label + ' ' + C.when(lbb) + '.', 'four chapters a day, a year through. a fine and gentle discipline');
+        if (lag >= 1 && behind < 2) add('you caught up ' + lag + ' day' + (lag > 1 ? 's' : '') + ' of readings ' + C.when(lbb) + '. well done');
+      }
+      var cm2 = C.sum(C.mtd(['bible']), 'count'), cp2 = C.sum(C.pmtd(['bible']), 'count');
+      if (cm2 || cp2) add(cm2 + ' chapters so far this month; ' + cp2 + ' by this point last month.');
+    }
+    if (beat === 'month' || beat === 'forecast') {
+      var wn = C.evs.filter(function (o) { return o.d.slice(0, 7) === C.t.slice(0, 7) && !NOT_WORKOUTS[o.e.kind]; }).length, wp = 0;
+      C.workKinds.forEach(function (k) { wp += C.pmtd([k]).length; });
+      var dom = +C.t.slice(8, 10), mname = MON3[+C.t.slice(5, 7) - 1];
+      if (beat === 'month') {
+        add('the Mayor’s report: ' + dom + ' day' + (dom > 1 ? 's' : '') + ' into ' + mname + ', ' + wn + ' workouts, ' + r1(C.sum(C.mtd(['run']))) + ' km run, ' + r1(C.sum(C.mtd(['bike', 'mtb', 'commute']))) + ' km ridden.', 'last month at this point: ' + wp + ' workouts. ' + (wn >= wp ? 'the council is tickled pink' : 'the council remains ever so hopeful'));
+        var lifts = C.mtd(['lift']); if (lifts.length) add(lifts.length + (lifts.length === 1 ? ' lifting session' : ' lifting sessions') + ' this month, ' + nf(C.sum(lifts, 'tonnage')) + ' lb, ' + C.sum(lifts, 'prCount') + ' PRs. I’ll have it read into the minutes');
+      } else {
+        var dim = new Date(Date.UTC(+C.t.slice(0, 4), +C.t.slice(5, 7), 0)).getUTCDate(), proj = Math.round(wn / dom * dim);
+        add('the cards say… ' + proj + ' workouts by the end of ' + mname + '.', proj >= wp * dim / Math.max(1, dom) ? 'more than last month. the cards are hardly ever wrong, darling' : 'unless you change your fate. you can, little one, you can');
+        var stall = Object.keys(C.ex).filter(function (n) { var H = C.ex[n]; return H.length >= 3 && H[H.length - 1].ago <= 14 && H.slice(-3).every(function (h) { return h.w === H[H.length - 1].w; }); })[0];
+        if (stall) add('I see… a ' + stall + ' in your future. ' + (C.ex[stall][C.ex[stall].length - 1].w + 5) + ' pounds of it.', 'the spirits are ever so clear on this, petal');
+        var rk2 = C.sum(C.ytd(['bike', 'mtb', 'commute'])), doy2 = Math.max(1, Math.round((C.tt - Date.UTC(+C.t.slice(0, 4), 0, 1)) / 864e5) + 1), lastOct = C.ytd(['bike', 'mtb', 'commute']).filter(function (o) { return o.ago <= 30; });
+        if (lastOct.length >= 4) { var perDay = C.sum(lastOct) / 30, eoy = Math.round(rk2 + perDay * (365 - doy2)); add('the crystal ball shows ' + nf(eoy) + ' km on the bike by New Year’s Eve.', 'if the snow is kind to us'); }
+      }
+    }
+    try { this.moreTalk(beat, C, add); } catch (e) {}
+    if (!O.length) return null;
+    // never the same thing twice running, for any mouse
+    var said = this.beatSaid || (this.beatSaid = []), fresh = O.filter(function (c) { return said.indexOf(c[0]) < 0; });
+    var pick = pickOne(fresh.length ? fresh : O); said.push(pick[0]); if (said.length > 40) said.shift();
+    return pick;
+  };
+  // "since I last saw you…": each named mouse remembers the day you last spoke
+  var CHAT_KEY = 'fittertown:chats';
+  Town.prototype.catchUp = function (m) {
+    if (!m || !m.name) return null;
+    var C = this.deepData(); if (!C) return null;
+    var memo = {}; try { memo = JSON.parse(localStorage.getItem(CHAT_KEY) || '{}'); } catch (e) {}
+    var lastD = memo[m.name];
+    memo[m.name] = C.t; try { localStorage.setItem(CHAT_KEY, JSON.stringify(memo)); } catch (e) {}
+    if (!lastD || lastD >= C.t) return null;
+    var gap = Math.round((C.tt - Date.parse(lastD)) / 864e5); if (gap < 2 || gap > 60) return null;
+    var since = C.evs.filter(function (o) { return o.d > lastD; }), work = since.filter(function (o) { return !NOT_WORKOUTS[o.e.kind]; });
+    var bits = [], rk = C.sum(since.filter(function (o) { return o.e.kind === 'run'; })), bk = C.sum(since.filter(function (o) { return /bike|mtb|commute/.test(o.e.kind); })), prs = C.sum(since, 'prCount');
+    var books = since.filter(function (o) { return o.e.kind === 'book'; }), films = since.filter(function (o) { return o.e.kind === 'movie'; }), ch = C.sum(since.filter(function (o) { return o.e.kind === 'bible'; }), 'count');
+    if (work.length) bits.push(work.length + ' workout' + (work.length > 1 ? 's' : ''));
+    if (rk) bits.push(r1(rk) + ' km run');
+    if (bk) bits.push(r1(bk) + ' km ridden');
+    if (prs) bits.push(prs + ' PR' + (prs > 1 ? 's' : ''));
+    if (ch) bits.push(ch + ' Bible chapter' + (ch > 1 ? 's' : ''));
+    if (books.length) bits.push('“' + books[books.length - 1].e.title + '” finished');
+    if (films.length) bits.push(films.length + ' film' + (films.length > 1 ? 's' : ''));
+    var whenS = gap < 7 ? WEEKDAY[new Date(Date.parse(lastD)).getUTCDay()] : md(lastD);
+    if (!bits.length) return pickOne([['haven’t seen you since ' + whenS + '!', 'and the hedgerow’s been ever so quiet since. are you alright, dear heart?'], ['there you are! not a peep since ' + whenS + '.', 'we were about to send Minto out with a lantern to find you'], [whenS + ' was the last I saw of you.', 'rest is good for the soul. but we did miss you, hmm?']]);
+    var list = bits.length > 1 ? bits.slice(0, -1).join(', ') + ' and ' + bits[bits.length - 1] : bits[0];
+    return [pickOne(['last time we spoke was ' + whenS + '. since then: ' + list + '!', 'since ' + whenS + '? ' + list + '! I’ve been keeping count', 'you’ve been busy since ' + whenS + ': ' + list + '.', 'well! ' + list + ' since I saw you ' + whenS + '.']), work.length >= gap ? 'more than one a day! *fans self with a leaf*' : work.length >= gap / 2 ? 'that’s a lovely steady trot, that' : null].filter(Boolean);
+  };
+  var MOUSE_ACT = {
+    'Mrs. Whiskers': ['*peers over her spectacles*', '*sets down her knitting*', '*pats your paw*'],
+    'Mr. Pemberton': ['*flexes*', '*does a little lunge*', '*adjusts his singlet*'],
+    'Old Tom': ['*puffs on his pipe*', '*leans on his cane*', '*squints at the sky*'],
+    'Mabel': ['*leans in close*', '*taps her nose*', '*fluffs her bow*'],
+    'Bramble': ['*chews a stalk of hay*', '*wipes muddy paws on overalls*'],
+    'Fennimore': ['*tilts his beret*', '*twirls his brush*'],
+    'Clementine': ['*dusts flour off her paws*', '*hugs her basket*'],
+    'Bartholomew': ['*wipes soot off his nose*', '*leans on his hammer*'],
+    'Primrose': ['*sniffs a flower*', '*waters something invisible*'],
+    'Professor Quill': ['*adjusts his spectacles*', '*consults a tiny notebook*'],
+    'Captain Barnacle': ['*salutes*', '*peers through his spyglass*'],
+    'Madame Zelda': ['*waves her paws mysteriously*', '*gazes into a teacup*'],
+    'Mayor Fitzwilliam': ['*straightens his chain of office*', '*clears his throat importantly*']
+  };
+  var ANY_ACT = ['*twitches whiskers*', '*swishes tail*', '*nose wiggle*', '*ears perk up*', '*bounces on tiptoes*'];
+  var COZY_OPEN = ['ooh! ', 'guess what, dear heart? ', 'I was counting on my toes, and… ', 'a little bird told me: ', 'by my whiskers! ', 'fancy this: ', 'oh, I meant to say! ', 'would you believe it? ', 'now, between you and me: ', 'I wrote it in my little book: ', 'oh my stars! ', 'listen, listen! '];
+  function cozy(line, name) {
+    if (/^\*/.test(line)) return line;
+    var r = Math.random();
+    if (r < 0.35) return pickOne((MOUSE_ACT[name] || []).concat(ANY_ACT)) + ' ' + line;
+    if (r < 0.8 && /^([0-9-]|your |the sheet|last |no |next |this |over |by my|you |it’s )/.test(line)) return pickOne(COZY_OPEN) + line;
+    return line;
+  }
+  // say a short conversation, one line after another, as long as you stay to listen
+  Town.prototype.sayChat = function (lines, g, yOff, name) {
+    var self = this, at = 0;
+    if (lines.length) lines = [cozy(lines[0], name)].concat(lines.slice(1));
+    lines.forEach(function (l, i) {
+      var dur = Math.max(3.2, Math.min(7, l.length / 13));
+      if (!i) self.say(l, g, yOff, dur);
+      else setTimeout(function () {
+        var P = self.player && self.player.g;
+        if (!g.visible || !P || Math.hypot(P.position.x - g.position.x, P.position.z - g.position.z) > 4.5) return;
+        self.say(l, g, yOff, dur);
+      }, at * 1000);
+      at += dur + 0.3;
+    });
+    return at;
+  };
+  // ---- heaps more to talk about: extra lines on every beat, new beats (sport, the outdoors, the
+  // dogs, the plan, your habits, the pub, the weather, Jo), and each mouse's own way of signing off ----
+  var SIGN_OFF = {
+    'Mr. Pemberton': ['*flexes a very small bicep*', 'chalk on your paws, courage in your heart!', 'I lifted a whole walnut this morning. two-pawed', 'protein, dear heart. and a nice cup of tea', 'rest days are when the muscles grow, like mushrooms after rain', 'breathe in on the way down, out on the way up. there’s a good raccoon', 'I tell everyone down the lane you’re my training partner. hope that’s alright', 'my little singlet salutes you!'],
+    'Bartholomew': ['strike while the iron’s warm, little one!', 'I’ll keep the forge glowing for you', 'every record’s just a heavier horseshoe, I always say', 'hammer, anvil and a brave heart. that’s all a smith needs', 'mind your back, now. *pats your paw with a sooty mitten*', 'I’ve a horseshoe here with your name on it. for luck'],
+    'Old Tom': ['*puffs pipe thoughtfully* in my day we walked uphill to the burrow. both ways', 'young ones and their bicycles. *chuckles*', 'mind the ice on the bridge, sprout', 'I’ll put another log on the stove for you', 'cold keeps your whiskers honest, I always say', 'back in the long winter of ’98 the snow came up to the chimneys. we tunnelled to each other’s doors for tea'],
+    'Mabel': ['you didn’t hear it from me! *taps nose*', 'I’m only saying what the whole hedgerow’s thinking', 'don’t tell Mrs. Whiskers I told you, she’ll have my tail', 'ooh, I must tell the girls at the bakery!', 'I hear everything, poppet. everything', 'my lips are sealed. mostly sealed. a bit sealed'],
+    'Bramble': ['carrot? *offers a muddy one*', 'the fields need you, same as the town does', 'I’ll plant a row of turnips in your honour', 'keep pedalling, the soil’s listening', 'the scarecrow sends his regards. he’s ever so shy', 'all this effort’s good for the crops, you know'],
+    'Fennimore': ['the light was perfect for it, I imagine. golden, like honey', 'I may paint you. in watercolours, with a little sunrise', '*holds up paws in a frame* yes… yes, I see it', 'art is patience. so is leg day', 'I’ll sketch it from memory by the fire tonight', 'you have a very noble snout, you know'],
+    'Clementine': ['there’s a warm roll on the counter with your name on it', 'I’ll save you a cinnamon bun. the big one', 'bread is fuel, sweetpea. eat up', 'pop by the bakery after, it’s toasty in there', 'a little butter makes everything better', '*dusts flour off her paws* off you go, then!'],
+    'Primrose': ['the snowdrops are rooting for you', 'water, sunlight and a good long stretch. that’s all any of us need', 'slow and steady grows the garden', 'I tell my seedlings about you. they listen ever so well', 'even the mightiest oak was once a nut that held its ground', '*tucks a tiny flower behind your ear*'],
+    'Professor Quill': ['*adjusts spectacles* as Ecclesiastes says, there is a season for everything', 'a most fascinating raccoon, you are', 'I’ve made a little note in my ledger', 'statistically speaking, rather splendid', 'I shall cite you in my next paper. footnote seven', 'knowledge and porridge, porridge and knowledge'],
+    'Captain Barnacle': ['steady as she goes, shipmate!', 'aye, the sea respects a steady paddle', 'fair winds and full bellies!', 'I’ve seen storms with less pluck than you', 'drop anchor when you must, but always set sail again', '*salutes with a very small spyglass*'],
+    'Madame Zelda': ['the spirits have spoken, petal', 'cross my paw with a bit of cheese and I’ll tell you more', 'I saw it in the tea leaves. and a little bit in the crumbs', 'the stars twinkle for you, darling', 'fate is a muscle. use it', 'I never fib. I only sparkle'],
+    'Mayor Fitzwilliam': ['I shall mention you in my next speech!', 'the council is most pleased. *straightens chain of office*', 'a credit to the whole hedgerow!', 'I may name a bench after you. a small one', 'motion carried! *bangs a tiny gavel*', 'for the record: splendid, simply splendid'],
+    'Mrs. Whiskers': ['I’ll knit you a bookmark with a little acorn on it', 'there’s tea in the pot, dear heart', 'reading is exercise for the soul, you know', 'I do love a good story by the fire', 'pop round and tell me all about it. I’ve seed cake'],
+    'Hazel': ['*bounces on her toes* race you to the hedge!', 'happy legs, happy heart!', 'see you on the trail, speedy!'],
+    'Wilfred': ['the fish are biting today, I can feel it in my whiskers', 'a quiet pond and a good line. bliss'],
+    'Rupert': ['there’s gold in them hills, and in you too', '*polishes a little nugget on his waistcoat*']
+  };
+  var EXTRA_BEATS = {
+    'Mr. Pemberton': ['habits'], 'Old Tom': ['weather'], 'Mabel': ['pub', 'jo'], 'Bramble': ['outdoors'], 'Fennimore': ['weather'],
+    'Clementine': ['plan'], 'Primrose': ['dogs', 'outdoors'], 'Professor Quill': ['habits'], 'Captain Barnacle': ['outdoors'],
+    'Mayor Fitzwilliam': ['sport'], 'Madame Zelda': ['plan'], 'Bartholomew': ['sport'], 'Mrs. Whiskers': ['jo', 'dogs']
+  };
+  Town.prototype.moreTalk = function (beat, C, add) {
+    var s = this.st, self = this, t = C.t;
+    function ago(d) { return Math.round((C.tt - Date.parse(d)) / 864e5); }
+    if (beat === 'lift') {
+      var H = Object.keys(C.ex).map(function (n) { return { n: n, h: C.ex[n] }; }).filter(function (x) { return x.h.length >= 4; });
+      // the exercise you've done most, and how often
+      var most = H.slice().sort(function (a, b) { return b.h.length - a.h.length; })[0];
+      if (most) add('you’ve done the ' + most.n + ' ' + most.h.length + ' times since ' + md(most.h[0].d) + '. your favourite, is it?', 'started at ' + most.h[0].w + ', now ' + most.h[most.h.length - 1].w + '. that’s a story right there');
+      // your rep PRs: most reps at a weight
+      H.forEach(function (x) { var l = x.h[x.h.length - 1]; if (l.ago <= 7) { var same = x.h.filter(function (h) { return h.w === l.w; }); if (same.length >= 2 && l.r > Math.max.apply(null, same.slice(0, -1).map(function (h) { return h.r || 0; }))) add(l.r + ' reps at ' + l.w + ' on the ' + x.n + ' ' + C.when({ ago: l.ago, d: l.d }) + '. most you’ve ever done at that weight!', 'that’s a PR too, you know. rep PRs count'); } });
+      // estimated one-rep maxes
+      ['squat', 'bench press', 'deadlift'].forEach(function (k) {
+        var n = Object.keys(C.ex).filter(function (n) { return n.indexOf(k) >= 0 && !/single|split|goblet|dumbbell|incline|romanian/.test(n); })[0]; if (!n) return;
+        var b = null; C.ex[n].forEach(function (h) { if (h.ago <= 60 && h.r >= 1 && h.r <= 10) { var e1 = h.w * (1 + h.r / 30); if (!b || e1 > b.e1) b = { e1: e1, h: h }; } });
+        if (b && b.h.r > 1) add('your ' + b.h.w + ' × ' + b.h.r + ' on the ' + n + ' works out to about ' + Math.round(b.e1) + ' for a single.', 'by my sums, anyway. I did them on the back of a seed packet');
+      });
+      var ls = C.of(['lift'], 6).length, lp = C.of(['lift'], 13, 7).length;
+      if (ls || lp) add(ls + ' lifting session' + (ls === 1 ? '' : 's') + ' this week, ' + lp + ' the week before.', ls > lp ? 'trending up, I like it' : ls < lp ? 'a lighter week. the muscles are grateful' : 'consistent. that’s the whole secret');
+      var plan = (this.planned || []).filter(function (e) { return e.kind === 'lift' && e.date > t; })[0];
+      if (plan) add('next lift on your sheet: ' + String(plan.label || 'a session').toLowerCase().replace(/\s*\(.*\)/, '') + ', ' + plan.day + '.', 'I’ll have the chalk ready');
+    }
+    if (beat === 'records') {
+      var prDays = C.of(['lift']).filter(function (o) { return o.e.prCount; });
+      if (prDays.length) { var big = prDays.slice().sort(function (a, b) { return b.e.prCount - a.e.prCount; })[0]; add('your best PR day ever: ' + big.e.prCount + ' records on ' + md(big.d) + '.', 'the forge ran all night after that one'); var lpd = prDays[prDays.length - 1]; add('last PR was ' + C.when(lpd) + ', ' + lpd.e.prCount + ' of them.', lpd.ago > 10 ? 'the anvil’s been quiet since. let’s fix that' : 'the anvil’s still ringing'); }
+      var tot = C.sum(C.of(['lift']), 'prCount'); if (tot) add(tot + ' PRs since you started logging. each one’s a horseshoe on my wall', 'I’m going to need a bigger wall');
+      if (s.endBest) { var ks = Object.keys(s.endBest || {}); if (ks.length) { var k = pickOne(ks); var v = s.endBest[k]; if (v && typeof v === 'object' && v.v) add('your best ' + k + ': ' + v.v + (v.date ? ', set ' + md(v.date) : '') + '.'); } }
+    }
+    if (beat === 'run') {
+      var runs = C.of(['run']).filter(function (o) { return o.e.km > 1 && o.e.secs; });
+      if (runs.length >= 3) {
+        var fast = runs.slice().sort(function (a, b) { return a.e.secs / a.e.km - b.e.secs / b.e.km; })[0];
+        add('fastest run I know of: ' + r1(fast.e.km) + ' km at ' + paceStr(fast.e.secs / fast.e.km) + '/km on ' + md(fast.d) + '.', 'the hares still talk about it');
+        var trail = runs.filter(function (o) { return o.e.sub === 'trail'; }).length; if (trail) add(trail + ' of your ' + runs.length + ' runs were on trail.', trail > runs.length / 2 ? 'a proper trail critter, through the ferns and all' : 'mostly road, then. mind the carts, dear');
+        var climb = C.sum(runs, 'elev'); if (climb > 300) add(nf(climb) + ' m of climbing on foot all told.', 'that’s ' + r1(climb / 8849 * 100) + '% of Everest. I’d stop for a jam sandwich halfway');
+        var withF = runs.filter(function (o) { return o.e.friends && o.e.friends.length; }); if (withF.length) { var lf = withF[withF.length - 1]; add('ran with ' + lf.e.friends.join(' and ') + ' ' + C.when(lf) + '.', 'running’s nicer with company. the deer agree'); }
+        var hours = C.sum(runs, 'secs') / 3600; add(r1(hours) + ' hours of running since you started logging.', 'that’s ' + Math.round(hours * 60 / 22) + ' whole pots of tea, by my count');
+      }
+      var pr = (this.planned || []).filter(function (e) { return e.kind === 'run' && e.date >= t; })[0];
+      if (pr) add('the sheet says ' + String(pr.label || 'a run').toLowerCase() + ' ' + (pr.date === t ? 'today' : 'on ' + pr.day) + '.', 'I’ll cheer from the window');
+    }
+    if (beat === 'commute') {
+      var cm = C.of(['commute']); var byW = {}; cm.forEach(function (o) { var dw = new Date(Date.parse(o.d)).getUTCDay(); byW[dw] = (byW[dw] || 0) + 1; });
+      var bd = Object.keys(byW).sort(function (a, b) { return byW[b] - byW[a]; })[0]; if (bd != null) add(WEEKDAY[bd] + ' is your best commuting day: ' + byW[bd] + ' rides in.', 'Mondays are sleepy for everyone, mind');
+      var secs = C.sum(cm.filter(function (o) { return o.e.secs; }), 'secs'); if (secs) add(r1(secs / 3600) + ' hours in the saddle to and from work.', 'time you’d otherwise have spent in a stuffy car. much nicer out in the crisp air');
+      var co2 = Math.round(C.sum(cm) * 0.17); if (co2) add('by my reckoning you’ve saved ' + co2 + ' kg of car exhaust riding in.', 'the ravens breathe easier for it');
+      var first = cm[0]; if (first) add('your first commute I logged was ' + md(first.d) + '. ' + ago(first.d) + ' days ago now.', 'and look at you');
+    }
+    if (beat === 'ride') {
+      var rd = C.of(['bike', 'mtb']);
+      if (rd.length) { var lg = rd.slice().sort(function (a, b) { return b.e.km - a.e.km; })[0]; add('your longest ride on record: ' + r1(lg.e.km) + ' km on ' + md(lg.d) + (lg.e.label ? ', “' + lg.e.label + '”' : '') + '.', 'I ploughed a whole field that day');
+        var el = rd.slice().sort(function (a, b) { return (b.e.elev || 0) - (a.e.elev || 0); })[0]; if (el.e.elev > 100) add('biggest climb on a bike: ' + Math.round(el.e.elev) + ' m on ' + md(el.d) + '.', 'my tractor wouldn’t make it');
+        var sp = rd.filter(function (o) { return o.e.secs && o.e.km > 3; }).map(function (o) { return o.e.km / (o.e.secs / 3600); }); if (sp.length >= 3) add('you average ' + r1(sp.reduce(function (a, b) { return a + b; }, 0) / sp.length) + ' km/h on a ride.', 'faster than a gopher, slower than a hawk. just right'); }
+    }
+    if (beat === 'books') {
+      var bk = C.of(['book']);
+      if (bk.length) {
+        var auth = {}; bk.forEach(function (o) { if (o.e.author) auth[o.e.author] = (auth[o.e.author] || 0) + 1; }); var fa = Object.keys(auth).filter(function (a) { return auth[a] > 1; })[0]; if (fa) add('you’ve read ' + auth[fa] + ' by ' + fa + ' now.', 'a loyal reader. I like that');
+        var longest = bk.slice().sort(function (a, b) { return (b.e.pages || 0) - (a.e.pages || 0); })[0]; if (longest.e.pages) add('the thickest book you’ve finished: “' + longest.e.title + '”, ' + longest.e.pages + ' pages.', 'I borrowed it to prop the burrow door open. *sheepish* I gave it back');
+        var shortest = bk.slice().sort(function (a, b) { return (a.e.pages || 1e9) - (b.e.pages || 1e9); })[0]; if (shortest.e.pages && shortest !== longest) add('“' + shortest.e.title + '” was only ' + shortest.e.pages + ' pages.', 'short ones count just the same');
+        var avg = bk.filter(function (o) { return o.e.stars; }); if (avg.length >= 3) add('you give books ' + r1(avg.reduce(function (a, o) { return a + +o.e.stars; }, 0) / avg.length) + ' stars on average.', 'a fair critic. stricter than me');
+        var stack = C.sum(bk, 'pages'); if (stack) add('stacked up, your books this year would stand about ' + r1(stack * 0.01) + ' cm tall.', 'taller than me on tiptoes!');
+      }
+    }
+    if (beat === 'films') {
+      var fl = C.of(['movie']); if (fl.length) {
+        var re = fl.filter(function (o) { return o.e.rewatch; }); if (re.length) add(re.length + ' rewatch' + (re.length > 1 ? 'es' : '') + ' this year, latest ' + re[re.length - 1].e.title + '.', 'some pictures deserve a second look');
+        var lo = fl.filter(function (o) { return o.e.stars != null; }).sort(function (a, b) { return a.e.stars - b.e.stars; })[0]; if (lo) add('lowest rating you gave: ' + lo.e.title + ', ' + lo.e.stars + (+lo.e.stars === 1 ? ' star.' : ' stars.'), '*gasps* oh, the poor thing. but fair’s fair');
+        var m30 = C.of(['movie'], 30).length; add(m30 + ' film' + (m30 === 1 ? '' : 's') + ' in the last month.', m30 >= 6 ? 'the projectionist is thinking of naming a seat after you' : 'a cosy night in soon?');
+        var dec = {}; fl.forEach(function (o) { if (o.e.year) { var d = Math.floor(o.e.year / 10) * 10; dec[d] = (dec[d] || 0) + 1; } }); var dk = Object.keys(dec).sort(function (a, b) { return dec[b] - dec[a]; })[0]; if (dk) add('you watch a lot from the ' + dk + 's.', dk < 2000 ? 'a classics fan. how refined' : 'keeping up with the new ones, I see');
+      }
+    }
+    if (beat === 'friends') {
+      var cnt = {}; C.of(C.workKinds.concat(['social', 'walk', 'hike']), 365).forEach(function (o) { (o.e.friends || []).forEach(function (f) { cnt[f] = (cnt[f] || 0) + 1; }); });
+      var top = Object.keys(cnt).sort(function (a, b) { return cnt[b] - cnt[a]; });
+      if (top.length >= 3) add('your top three: ' + top[0] + ' (' + cnt[top[0]] + '), ' + top[1] + ' (' + cnt[top[1]] + ') and ' + top[2] + ' (' + cnt[top[2]] + ').', 'I keep a little chart of it on my larder door *beams*');
+      var solo = C.of(C.workKinds, 30), alone = solo.filter(function (o) { return !(o.e.friends && o.e.friends.length); }).length; if (solo.length) add(alone + ' of your last ' + solo.length + ' workouts were on your own.', alone / solo.length > 0.8 ? 'just you and the hedgerow! bring a friend along next time, it’s twice as cosy' : 'a social butterfly');
+      var sp = C.of(['sport'], 30); if (sp.length) add(sp.length + ' games this month: ' + Object.keys(sp.reduce(function (a, o) { a[o.e.sport] = 1; return a; }, {})).join(', ').toLowerCase() + '.', 'Gerald from the pub says you’re a ringer');
+    }
+    if (beat === 'streak') {
+      var act = {}; C.evs.forEach(function (o) { if (!NOT_WORKOUTS[o.e.kind]) act[o.d] = 1; });
+      var all = Object.keys(act).sort(), longestGap = 0, prev = null; all.forEach(function (d) { if (prev) longestGap = Math.max(longestGap, Math.round((Date.parse(d) - Date.parse(prev)) / 864e5) - 1); prev = d; });
+      add('your longest gap without training: ' + longestGap + ' day' + (longestGap === 1 ? '' : 's') + '.', longestGap <= 3 ? 'barely a gap at all. ship-shape' : 'we all need shore leave');
+      var mo = {}; all.forEach(function (d) { mo[d.slice(0, 7)] = (mo[d.slice(0, 7)] || 0) + 1; }); var bm = Object.keys(mo).sort(function (a, b) { return mo[b] - mo[a]; })[0]; if (bm) add('your busiest month: ' + MON3[+bm.slice(5, 7) - 1] + ', with ' + mo[bm] + ' active days.', 'can December beat it?');
+      add(all.length + ' active days since ' + md(all[0]) + '.', 'out of ' + (ago(all[0]) + 1) + '. that’s ' + Math.round(all.length / (ago(all[0]) + 1) * 100) + '% of days, sailor');
+    }
+    if (beat === 'milestone') {
+      var hk = C.of(['hike']); if (hk.length) add(hk.length + ' hikes, ' + nf(C.sum(hk)) + ' km on foot in the hills.', 'I panned for gold on half those trails');
+      var dr = C.ytd(['drink']); var dn = C.sum(dr, 'count'); add(dn + ' drinks logged this year.', dn < 30 ? 'a sober prospector keeps his gold' : 'the Slow Pour thanks you for your custom');
+      var sports = C.ytd(['sport']); if (sports.length) add(sports.length + ' games played this year.', 'a nugget for every one');
+      var films = C.ytd(['movie']).length, nx = Math.ceil((films + 1) / 10) * 10; if (films) add(films + ' films this year. ' + (nx - films) + ' more makes ' + nx + '.');
+    }
+    if (beat === 'balance') {
+      var kinds = {}; C.of(C.workKinds, 30).forEach(function (o) { kinds[o.e.kind] = (kinds[o.e.kind] || 0) + 1; });
+      var kk = Object.keys(kinds).sort(function (a, b) { return kinds[b] - kinds[a]; });
+      if (kk.length >= 2) add('this past month: ' + kk.map(function (k) { return kinds[k] + ' ' + (KIND_WORD[k] || k); }).join(', ') + '.', 'a well-planted garden has a bit of everything');
+      if (!kinds.mobility && !kinds.pilates) add('not a single stretch this month, dear heart.', 'ten minutes on the rug before bed. your hips will send me a thank-you card with a pressed flower in it');
+    }
+    if (beat === 'weight') {
+      var wt = C.of(['weight']).filter(function (o) { return +o.e.value > 0; });
+      if (wt.length >= 3) { var lo = wt.slice().sort(function (a, b) { return a.e.value - b.e.value; })[0], hi = wt.slice().sort(function (a, b) { return b.e.value - a.e.value; })[0]; add('your weigh-ins run from ' + lo.e.value + ' (' + md(lo.d) + ') to ' + hi.e.value + ' (' + md(hi.d) + ').', 'all good numbers. bread is still recommended');
+        add(wt.length + ' weigh-ins logged. the King’s Scales are very well calibrated, thanks to you'); }
+    }
+    if (beat === 'bible') {
+      var bb = C.of(['bible']).filter(function (o) { return o.e.book; }), books = {}; bb.forEach(function (o) { books[o.e.book] = (books[o.e.book] || 0) + (o.e.count || 1); });
+      var cur = bb.slice(-4).map(function (o) { return o.e.label; }); if (cur.length) add('your latest readings: ' + cur.join(', ') + '.', 'four streams through the Word, as M’Cheyne intended');
+      var bk = Object.keys(books).sort(function (a, b) { return books[b] - books[a]; })[0]; if (bk) add('you’ve read more of ' + bk + ' than any other book: ' + books[bk] + ' chapters.', 'a fine place to dwell');
+      var days = {}; bb.forEach(function (o) { days[o.d] = 1; }); var dn = Object.keys(days).length; if (dn) add('you’ve opened your Bible on ' + dn + ' different days.', 'the habit is the thing');
+    }
+    if (beat === 'sport') {
+      var sp2 = C.of(['sport']); if (sp2.length) {
+        var by = {}; sp2.forEach(function (o) { var k = o.e.sport || 'game'; by[k] = (by[k] || 0) + 1; }); var tk = Object.keys(by).sort(function (a, b) { return by[b] - by[a]; });
+        add(tk.map(function (k) { return by[k] + ' ' + k.toLowerCase(); }).join(', ') + '. a sporting record to be proud of.', 'the council is considering a trophy cabinet');
+        var ls2 = sp2[sp2.length - 1]; add(ls2.e.sport + ' ' + C.when(ls2) + '. how did it go?', pickOne(['I heard you scored. I hear lots of things', 'win or lose, it’s the running about that counts', 'the pub was talking about it all night']));
+        var dw = {}; sp2.forEach(function (o) { var d = WEEKDAY[new Date(Date.parse(o.d)).getUTCDay()]; dw[d] = (dw[d] || 0) + 1; }); var td = Object.keys(dw).sort(function (a, b) { return dw[b] - dw[a]; })[0]; add(td + 's are game days, it seems: ' + dw[td] + ' of them.', 'I’ve pencilled it into the town calendar');
+      }
+    }
+    if (beat === 'outdoors') {
+      var hk2 = C.of(['hike']); if (hk2.length) { var lh = hk2[hk2.length - 1]; add('last hike was ' + C.when(lh) + (lh.e.label ? ': ' + String(lh.e.label).toLowerCase() : '') + '.', lh.ago > 30 ? 'the mountains are missing you. a snowy little hike, perhaps?' : 'the hills remember you'); }
+      var w = C.of(['walk'], 60); if (w.length) add(w.length + (w.length === 1 ? ' walk' : ' walks') + ' in the last two months' + (w[w.length - 1].e.dogs && w[w.length - 1].e.dogs.length ? ', the last one with ' + w[w.length - 1].e.dogs.join(' and ') : '') + '.', 'walks count. don’t let anyone tell you otherwise');
+      var tc = this.tempNow ? this.tempNow() : null; if (tc != null) add('it’s ' + Math.round(tc) + '° out there right now.', tc < -25 ? 'a day for a fire, a quilt and a book' : tc < -10 ? 'perfect for a crunchy walk' : tc < 5 ? 'jacket weather. go on, get out' : 'lovely out! go on, scamper');
+    }
+    if (beat === 'dogs') {
+      var dg = {}; C.evs.forEach(function (o) { (o.e.dogs || []).forEach(function (d) { (dg[d] = dg[d] || []).push(o); }); });
+      Object.keys(dg).forEach(function (d) { var l = dg[d][dg[d].length - 1]; add(d + '’s had ' + dg[d].length + ' outing' + (dg[d].length === 1 ? '' : 's') + ' with you; the last ' + C.when(l) + '.', l.ago > 21 ? d + ' has been sitting by the gate with their nose through the bars, waiting for you' : 'a happy dog makes a happy hedgerow'); });
+    }
+    if (beat === 'pub') {
+      var dk2 = C.of(['drink'], 30), n2 = C.sum(dk2, 'count'), all = C.of(['drink']), ld = all[all.length - 1];
+      add(n2 ? n2 + ' drink' + (n2 === 1 ? '' : 's') + ' at the Slow Pour this month.' : 'not a drop at the Slow Pour this month!', n2 <= 2 ? 'Gerald behind the bar asked after you. I said you were being very good' : 'Gerald’s keeping your favourite little tankard warm');
+      if (ld) { var dry = ago(ld.d); if (dry >= 7) add(dry + ' days since your last drink.', 'your tummy says thank you, dear heart'); }
+    }
+    if (beat === 'jo') {
+      var jo = C.evs.filter(function (o) { return (o.e.friends || []).indexOf('Jo') >= 0; }); if (jo.length) { var lj = jo[jo.length - 1]; add('you and Jo: ' + jo.length + ' outings I know of, last ' + C.when(lj) + (lj.e.label ? ' (' + String(lj.e.label).toLowerCase() + ')' : '') + '.', lj.ago > 14 ? 'take Jo somewhere sweet this week. a hike, a film, a picnic in the snow' : 'you two are the talk of the whole village green *sighs happily*'); }
+    }
+    if (beat === 'plan') {
+      var up = (this.planned || []).filter(function (e) { return e.date >= t && !/no run/i.test(e.label || ''); }).slice(0, 6);
+      up.forEach(function (e) {
+        var lab = String(e.label || '').replace(/\s*\(.*\)/, '').toLowerCase(), when = e.date === t ? 'today' : 'on ' + e.day;
+        var hint = null, STOP = { legs: 1, upper: 1, lower: 1, heavy: 1, supersets: 1, triple: 1, body: 1, full: 1, with: 1, chest: 1, back: 1, arms: 1, quads: 1, chain: 1, posterior: 1, shoulders: 1, easy: 1 }, words = e.kind === 'lift' ? lab.split(/[^a-z]+/).filter(function (w) { return w.length > 3 && !STOP[w]; }) : [];
+        var exs = Object.keys(C.ex).sort(function (a, b) { return words.filter(function (w) { return b.indexOf(w) >= 0; }).length - words.filter(function (w) { return a.indexOf(w) >= 0; }).length; });
+        exs.some(function (n) { if (words.some(function (w) { return n.indexOf(w) >= 0; })) { var h = C.ex[n][C.ex[n].length - 1]; hint = 'last ' + n + ' was ' + h.w + ' × ' + h.r + ' on ' + md(h.d); return true; } });
+        add('the sheet has ' + lab + ' ' + when + '.', hint ? hint + '. go a hair heavier?' : pickOne(['I’ll be watching', 'you’ve got this', 'early to bed beforehand, mind. with a warm milk']));
+      });
+      if (!up.length) add('nothing on the sheet for the next few days.', 'a blank page! what shall we write on it?');
+    }
+    if (beat === 'habits') {
+      var slots = { AM: 0, PM: 0, MID: 0 }; C.of(C.workKinds, 90).forEach(function (o) { if (slots[o.e.slot] != null) slots[o.e.slot]++; });
+      var tot2 = slots.AM + slots.PM + slots.MID; if (tot2 >= 10) add(Math.round(slots.AM / tot2 * 100) + '% of your sessions are mornings, ' + Math.round(slots.PM / tot2 * 100) + '% evenings' + (slots.MID ? ', ' + Math.round(slots.MID / tot2 * 100) + '% at lunch' : '') + '.', slots.AM > slots.PM ? 'up with the larks! I do approve' : 'an evening creature, like the owls and the moths');
+      var dw2 = [0, 0, 0, 0, 0, 0, 0]; var act2 = {}; C.of(C.workKinds, 120).forEach(function (o) { if (!act2[o.d]) { act2[o.d] = 1; dw2[new Date(Date.parse(o.d)).getUTCDay()]++; } });
+      var best = dw2.indexOf(Math.max.apply(null, dw2)), worst = dw2.indexOf(Math.min.apply(null, dw2));
+      add('over the last four months your most reliable day is ' + WEEKDAY[best] + ' (' + dw2[best] + '), your least is ' + WEEKDAY[worst] + ' (' + dw2[worst] + ').', 'make ' + WEEKDAY[worst] + ' a short and gentle one. just pop in');
+      var dbl = 0; Object.keys(s.byDay).forEach(function (d) { if (ago(d) <= 30 && ago(d) >= 0 && (s.byDay[d] || []).filter(function (e) { return !NOT_WORKOUTS[e.kind] && !e.planned && !e.projected; }).length >= 2) dbl++; });
+      if (dbl) add(dbl + ' double days this past month, two sessions or more.', 'twice a day! *sits down on a toadstool* where do you find the hours?');
+    }
+    if (beat === 'weather') {
+      var tc2 = this.tempNow ? this.tempNow() : null, wx = this.weatherNow || '';
+      if (tc2 != null) add(Math.round(tc2) + '° and ' + (wx || 'fair') + ' today.', tc2 <= -30 ? 'your whiskers will freeze stiff. mine went crunchy!' : tc2 <= -20 ? 'real cold, this. wear your good mittens, dear' : tc2 <= 0 ? 'nippy! but you’ve braved worse, brave thing' : 'mild! practically tropical');
+      var cr = this.coldRides ? this.coldRides() : []; var wk = cr.filter(function (c) { return ago(c.date) <= 7; }); if (wk.length) { var av = wk.reduce(function (a, c) { return a + c.t; }, 0) / wk.length; add('your commutes this week averaged ' + Math.round(av) + '°C.', av <= -15 ? 'that’s grit, that is' : 'snuggly riding weather, for up here'); }
+      var m = +t.slice(5, 7), d = +t.slice(8, 10), toSol = m === 12 ? 21 - d : null; if (toSol != null && toSol > 0) add(toSol + ' days till the solstice.', 'then the light starts coming back. a minute or two a day');
+      else if (m === 12 || m === 1) add('the days are getting longer again!', 'only a minute at a time, but they are');
+    }
+  };
+  var KIND_WORD = { lift: 'lifts', run: 'runs', bike: 'rides', mtb: 'fat-bike rides', commute: 'commutes', sport: 'games', hike: 'hikes', swim: 'swims', row: 'paddles', mobility: 'stretches', pilates: 'pilates', xcski: 'ski days', snowboard: 'snow days', walk: 'walks' };
+  // overheard: two mice talking about you as you pass
+  Town.prototype.overheard = function () {
+    var C = this.deepData(); if (!C) return null;
+    var lift = C.of(['lift'], 6), runs = C.of(['run'], 6), cm = C.of(['commute'], 6), prs = C.sum(lift, 'prCount'), bk = C.of(['book']), lb = bk[bk.length - 1];
+    var P = [];
+    if (prs) P.push(['*whispers* did you hear? ' + prs + ' PRs this week!', 'I heard! Mr. Pemberton’s been strutting about like a robin in spring'], [prs + ' records! the raccoon’s ever so strong', '*sighs dreamily* like a little bear']);
+    if (lift.length >= 3) P.push([lift.length + ' times at the gym this week, that raccoon', 'I’ve been once this year. I got lost and had a sit-down'], ['the raccoon’s at the gym so often', 'they must have their own little peg for their coat by now']);
+    if (runs.length) { var r = runs[runs.length - 1]; P.push(['I saw the raccoon go scampering past ' + C.when(r), r1(r.e.km) + ' km, I heard! my wee legs ache just thinking about it'], ['the raccoon ran ' + r1(r.e.km) + ' km ' + C.when(r), '*gasps* that’s further than the old mill and back!']); }
+    if (cm.length >= 3) P.push(['biked to work ' + cm.length + ' days this week, in all this snow', 'brave as a badger, that one. brave as a badger']);
+    if (lb && lb.ago <= 21) P.push(['have you read “' + lb.e.title + '”?', 'not yet, but the raccoon gave it ' + lb.e.stars + ' stars, so it’s next by my bed']);
+    if (lb && lb.ago > 21) P.push(['the raccoon hasn’t finished a book in ' + lb.ago + ' days', 'shh! *covers your mouth with a paw* they’re right there!']);
+    var fl = C.of(['movie'], 7); if (fl.length) P.push(['the raccoon watched ' + fl[fl.length - 1].e.title + ' this week', fl[fl.length - 1].e.stars >= 4 ? 'ooh, was it lovely?' : 'only ' + fl[fl.length - 1].e.stars + ' stars, I heard. never mind']);
+    var bb = C.of(['bible'], 2); if (bb.length) P.push(['the raccoon was reading ' + bb[bb.length - 1].e.label + ' ' + C.when(bb[bb.length - 1]), 'such a good habit. like brushing your whiskers']);
+    if (!C.of(C.workKinds, 2).length) P.push(['haven’t seen the raccoon out training these last couple of days', 'having a cosy rest, I expect. tucked up with a book'], ['is the raccoon alright? quiet lately', 'I’ll leave a jar of honey on their step, just in case']);
+    P.push(['isn’t the raccoon’s tail ever so stripey?', '*nods* very distinguished'], ['the raccoon waved at me yesterday!', '*gasps* you lucky thing']);
+    return pickOne(P);
+  };
+
   Town.prototype.mouseRemark = function (m) {
     var s = this.st, t = this.today, ms = m && m.style;
     // Now and then a mouse just talks about their own life.
@@ -15639,8 +16158,8 @@
     var tdy = this.today || '', dm = +tdy.slice(5, 7), dd = +tdy.slice(8, 10);
     if (dm === 12 && dd <= 24 && this.advent && Math.random() < 0.15) { var an = this.adventCount(); return pickOne([an + (an === 1 ? ' ornament' : ' ornaments') + ' on the advent tree so far!', an >= 20 ? 'the star on the tree is gold! well done, raccoon' : (20 - an) + ' more active days and the star turns gold', 'every day you train, a new ornament on the tree']); }
     if (this.solsticeNow() && Math.random() < 0.25) return pickOne(['the shortest days of the year. warm your paws by the fire', 'from the solstice on, the light comes back', 'barely five and a half hours of sun up here, dear', 'come sit by the bonfire']);
-    var tc = this.tempNow(); if (tc < -20 && Math.random() < 0.3) return pickOne(['minus ' + Math.round(-tc) + '! my whiskers froze stiff', 'cold enough to freeze the tea in the pot', 'the car wouldn’t start. nor would I', 'it’s a two-scarf day, dear', 'stay by the stove when you can']);
-    if (tc > 24 && Math.random() < 0.25) return pickOne(['what a scorcher!', 'too hot for fur, this', 'off to the lake later?']);
+    var tc = this.tempNow(); if (tc < -20 && Math.random() < 0.3) return pickOne(['minus ' + Math.round(-tc) + '! my whiskers froze stiff', 'cold enough to freeze the tea in the pot', 'the kettle went cold before it boiled. I had to give it a cuddle', 'it’s a two-scarf day, dear', 'stay by the stove when you can']);
+    if (tc > 24 && Math.random() < 0.25) return pickOne(['what a scorcher!', 'too hot for fur, this! I\u2019m off to dip my toes in the brook', 'off to the lake later?']);
     var gs = Math.random() < 0.12 ? this.gossipLine() : null; if (gs) return gs;
     var nt = Math.random() < 0.35 ? this.noticeLine() : null;
     if (nt) return nt;
@@ -15653,17 +16172,17 @@
       var plan = (this.planned || []).filter(function (e) { return e.date === t; })[0], hr = new Date().getHours();
       var PLAN_WORDS = { lift: 'a lifting day', run: 'a run', bike: 'a ride', mtb: 'a ride', swim: 'a swim', hike: 'a hike', walk: 'a walk', row: 'a paddle', mobility: 'a stretch', xcski: 'a ski', snowboard: 'a snow day' };
       var pw = plan && (PLAN_WORDS[plan.kind] || 'a workout');
-      if (plan) main = pickOne(['isn\u2019t ' + pw + ' on the cards today? chop chop!', 'heard you\u2019ve got ' + pw + ' planned today', 'off for ' + pw + ' later, dear?', 'no ' + pw.replace(/^an? /, '') + ' yet? what\u2019s up?']);
-      else main = pickOne(hr < 12 ? ['no workout yet today? what\u2019s up?', 'big plans today, dear?', 'rest day, is it?'] : ['no workout today? what\u2019s up?', 'rest day, is it?', 'skipping today, are we?', 'everything alright, love? haven\u2019t seen you train today', 'what\u2019s up? lazy day?']);
+      if (plan) main = pickOne(['isn\u2019t ' + pw + ' on the cards today? off you scamper!', 'heard you\u2019ve got ' + pw + ' planned today', 'off for ' + pw + ' later, dear?', 'no ' + pw.replace(/^an? /, '') + ' yet? there\u2019s still time, dear heart']);
+      else main = pickOne(hr < 12 ? ['no workout yet today? *tilts head*', 'big plans today, dear heart?', 'a cosy rest day, is it?', 'off adventuring later, little one?'] : ['no workout today? that\u2019s alright, dear', 'a cosy rest day, is it?', 'feet up by the fire today, then?', 'everything alright, love? haven\u2019t seen you out today', 'a slow, snuggly sort of day? *nods* we all need those']);
     }
-    if (day.some(function (e) { return e.kind === 'drink'; }) && Math.random() < 0.5) callouts.push(pickOne(['heard you were at the Slow Pour today\u2026', 'a few drinks today, was it?']));
+    if (day.some(function (e) { return e.kind === 'drink'; }) && Math.random() < 0.5) callouts.push(pickOne(['heard you were at the Slow Pour today\u2026', 'a little tipple today, was it? *giggles*']));
     // Bible reading: only if you read it at all.
     // The longer it's been, the more the mice have to say about it.
     var gap = 0, bibleOn = s.bible && s.bible.chapters;
     if (bibleOn) for (var gd = 0; gd < 120; gd++) { var dd = new Date(Date.parse(t) - gd * 864e5).toISOString().slice(0, 10); if ((s.byDay[dd] || []).some(function (e) { return e.kind === 'bible'; })) break; gap++; }
     if (bibleOn && gap >= 2) {
-      var lines = gap < 4 ? ['no Bible for ' + gap + ' days now, dear?', 'that Bible\u2019s been on the shelf a couple of days', 'a chapter a day keeps the devil away! it\u2019s been ' + gap + ' days\u2026', 'the vicar noticed you weren\u2019t reading yesterday either', 'two days without a psalm? tsk tsk']
-        : gap < 7 ? [gap + ' days without your Bible! the church mice are worried', 'the bells sound sad lately. ' + gap + ' days, love', 'dust is settling on your Bible, I hear', 'the vicar\u2019s been praying for you. ' + gap + ' days now!', 'even the coyotes read more than that', 'Lord, it\u2019s been ' + gap + ' days\u2026 pick it back up, dear']
+      var lines = gap < 4 ? ['no Bible for ' + gap + ' days now, dear?', 'that Bible\u2019s been on the shelf a couple of days', 'a chapter a day keeps the devil away! it\u2019s been ' + gap + ' days\u2026', 'the vicar asked after you, ever so kindly', 'two days without a psalm? *gentle tut*']
+        : gap < 7 ? [gap + ' days without your Bible! the church mice are worried', 'the bells sound sad lately. ' + gap + ' days, love', 'dust is settling on your Bible, I hear', 'the vicar\u2019s been praying for you. ' + gap + ' days now!', 'even the dormice have been reading more than that, and they sleep all winter', 'Lord, it\u2019s been ' + gap + ' days\u2026 pick it back up, dear']
         : gap < 14 ? ['a whole week without your Bible?!', gap + ' days! the church spire\u2019s starting to droop', 'the vicar sent a search party. ' + gap + ' days!', 'the prodigal son came home. so can you!', 'not a single chapter in ' + gap + ' days? start with a psalm, it\u2019s short', 'the church mice have started reading it FOR you']
         : ['it\u2019s been ' + gap + ' days since your Bible, love. come home', 'the vicar\u2019s put your name on the prayer list', 'we\u2019ve forgotten what your Bible looks like', gap + ' days! even Jonah got out of the whale sooner', 'just one chapter today? for the mice?', 'the church bells have gone very quiet. ' + gap + ' days\u2026'];
       callouts.push(pickOne(lines)); if (gap >= 4) callouts.push(pickOne(lines));
@@ -15676,7 +16195,7 @@
     // Books: nothing finished in a month.
     if (s.lastBookDate) {
       var since = Math.round((Date.parse(t) - Date.parse(s.lastBookDate)) / 864e5);
-      if (since > 30) callouts.push(pickOne(['no new book in ' + since + ' days? the library misses you', 'finished a book lately? hmm?', 'the librarian says you\u2019re overdue for a new book', 'still on that same book, are we?']));
+      if (since > 30) callouts.push(pickOne(['no new book in ' + since + ' days? the library misses you', 'finished a book lately? hmm?', 'the librarian says you\u2019re overdue for a new book', 'still curled up with that same book? it must be a good one']));
     }
     return callouts.length && Math.random() < (gap >= 4 ? 0.65 : 0.45) ? pickOne(callouts) : main;
   };
@@ -16457,9 +16976,9 @@
   Town.prototype.bondChat = function (a, b) {
     var B = this.bonds(), A = B[a.name], self = this; if (!A) return false;
     var pair = A.best === b.name ? 'best' : A.crush === b.name ? 'crush' : A.grudge === b.name ? 'grudge' : null; if (!pair) return false;
-    var L = { best: [[b.name + '! my dearest!', 'there you are! tea later?'], ['you’ll never guess what happened', 'tell me everything!'], ['*hugs ' + b.name + '*', '*hugs back*']],
-      crush: [['oh! h-hello, ' + b.name, 'hello, ' + a.name + ' … nice scarf'], ['*blushes*', '*pretends not to notice*'], ['lovely weather, isn’t it?', 'y-yes! very weather!']],
-      grudge: [['hmph. ' + b.name + '.', a.name + '. hmph.'], ['still haven’t returned my pie dish', 'I TOLD you I left it on your step'], ['*sniffs*', '*sniffs louder*']] }[pair], ex = pickOne(L);
+    var L = { best: [[b.name + '! my dearest heart!', 'there you are! tea in the burrow later?'], ['you’ll never guess what happened', '*gasps* tell me everything!'], ['*hugs ' + b.name + '*', '*squeezes back, tail wagging*'], ['I saved you the last elderflower bun', 'you angel! you absolute angel'], ['shall we walk the hedgerow after?', 'only if we stop for blackberries']],
+      crush: [['oh! h-hello, ' + b.name, 'hello, ' + a.name + '… what a lovely scarf'], ['*blushes to the tips of their ears*', '*pretends very hard not to notice*'], ['lovely weather, isn’t it?', 'y-yes! very weather!'], ['I, um, picked you a snowdrop', '*holds it ever so carefully*']],
+      grudge: [['hmph. ' + b.name + '.', a.name + '. hmph.'], ['still haven’t had my pie dish back', 'I TOLD you I left it on your step!'], ['*sniffs*', '*sniffs louder*'], ['nice hat. for a scarecrow', 'nice jam. for a pudding-brain']] }[pair], ex = pickOne(L);
     this.say(ex[0], a.g, 0.65, 2); setTimeout(function () { self.say(ex[1], b.g, 0.65, 2); }, 1100);
     if (pair === 'crush') this.floatUp('heart', a.g.position.x, a.g.position.y + 0.6, a.g.position.z, { size: 0.16 });
     if (pair === 'best') { a.greet = 1.2; b.greet = 1.2; }
@@ -16469,12 +16988,15 @@
     var B = this.bonds(), keys = Object.keys(B); if (!keys.length) return null;
     var wk = Math.floor(Date.parse(this.today || '2026-01-01') / (7 * 864e5)), a = keys[wk % keys.length], A = B[a];
     return pickOne([
-      'did you hear? ' + a + ' is sweet on ' + A.crush + '. don’t tell!',
-      a + ' and ' + A.grudge + ' still aren’t speaking. something about a pie dish',
-      a + ' and ' + A.best + ' have been best friends since kits school',
-      'I saw ' + a + ' leave flowers on ' + A.crush + '’s step. very mysterious',
-      'word is ' + A.grudge + ' entered the jam contest just to beat ' + a,
-      a + ' lent ' + A.best + ' the good sled again. inseparable, those two'
+      '*whispers* ' + a + ' is sweet on ' + A.crush + '. don’t tell a soul!',
+      a + ' and ' + A.grudge + ' still aren’t speaking. something about a pie dish, poor dears',
+      a + ' and ' + A.best + ' have been best friends since they were kits in the nursery burrow',
+      'I saw ' + a + ' leave a posy of snowdrops on ' + A.crush + '’s step. ooh, the romance!',
+      'word down the hedgerow is ' + A.grudge + ' entered the jam contest just to beat ' + a,
+      a + ' lent ' + A.best + ' the good sled again. two peas in a pod, those',
+      a + ' knitted ' + A.best + ' a scarf with a little acorn on it. I nearly cried',
+      '*leans in* ' + a + ' wrote ' + A.crush + ' a poem. it rhymed “cheese” with “please”',
+      A.grudge + ' says ' + a + '’s seed cake is dry. them’s fighting words in this burrow'
     ]);
   };
   // ---- dusk: the street lamps come on one street at a time, spreading out from the square ----
@@ -16548,6 +17070,41 @@
     var n = this.adventCount();
     A.orns.forEach(function (o, i) { o.visible = i < n; });
     A.star.visible = n >= 20; A.tin.visible = n < 20; A.n = n;
+    // Christmas morning: a wrapped present under the tree for every ornament you earned
+    var t = this.today || '';
+    if (t.slice(5) >= '12-25' && t.slice(5) <= '12-26' && !A.gifts && A.o && n) {
+      A.gifts = [];
+      for (var i = 0; i < n; i++) {
+        var a = i * 2.39 + 0.4, r = 1.05 + (i % 3) * 0.32, sz = 0.2 + ((i * 7) % 5) * 0.045, h = sz * (0.7 + ((i * 3) % 4) * 0.15);
+        var x = A.tx + Math.cos(a) * r, z = A.tz + Math.sin(a) * r;
+        var box = this.part(A.o, this.geo.box, this.mat('flag', i), sz, h, sz, x, h / 2, z); box.rotation.y = a;
+        var rb1 = this.part(A.o, this.geo.box, this.mat(i % 2 ? 'gold' : 'lantern'), sz + 0.01, h + 0.01, 0.04, x, h / 2, z); rb1.rotation.y = a;
+        var rb2 = this.part(A.o, this.geo.box, this.mat(i % 2 ? 'gold' : 'lantern'), 0.04, h + 0.01, sz + 0.01, x, h / 2, z); rb2.rotation.y = a;
+        A.gifts.push(box, rb1, rb2);
+      }
+      this.needsRender = true;
+    }
+    if (A.gifts && now > (A.saidAt || 0) && this.player && this.player.g.visible && Math.hypot(this.player.g.position.x - (A.o.position.x + A.tx), this.player.g.position.z - (A.o.position.z + A.tz)) < 5) {
+      A.saidAt = now + 60000;
+      this.say(pickOne(['Merry Christmas! ' + n + ' presents — one for every day you trained', 'don’t shake them! …okay, shake one', n >= 20 ? 'a gold star AND all these presents. what a December' : 'presents under the tree! the mice have been busy wrapping']), this.player.g, 1.1, 3.4);
+    }
+  };
+  // New Year's Eve: a countdown at 11:59:50 pm Whitehorse time, then fireworks over the town at midnight
+  Town.prototype.stepNewYear = function (dt, now) {
+    if (this.soft || !this.player) return;
+    var wh = new Date(Date.now() - 7 * 3600e3), mo = wh.getUTCMonth(), d = wh.getUTCDate(), h = wh.getUTCHours(), mi = wh.getUTCMinutes(), sec = wh.getUTCSeconds();
+    var pl = this.player.g, self = this;
+    if (mo === 11 && d === 31 && h === 23 && mi === 59 && sec >= 50) {
+      var left = 60 - sec;
+      if (left !== this.nyLeft) { this.nyLeft = left; this.say(left + '…', pl, 1.2, 0.95); }
+    } else if (mo === 0 && d === 1 && h === 0 && mi < 20 && !this.nyDone) {
+      this.nyDone = true; this.nyLeft = null;
+      this.fireworks(mi < 2 ? 300 : 120);
+      this.say('HAPPY NEW YEAR!', pl, 1.2, 4);
+      (this.st.folk || []).filter(function (m) { return m.g.visible; }).slice(0, 6).forEach(function (m, i) {
+        setTimeout(function () { self.say(pickOne(['happy new year!!', 'here’s to more kilometres!', 'auld lang syne, dear', 'new year, new PRs', 'kiss the nearest mouse!', 'resolution: more cheese']), m.g, 0.9, 3); }, 900 + i * 700);
+      });
+    }
   };
   Town.prototype.solsticeNow = function () { var t = this.today || '', m = +t.slice(5, 7), d = +t.slice(8, 10); return this.solsticeForce || (m === 12 && d >= 19 && d <= 23); };
   Town.prototype.stepSolstice = function (dt, now) {
@@ -16660,18 +17217,29 @@
       if (P && m.state !== 'sit' && m.state !== 'picnic' && now > (m.helloAt || 0) && Math.hypot(P.x - g.position.x, P.z - g.position.z) < 1.8 + Math.min(2.5, hrt0 * 0.3)) {
         m.helloAt = now + 15000; m.greet = 2.4;
         var pl = self.player, remark = Math.random() < 0.9 ? self.mouseRemark(m) : null;
-        var line = spooky ? 'trick or treat!' : pl.tipsy && now < pl.tipsy ? 'someone\u2019s had a few' : pl.carry && pl.carry.kind === 'beer' ? 'bit early for that, isn\u2019t it?' : pl.cig ? 'filthy habit, that' : remark ? remark : night ? ['evening!', 'lovely night for it', 'can\u2019t sleep either?', 'look at all those stars', 'mind the coyotes, dear', 'out late, aren\u2019t we?'][Math.floor(Math.random() * 6)] : HELLOS[Math.floor(Math.random() * HELLOS.length)];
+        var line = spooky ? 'trick or treat!' : pl.tipsy && now < pl.tipsy ? 'someone\u2019s had a few elderberry wines *giggles*' : pl.carry && pl.carry.kind === 'beer' ? 'bit early for that, isn\u2019t it?' : pl.cig ? 'oh, put that out, dear heart, it’s bad for your lungs' : remark ? remark : night ? ['evening!', 'lovely night for it', 'can\u2019t sleep either?', 'look at all those stars', 'mind the coyotes, dear', 'out late, aren\u2019t we?'][Math.floor(Math.random() * 6)] : HELLOS[Math.floor(Math.random() * HELLOS.length)];
         if (m.char && !spooky && Math.random() < 0.6) line = self.charLine(m);
         if (hrt0 >= 3 && Math.random() < 0.35) line = pickOne(['hello, dear raccoon!', 'there’s my favourite raccoon!', 'yoo-hoo! over here, friend!', 'oh, it’s you! come here, you']);
         if (!spooky && Math.random() < 0.18) line = self.whisper();
-        self.say(line, g, 0.65, 3.5);
+        // the named mice catch up on what you've done since you last spoke, or talk shop
+        var chat = null;
+        if (!spooky && m.name && !(pl.tipsy && now < pl.tipsy)) {
+          try { chat = self.catchUp(m); if (!chat && MOUSE_BEAT[m.name] && Math.random() < 0.72) chat = self.beatTalk(pickOne(MOUSE_BEAT[m.name].concat(EXTRA_BEATS[m.name] || [])), m); } catch (e) { chat = null; }
+        }
+        if (chat && chat.length) {
+          if (chat.length < 3 && SIGN_OFF[m.name] && Math.random() < 0.4) chat = chat.concat([pickOne(SIGN_OFF[m.name])]);
+          var talk = self.sayChat(chat, g, 0.65, m.name);
+          m.greet = m.greet0 = Math.min(16, talk); m.helloAt = now + Math.max(15000, talk * 1000 + 10000);
+          if (chat.length > 1 && Math.random() < 0.4) setTimeout(function () { if (pl.g.visible && Math.hypot(pl.g.position.x - g.position.x, pl.g.position.z - g.position.z) < 4.5) self.say(pickOne(['aw, thank you!', 'working on it! *determined little nod*', 'you keep track of all this?!', 'noted, noted *scribbles on paw*', 'okay okay, I hear you', '*happy chirr*', 'you’re too kind', '*bashful tail swish*']), pl.g, 1.0, 2.2); }, talk * 1000);
+        } else { m.greet0 = 0; self.say(line, g, 0.65, 3.5); }
         // Halloween: a sweet for the raccoon.
         if (spooky && pl) setTimeout(function () { self.carryItem(pl, 'candy'); self.say('a sweetie!', pl.g, 1.0, 1.4); self.sfx('found'); }, 900);
       }
       if (m.greet > 0) {
         m.greet -= dt;
         if (P) { var gy = Math.atan2(P.x - g.position.x, P.z - g.position.z), dg = gy - g.rotation.y; while (dg > Math.PI) dg -= Math.PI * 2; while (dg < -Math.PI) dg += Math.PI * 2; g.rotation.y += dg * Math.min(1, dt * 8); }
-        m.arms[1].rotation.x = -2.6 + Math.sin(now / 90) * 0.4; m.arms[1].rotation.z = 0.3;                          // a wave
+        if (!m.greet0 || m.greet0 - m.greet < 2.4) { m.arms[1].rotation.x = -2.6 + Math.sin(now / 90) * 0.4; m.arms[1].rotation.z = 0.3; } // a wave
+        else { m.arms[1].rotation.x *= 0.85; m.arms[1].rotation.z = 0; m.arms[0].rotation.x = Math.sin(now / 400) * 0.25; } // then talking with their paws
         m.legs.forEach(function (l) { l.rotation.x *= 0.8; });
         return;
       }
@@ -16849,6 +17417,9 @@
           if (Math.hypot(o.g.position.x - g.position.x, o.g.position.z - g.position.z) < 1.0) {
             m.chatAt = o.chatAt = now + 30000;
             if (m.style && o.style && self.bondChat(m, o)) return;
+            // with you in earshot, they're talking about you
+            var ov = P && Math.hypot(P.x - g.position.x, P.z - g.position.z) < 5 && Math.random() < 0.6 ? self.overheard() : null;
+            if (ov) { m.chatAt = o.chatAt = now + 40000; m.greet = o.greet = 0; self.say(ov[0], g, 0.65, 3.2); setTimeout(function () { self.say(ov[1], o.g, 0.65, 3.4); }, 2600); return; }
             self.say(MOUSE_CHAT[Math.floor(Math.random() * MOUSE_CHAT.length)], g, 0.65, 1.6);
             setTimeout(function () { self.say(MOUSE_CHAT[Math.floor(Math.random() * MOUSE_CHAT.length)], o.g, 0.65, 1.6); }, 900);
           }
@@ -18342,7 +18913,7 @@
       }
     }
     if (!this.soft) {
-      ['stepWind', 'stepClouds', 'stepFluff', 'stepAmbient', 'stepSky', 'stepGarden', 'stepScales', 'stepTangle', 'stepRanges', 'stepMist', 'stepAurora', 'stepIceLake', 'stepRegion', 'stepBreath', 'stepSpindrift', 'stepCamDrift', 'stepNeighbours', 'stepQuest', 'stepTownLife', 'stepZombies', 'stepColdWorld', 'stepBreakup', 'stepSoftball', 'stepLostFound', 'stepLamps', 'stepShops', 'stepMusic', 'stepAdvent', 'stepSolstice'].concat(this.reduced ? [] : ['stepMotes', 'stepEagles', 'stepTravellers', 'stepNorthRiver', 'stepBirds', 'stepFalls', 'stepPlanes', 'stepNoir', 'stepJuneau', 'stepMigrations', 'stepStorm', 'stepBoat']).forEach(function (fn) { self.safe(fn, function () { self[fn](dt, now); }); });
+      ['stepWind', 'stepClouds', 'stepFluff', 'stepAmbient', 'stepSky', 'stepGarden', 'stepScales', 'stepTangle', 'stepRanges', 'stepMist', 'stepAurora', 'stepIceLake', 'stepRegion', 'stepBreath', 'stepSpindrift', 'stepCamDrift', 'stepNeighbours', 'stepQuest', 'stepTownLife', 'stepZombies', 'stepColdWorld', 'stepBreakup', 'stepSoftball', 'stepLostFound', 'stepLamps', 'stepShops', 'stepMusic', 'stepAdvent', 'stepSolstice', 'stepNewYear'].concat(this.reduced ? [] : ['stepMotes', 'stepEagles', 'stepTravellers', 'stepNorthRiver', 'stepBirds', 'stepFalls', 'stepPlanes', 'stepNoir', 'stepJuneau', 'stepMigrations', 'stepStorm', 'stepBoat']).forEach(function (fn) { self.safe(fn, function () { self[fn](dt, now); }); });
       this.safe('townEdges', function () { self.st.castles.forEach(function (C) { if (C && C.town && !C.edges && C.built >= 6) self.townEdges(C); }); });
     }
     if (this.explore) this.safe('raccoon', function () { if (self.stepPlayer(dt, now)) moved = true; });
@@ -22324,6 +22895,13 @@
   };
   // ---- the northern lights: on clear nights from fall through spring, curtains of green and violet
   // ripple over the mountains to the north, rays shimmering along them ----
+  // the planetary Kp for right now, from NOAA's 3-hour blocks (saved by the updater, or fetched live)
+  Town.prototype.kpNow = function () {
+    var K = window.AURORA_KP; if (!K || !K.blocks || !K.blocks.length) return null;
+    var t = Date.now(), best = null;
+    for (var i = 0; i < K.blocks.length; i++) { var s = Date.parse(K.blocks[i][0]); if (s <= t && t < s + 3 * 3600e3) best = K.blocks[i][1]; }
+    return best;
+  };
   Town.prototype.stepAurora = function (dt, now) {
     if (this.soft) return;
     var A = this.aurora;
@@ -22362,9 +22940,17 @@
       A = this.aurora = { g: g, U: U, a: 0, saidAt: 0 };
     }
     var ph = this.phase || '', pl = this.player, clear = !/rain|storm|snow/.test(this.weatherNow || '');
-    var dk = (this.today || '').replace(/-/g, '') | 0, lucky = ((Math.sin(dk * 12.9898) * 43758.5453) % 1 + 1) % 1 < 0.25; // (a quarter of nights)
-    if (!lucky && !A.forced) clear = false;
-    var want = (ph === 'night' || ph === 'dusk') && this.season !== 'summer' && clear && !(pl && (pl.inRoom || pl.inDen || pl.mine)) ? (ph === 'night' ? 1 : 0.4) : 0;
+    // Tied to the real sky: NOAA's Kp index for this 3-hour block. Whitehorse sits under the auroral
+    // oval, so Kp 2 already gives a faint glow and Kp 4+ a proper show. With no fresh numbers, fall
+    // back to a quarter of nights.
+    var kp = this.kpNow(), power;
+    if (kp == null) {
+      var dk = (this.today || '').replace(/-/g, '') | 0;
+      power = ((Math.sin(dk * 12.9898) * 43758.5453) % 1 + 1) % 1 < 0.25 ? 1 : 0;
+    } else power = kp < 2 ? 0 : kp < 3 ? 0.45 : kp < 4 ? 0.8 : kp < 5 ? 1 : 1.35;
+    if (A.forced) power = Math.max(power, 1);
+    A.kp = kp; A.power = power;
+    var want = (ph === 'night' || ph === 'dusk') && this.season !== 'summer' && clear && power > 0 && !(pl && (pl.inRoom || pl.inDen || pl.mine)) ? (ph === 'night' ? power : 0.4 * power) : 0;
     A.a += (want - A.a) * Math.min(1, dt * 0.25);
     A.g.visible = A.a > 0.01;
     if (!A.g.visible) return;
@@ -22375,6 +22961,8 @@
     if (A.a > 0.6 && pl && pl.g.visible && now > A.saidAt) {
       A.saidAt = now + 45000 + Math.random() * 40000;
       var near = (this.st.folk || []).filter(function (m) { return m.g.visible && m.g.position.distanceTo(pl.g.position) < 8; })[0];
+      var big = A.kp != null && A.kp >= 5;
+      if (A.kp != null && Math.random() < 0.5) this.say(big ? 'Kp ' + Math.round(A.kp) + ' tonight! a real storm up there — wake the kids!' : 'the space-weather man says Kp ' + (Math.round(A.kp * 10) / 10) + '. good enough for me', near ? near.g : pl.g, near ? 0.9 : 1.1, 3.2); else
       this.say(pickOne(['look up! the lights are out!', 'the northern lights… they’re dancing tonight', 'green and purple! make a wish, dear', 'my granny said they’re the spirits playing ball', 'stay up a bit. the sky’s putting on a show']), near ? near.g : pl.g, near ? 0.9 : 1.1, 3.2);
     }
     this.needsRender = true;

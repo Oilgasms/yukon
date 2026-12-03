@@ -269,6 +269,13 @@ button:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px 
 .secret-card h2 { font-family: var(--display); font-size: 22px; margin: 2px 0 4px; }
 .secret-card p { margin: 0 0 10px; font-size: 13.5px; line-height: 1.4; }
 .secret-card .acts { display: flex; gap: 8px; justify-content: flex-end; }
+.wr { width: 100%; border-collapse: collapse; font-size: 13.5px; margin: 4px 0 10px; font-variant-numeric: tabular-nums; }
+.wr th { text-align: right; font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; opacity: 0.7; padding: 0 0 4px 8px; }
+.wr td { padding: 3px 0 3px 8px; border-top: 1px solid var(--line); text-align: right; }
+.wr td:first-child, .wr th:first-child { text-align: left; padding-left: 0; }
+.wr .up { color: #2f7d3a; } .wr .dn { color: #a1452f; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .wr .up { color: #7fc98a; } :root:not([data-theme="light"]) .wr .dn { color: #e08a72; } }
+:root[data-theme="dark"] .wr .up { color: #7fc98a; } :root[data-theme="dark"] .wr .dn { color: #e08a72; }
 .reading-panel { display: grid; gap: 5px; margin-top: 8px; font-size: 12.5px; color: var(--muted); }
 .reading-panel input, .reading-panel textarea { font: 12.5px var(--body); color: var(--ink); background: transparent; border: 2px solid var(--line); border-radius: 4px; padding: 4px 8px; width: 100%; box-sizing: border-box; resize: vertical; }
 .reading-panel .acts { display: flex; gap: 8px; justify-content: flex-end; }
@@ -688,6 +695,13 @@ body.photo .photo-hint { opacity: 0.85; pointer-events: auto; }
     <div class="acts" id="charter-list"></div>
     <div class="acts"><button class="btn" type="button" id="charter-close">Not today</button></div>
   </section>
+  <section class="card secret-card" id="review" role="dialog" aria-label="Your week in review" hidden>
+    <div class="eyebrow" id="review-eb">Week in review</div>
+    <h2>Last week</h2>
+    <table class="wr" id="review-t"></table>
+    <p id="review-p"></p>
+    <div class="acts"><button class="btn primary" type="button" id="review-ok">On to this week</button></div>
+  </section>
   <section class="card secret-card" id="secret" role="status" aria-live="polite" hidden>
     <div class="eyebrow" id="secret-eyebrow">Secret unlocked</div>
     <h2 id="secret-title"></h2>
@@ -768,10 +782,17 @@ document.write('<script src="data/booklines.js?v=' + Date.now() + '"><\/script>'
 document.write('<script src="data/covers.js?v=' + Date.now() + '"><\/script>');
 document.write('<script src="data/weather.js?v=' + Date.now() + '"><\/script>');
 document.write('<script src="data/commute_wx.js?v=' + Date.now() + '"><\/script>');
-document.write('<script src="data/bible_ticks.js?v=' + Date.now() + '"><\/script>');</script>
+document.write('<script src="data/bible_ticks.js?v=' + Date.now() + '"><\/script>');
+document.write('<script src="data/aurora.js?v=' + Date.now() + '"><\/script>');</script>
+<script>// The aurora forecast, fresh from NOAA when the browser can reach it (the saved copy otherwise).
+try { fetch('https://services.swpc.noaa.gov/products/noaa-planetary-k-index-forecast.json').then(function (r) { return r.json(); }).then(function (j) {
+  var rows = j; if (Array.isArray(j[0])) { var h = j[0]; rows = j.slice(1).map(function (r) { var o = {}; h.forEach(function (k, i) { o[k] = r[i]; }); return o; }); }
+  var blocks = rows.map(function (r) { return [String(r.time_tag || '').replace(' ', 'T').slice(0, 16) + 'Z', +(r.kp != null ? r.kp : r.Kp), r.observed === 'observed' ? 1 : 0]; }).filter(function (b) { return b[0].length > 10 && isFinite(b[1]); });
+  if (blocks.length) window.AURORA_KP = { at: new Date().toISOString(), blocks: blocks, live: true };
+}).catch(function () {}); } catch (e) {}</script>
 <script src="site.js"></script>
 <script>// The game's code, tagged with the build so a browser never runs a stale copy after an update.
-var BUILD = 'v234';
+var BUILD = 'v238';
 document.write('<script src="parser.js?v=' + BUILD + '"><\/script><script src="town.js?v=' + BUILD + '"><\/script>');</script>
 <script>
 (function () {
@@ -898,7 +919,10 @@ document.write('<script src="parser.js?v=' + BUILD + '"><\/script><script src="t
     // how much daylight Whitehorse gets today, and whether the days are growing or shrinking
     var wn = whitehorseNow(), t0 = sunTimes(wn.doy), t1 = sunTimes(wn.doy - 1), len = t0.set - t0.rise, dmin = Math.round((len - (t1.set - t1.rise)) * 60);
     var dayl = Math.floor(len) + 'h ' + Math.round((len % 1) * 60) + 'm of daylight' + (dmin ? ' (' + (dmin > 0 ? '+' : '\u2212') + Math.abs(dmin) + ' min)' : '');
-    if (c) c.textContent = (ph === 'night' ? '\u263e ' : '\u2600 ') + PHASE_NAMES[ph] + (phasePreview ? ' (preview)' : ' \u00b7 ' + wn.label + ' in Whitehorse \u00b7 ' + dayl);
+    // and, after dark, tonight's aurora odds from the real Kp index
+    var kp = town.kpNow && town.kpNow(), aur = '';
+    if (kp != null && (ph === 'night' || ph === 'dusk')) aur = ' \u00b7 aurora ' + (kp < 2 ? 'unlikely' : kp < 3 ? 'faint' : kp < 4 ? 'likely' : kp < 5 ? 'strong' : 'storm!') + ' (Kp ' + (Math.round(kp * 10) / 10) + ')';
+    if (c) c.textContent = (ph === 'night' ? '\u263e ' : '\u2600 ') + PHASE_NAMES[ph] + (phasePreview ? ' (preview)' : ' \u00b7 ' + wn.label + ' in Whitehorse \u00b7 ' + dayl + aur);
   }
   syncTheme();
   setInterval(syncTheme, 60000);
@@ -1792,12 +1816,12 @@ document.write('<script src="parser.js?v=' + BUILD + '"><\/script><script src="t
   function nextSecret() {
     var item = secretQueue.shift();
     secretCurrent = item || null;
-    if (!item) { $('secret').hidden = true; if (window.crierLater) { window.crierLater = false; openCrier(); } return; }
+    if (!item) { $('secret').hidden = true; if (window.crierLater) { window.crierLater = false; openCrier(); } if (window.reviewLater) { window.reviewLater = false; $('review').hidden = false; } return; }
     $('secret-eyebrow').textContent = item.projected ? 'Secret · in the projection' : item.def.big ? '★ Big secret unlocked ★' : 'Secret unlocked';
     $('secret-title').textContent = item.def.title;
     $('secret-text').textContent = item.def.text;
     $('secret').classList.toggle('big', !!item.def.big);
-    $('secret').hidden = false; if ($('crier') && !$('crier').hidden) { $('crier').hidden = true; window.crierLater = true; } // (the paper steps aside for a secret)
+    $('secret').hidden = false; if ($('crier') && !$('crier').hidden) { $('crier').hidden = true; window.crierLater = true; } if ($('review') && !$('review').hidden) { $('review').hidden = true; window.reviewLater = true; } // (the paper steps aside for a secret)
     if (item.def.big && town) town.fireworks(40);
     if (!item.projected) rememberSecret(item.def.id);
   }
@@ -2206,6 +2230,24 @@ document.write('<script src="parser.js?v=' + BUILD + '"><\/script><script src="t
     var tries = 0;
     (function land() { if (++tries > 120) return; if (!$('recent').hidden || !$('crier').hidden || ($('secret') && !$('secret').hidden)) { setTimeout(land, 1500); return; } openCrier(); toast('The Town Crier has arrived!'); })();
   };
+  // Monday's week in review: the first visit of each week, once any other card has closed.
+  function openReview(R) {
+    var f = function (v, lab) { return /km/.test(lab) ? (Math.round(v * 10) / 10) : Math.round(v).toLocaleString(); };
+    var h = '<tr><th></th><th>Week before</th><th>Last week</th></tr>';
+    R.rows.forEach(function (r) { var d = r.now - r.before; h += '<tr><td>' + esc(r.label) + '</td><td>' + f(r.before, r.label) + '</td><td class="' + (d > 0 ? 'up' : d < 0 ? 'dn' : '') + '">' + f(r.now, r.label) + (d > 0 ? ' \u25b2' : d < 0 ? ' \u25bc' : '') + '</td></tr>'; });
+    $('review-t').innerHTML = h; $('review-eb').textContent = 'Week in review \u00b7 ' + R.range; $('review-p').textContent = R.line; $('review').hidden = false;
+    try { localStorage.setItem('fittertown:review', R.id); } catch (e) {}
+  }
+  $('review-ok').addEventListener('click', function () { $('review').hidden = true; });
+  addEventListener('keydown', function (e) { if (e.key === 'Escape') $('review').hidden = true; });
+  window.openReview = function () { var R = town.weekReview && town.weekReview(); if (R) openReview(R); };
+  window.maybeReview = function () {
+    var R = town.weekReview && town.weekReview(), seen = null;
+    try { seen = localStorage.getItem('fittertown:review'); } catch (e) {}
+    if (!R || !R.rows.length || R.id === seen) return;
+    var tries = 0;
+    (function land() { if (++tries > 120) return; if (!$('recent').hidden || ($('secret') && !$('secret').hidden)) { setTimeout(land, 1500); return; } openReview(R); })();
+  };
   addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('recent').hidden) $('recent').hidden = true; });
   addEventListener('keydown', function (e) { if (e.key === 'Escape') $('shelf').hidden = true; });
 
@@ -2265,7 +2307,7 @@ document.write('<script src="parser.js?v=' + BUILD + '"><\/script><script src="t
       showUpTo(next.length);
     }
     writeSeen(next.length);
-    if (!future && window.maybeCrier) window.maybeCrier();
+    if (!future && window.maybeReview) window.maybeReview();
   }
 
   // ---- years ahead ----
