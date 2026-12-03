@@ -2579,7 +2579,7 @@
     this.anims = [];
     // the Lean Month Garden lives in the world too: build it again once the town's back
     this.garden = null; this.gardenSpot = null; if (this.nutri) this.nutriDirty = true;
-    this.zombies = null; this.floes = null; this.softball = null; this.lostItems = null; this.life = null; this.floaties = null; this.butterflies = null; this.chicks = null; // (they belong to the old world)
+    this.advent = null; this.bonfire = null; this.zombies = null; this.floes = null; this.softball = null; this.lostItems = null; this.life = null; this.floaties = null; this.butterflies = null; this.chicks = null; // (they belong to the old world)
     this.scales = null; this.scalesDirty = true; this.tangle = null; this.camp = null; this.tangleDirty = true; this.societyStump = null;
     this.world = new T.Group();
     this.scene.add(this.world);
@@ -11504,8 +11504,11 @@
       o.position.set(sq.x, groundY(sq.x, sq.z), sq.z);
       var tx = -2.4, tz = 1.8;
       [[1.3, 1.6, 1.2], [1.0, 1.4, 2.2], [0.7, 1.2, 3.1]].forEach(function (c) { P(o, self.geo.cone6, self.mat('pine', 1), c[0], c[1], c[0], tx, c[2], tz); });
-      for (var b = 0; b < 14; b++) { var ba = b * 2.4, br = 1.1 - (b % 5) * 0.17; P(o, self.geo.ball, self.mat(b % 3 ? 'flag' : 'lantern', b), 0.08, 0.08, 0.08, tx + Math.cos(ba) * br, 1.0 + (b % 5) * 0.45, tz + Math.sin(ba) * br); }
-      P(o, self.geo.cone4, self.mat('gold'), 0.22, 0.4, 0.22, tx, 3.95, tz);
+      // the advent tree: an ornament for every active day from Dec 1 to 24, and the star turns gold at 20
+      var AD = self.advent = { orns: [], tx: tx, tz: tz };
+      for (var b = 0; b < 24; b++) { var ba = b * 2.39, lv = b % 6, br = 1.15 - lv * 0.16; var orn = P(o, self.geo.ball, self.mat(b % 3 ? 'flag' : 'lantern', b), 0.09, 0.09, 0.09, tx + Math.cos(ba) * br, 0.9 + lv * 0.38, tz + Math.sin(ba) * br); orn.visible = false; AD.orns.push(orn); }
+      AD.star = P(o, self.geo.cone4, self.mat('gold'), 0.22, 0.4, 0.22, tx, 3.95, tz); AD.star.visible = false;
+      AD.tin = P(o, self.geo.cone4, self.mat('stoneDark'), 0.18, 0.32, 0.18, tx, 3.9, tz);
       [[-1.2, 1.4], [1.6, 2.4]].forEach(function (g2, i) { P(o, self.geo.box, self.mat('flag', i + 1), 0.4, 0.3, 0.4, tx + g2[0] * 0.6, 0.15, tz + 0.9 + i * 0.2); });
       snowman(o, 2.6, 2.0);
     });
@@ -15633,6 +15636,9 @@
     var lf = Math.random() < (liftedToday ? 0.55 : 0.3) ? this.liftLine(m) : null;
     if (lf) return lf;
     if (this.sunday() && Math.random() < 0.12) return pickOne(['everything’s shut on a Sunday. lovely and quiet', 'no bread till Monday, I’m afraid', 'Sunday roast at ours later?']);
+    var tdy = this.today || '', dm = +tdy.slice(5, 7), dd = +tdy.slice(8, 10);
+    if (dm === 12 && dd <= 24 && this.advent && Math.random() < 0.15) { var an = this.adventCount(); return pickOne([an + (an === 1 ? ' ornament' : ' ornaments') + ' on the advent tree so far!', an >= 20 ? 'the star on the tree is gold! well done, raccoon' : (20 - an) + ' more active days and the star turns gold', 'every day you train, a new ornament on the tree']); }
+    if (this.solsticeNow() && Math.random() < 0.25) return pickOne(['the shortest days of the year. warm your paws by the fire', 'from the solstice on, the light comes back', 'barely five and a half hours of sun up here, dear', 'come sit by the bonfire']);
     var tc = this.tempNow(); if (tc < -20 && Math.random() < 0.3) return pickOne(['minus ' + Math.round(-tc) + '! my whiskers froze stiff', 'cold enough to freeze the tea in the pot', 'the car wouldn’t start. nor would I', 'it’s a two-scarf day, dear', 'stay by the stove when you can']);
     if (tc > 24 && Math.random() < 0.25) return pickOne(['what a scorcher!', 'too hot for fur, this', 'off to the lake later?']);
     var gs = Math.random() < 0.12 ? this.gossipLine() : null; if (gs) return gs;
@@ -16528,6 +16534,36 @@
       M.beat = (b + 1) % 4; if (!M.beat) M.bar++;
       M.next += beat;
     }
+  };
+  // ---- December: the advent tree fills up, and a solstice bonfire burns on the square ----
+  Town.prototype.adventCount = function () {
+    var t = this.today || '', y = t.slice(0, 4), bd = this.st.byDay || {}, n = 0;
+    var NW = { drink: 1, weight: 1, social: 1, bible: 1, book: 1, movie: 1, walk: 1 };
+    for (var d = 1; d <= 24; d++) { var k = y + '-12-' + (d < 10 ? '0' : '') + d; if (k > t) break; if ((bd[k] || []).some(function (e) { return !NW[e.kind] && !e.planned; })) n++; }
+    return n;
+  };
+  Town.prototype.stepAdvent = function (dt, now) {
+    var A = this.advent; if (!A || now < (this.adventAt || 0)) return;
+    this.adventAt = now + 4000;
+    var n = this.adventCount();
+    A.orns.forEach(function (o, i) { o.visible = i < n; });
+    A.star.visible = n >= 20; A.tin.visible = n < 20; A.n = n;
+  };
+  Town.prototype.solsticeNow = function () { var t = this.today || '', m = +t.slice(5, 7), d = +t.slice(8, 10); return this.solsticeForce || (m === 12 && d >= 19 && d <= 23); };
+  Town.prototype.stepSolstice = function (dt, now) {
+    if (this.soft || !this.world) return;
+    var on = this.solsticeNow(), B = this.bonfire;
+    if (!on) { if (B) B.g.visible = false; return; }
+    if (!B) {
+      var g = new T.Group(), x = TOWN_SQ.x + 2.6, z = TOWN_SQ.z - 1.4; g.position.set(x, this.standY(x, z), z); this.world.add(g);
+      for (var i = 0; i < 7; i++) { var a = i / 7 * Math.PI * 2, lg = this.part(g, this.geo.cyl6, this.mat('logwood', i % 2), 0.09, 0.9, 0.09, Math.cos(a) * 0.25, 0.3, Math.sin(a) * 0.25); lg.rotation.z = Math.cos(a) * 0.6; lg.rotation.x = -Math.sin(a) * 0.6; }
+      for (var r = 0; r < 10; r++) { var ra = r / 10 * Math.PI * 2; this.part(g, this.geo.ball, this.mat('rock'), 0.16, 0.12, 0.16, Math.cos(ra) * 0.62, 0.05, Math.sin(ra) * 0.62); }
+      var flames = [0, 1, 2, 3].map(function (k) { var f = new T.Mesh(this.geo.cone, new T.MeshBasicMaterial({ color: k ? '#ff9a3a' : '#ffd36a' })); f.position.set((k % 2 - 0.5) * 0.15, 0.55, (k > 1 ? 0.5 : -0.5) * 0.12); g.add(f); return f; }, this);
+      B = this.bonfire = { g: g, flames: flames, x: x, z: z };
+    }
+    B.g.visible = true;
+    B.flames.forEach(function (f, k) { var s = 0.85 + Math.sin(now / (90 + k * 23) + k) * 0.18; f.scale.set(0.2 * s, 0.75 * s * (k ? 0.8 : 1), 0.2 * s); });
+    if (now > (B.emberAt || 0)) { B.emberAt = now + 180; this.floatUp('wisp', B.x + (Math.random() - 0.5) * 0.3, this.standY(B.x, B.z) + 1.1, B.z, { size: 0.25, grow: 2, life: 2.5, vy: 0.5, sway: 0.2, alpha: 0.25 }); }
   };
   Town.prototype.stepBaby = function (m, dt, now, P) {
     var self = this, b = m.baby;
@@ -18306,7 +18342,7 @@
       }
     }
     if (!this.soft) {
-      ['stepWind', 'stepClouds', 'stepFluff', 'stepAmbient', 'stepSky', 'stepGarden', 'stepScales', 'stepTangle', 'stepRanges', 'stepMist', 'stepAurora', 'stepIceLake', 'stepRegion', 'stepBreath', 'stepSpindrift', 'stepCamDrift', 'stepNeighbours', 'stepQuest', 'stepTownLife', 'stepZombies', 'stepColdWorld', 'stepBreakup', 'stepSoftball', 'stepLostFound', 'stepLamps', 'stepShops', 'stepMusic'].concat(this.reduced ? [] : ['stepMotes', 'stepEagles', 'stepTravellers', 'stepNorthRiver', 'stepBirds', 'stepFalls', 'stepPlanes', 'stepNoir', 'stepJuneau', 'stepMigrations', 'stepStorm', 'stepBoat']).forEach(function (fn) { self.safe(fn, function () { self[fn](dt, now); }); });
+      ['stepWind', 'stepClouds', 'stepFluff', 'stepAmbient', 'stepSky', 'stepGarden', 'stepScales', 'stepTangle', 'stepRanges', 'stepMist', 'stepAurora', 'stepIceLake', 'stepRegion', 'stepBreath', 'stepSpindrift', 'stepCamDrift', 'stepNeighbours', 'stepQuest', 'stepTownLife', 'stepZombies', 'stepColdWorld', 'stepBreakup', 'stepSoftball', 'stepLostFound', 'stepLamps', 'stepShops', 'stepMusic', 'stepAdvent', 'stepSolstice'].concat(this.reduced ? [] : ['stepMotes', 'stepEagles', 'stepTravellers', 'stepNorthRiver', 'stepBirds', 'stepFalls', 'stepPlanes', 'stepNoir', 'stepJuneau', 'stepMigrations', 'stepStorm', 'stepBoat']).forEach(function (fn) { self.safe(fn, function () { self[fn](dt, now); }); });
       this.safe('townEdges', function () { self.st.castles.forEach(function (C) { if (C && C.town && !C.edges && C.built >= 6) self.townEdges(C); }); });
     }
     if (this.explore) this.safe('raccoon', function () { if (self.stepPlayer(dt, now)) moved = true; });
