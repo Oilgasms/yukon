@@ -532,6 +532,18 @@ body.photo .photo-hint { opacity: 0.85; pointer-events: auto; }
 .set { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 9px 0; border-bottom: 1px dotted var(--line); }
 .set b { display: block; font-weight: 600; font-size: 16px; }
 .set small { display: block; font-size: 13.5px; font-style: italic; color: var(--muted); }
+.tm-set { border-bottom: 0; }
+.tm-ctl { display: flex; gap: 6px; align-items: center; }
+.tm-ctl input { font: inherit; font-size: 14px; padding: 5px 6px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: inherit; min-width: 0; }
+.tm-quick { padding-top: 0; }
+.tm-jumps { display: flex; flex-wrap: wrap; gap: 6px; }
+.tm-jumps .btn { padding: 4px 9px; font-size: 13px; }
+.tm-bar { position: fixed; top: 14px; left: 50%; transform: translateX(-50%); z-index: 40; display: flex; align-items: center; gap: 6px; padding: 6px 8px; max-width: calc(100vw - 32px); box-sizing: border-box; }
+.tm-bar[hidden] { display: none; }
+.tm-bar .tm-when { font-family: var(--display); font-size: 17px; padding: 0 6px; white-space: nowrap; }
+.tm-bar .tm-when small { display: block; font-family: inherit; font-size: 11.5px; font-style: italic; color: var(--muted); }
+.tm-bar .btn { padding: 4px 9px; font-size: 13px; white-space: nowrap; }
+@media (max-width: 560px) { .tm-bar { top: auto; bottom: 120px; } .tm-bar .tm-when { font-size: 15px; } }
 .set > span:last-child { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
 /* skills */
 .skills { width: min(600px, calc(100vw - 24px)); }
@@ -661,6 +673,12 @@ body.photo .photo-hint { opacity: 0.85; pointer-events: auto; }
     <div class="al-tabs" role="tablist"><button type="button" data-tab="lifts" class="on">Lifts</button><button type="button" data-tab="runs">Runs</button><button type="button" data-tab="rides">Rides</button><button type="button" data-tab="weight">Weight</button><button type="button" data-tab="body">Measurements</button><button type="button" data-tab="bible">Bible</button><button type="button" data-tab="books">Books</button><button type="button" data-tab="films">Films</button><button type="button" data-tab="calendar">Calendar</button><button type="button" data-tab="records">Records</button><button type="button" data-tab="balance">Balance</button><button type="button" data-tab="year">Year</button></div>
     <div id="al-body"></div>
   </section>
+  <div class="card tm-bar" id="tm-bar" role="status" aria-live="polite" hidden>
+    <button class="btn" type="button" id="tm-prev" aria-label="The day before">&lsaquo;</button>
+    <div class="tm-when"><span id="tm-when"></span><small id="tm-sub"></small></div>
+    <button class="btn" type="button" id="tm-next" aria-label="The day after">&rsaquo;</button>
+    <button class="btn primary" type="button" id="tm-back">Back to today</button>
+  </div>
   <section class="card folio" id="settings" role="dialog" aria-label="Settings" hidden>
     <header class="folio-h"><div><div class="eyebrow">How you see the town</div><h2>Settings</h2></div><button class="folio-x" type="button" aria-label="Close">&times;</button></header>
     <div class="set-list">
@@ -670,6 +688,8 @@ body.photo .photo-hint { opacity: 0.85; pointer-events: auto; }
       <div class="set"><span><b>Sound</b><small>Footsteps, birds, bells and the wind</small></span><span id="slot-sound"><button class="btn" id="sound" type="button" aria-pressed="false">Sound: off</button></span></div>
       <div class="set"><span><b>Music</b><small>A quiet guitar and fiddle that follows the time of day (needs Sound on)</small></span><span><button class="btn" id="music" type="button" aria-pressed="false">Music: off</button></span></div>
       <div class="set"><span><b>Camera</b><small>Back to the town, or a postcard of each town in turn</small></span><span id="slot-cam"><button class="btn" id="recenter" type="button">Recenter</button> <button class="btn" id="postcard" type="button" title="Jump to a postcard view of each town in turn">Postcard</button></span></div>
+      <div class="set tm-set"><span><b>Time machine</b><small>See the town as it stood on any day</small></span><span class="tm-ctl"><input type="date" id="tm-date" aria-label="Show the town on this day"><button class="btn" type="button" id="tm-go">Go</button></span></div>
+      <div class="set tm-quick"><span class="tm-jumps"><button class="btn" type="button" data-ago="7">A week ago</button><button class="btn" type="button" data-ago="30">A month ago</button><button class="btn" type="button" data-ago="90">3 months</button><button class="btn" type="button" data-ago="first">The first day</button></span></div>
       <div class="set"><span><b>Records</b><small>Your sheet, Strava, reading log, films and food</small></span><span><button class="btn" type="button" id="open-records">Open</button></span></div>
     </div>
     <p class="sub" id="build-tag" style="margin:10px 0 0;font-size:13px"></p>
@@ -792,7 +812,7 @@ try { fetch('https://services.swpc.noaa.gov/products/noaa-planetary-k-index-fore
 }).catch(function () {}); } catch (e) {}</script>
 <script src="site.js"></script>
 <script>// The game's code, tagged with the build so a browser never runs a stale copy after an update.
-var BUILD = 'v238';
+var BUILD = 'v240';
 document.write('<script src="parser.js?v=' + BUILD + '"><\/script><script src="town.js?v=' + BUILD + '"><\/script>');</script>
 <script>
 (function () {
@@ -2049,6 +2069,47 @@ document.write('<script src="parser.js?v=' + BUILD + '"><\/script><script src="t
   });
   $('scrub').addEventListener('input', function () { showUpTo(+this.value); });
 
+  // ---- the time machine: the town as it stood at the end of any day ----
+  var tmDay = null;
+  function tmToday() { return new Date().toLocaleDateString('en-CA'); }
+  function tmEvents() { return events.filter(function (e) { return !e.projected; }); }
+  function tmFirst() { var d = null; tmEvents().forEach(function (e) { if (e.date && (!d || e.date < d)) d = e.date; }); return d; }
+  function tmShift(d, n) { var t = new Date(d + 'T12:00:00Z'); t.setUTCDate(t.getUTCDate() + n); return t.toISOString().slice(0, 10); }
+  function tmNice(d) { return new Date(d + 'T12:00:00Z').toLocaleDateString('en-CA', { weekday: 'short', month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' }); }
+  function timeTravel(d) {
+    var first = tmFirst(), today = tmToday();
+    if (!first) return;
+    if (!d || d >= today) { tmHome(); return; }
+    if (d < first) d = first;
+    // everything up to the end of that day (the log runs in order, so count from the start)
+    var n = 0, list = events, k = 0, shownN = 0;
+    for (var i = 0; i < list.length; i++) { var e = list[i]; if (e.projected) break; if (e.date && e.date > d) break; n = i + 1; if (e.date === d && !/^(drink|weight)$/.test(e.kind)) k++; }
+    tmDay = d;
+    town.visiting = d; town.setToday(d, BIRTHDAY); // the decorations (and the mice's news) as of that day
+    showUpTo(n);
+    town.setPlanned([]);
+    var days = Math.round((Date.parse(today) - Date.parse(d)) / 864e5);
+    $('tm-when').textContent = tmNice(d);
+    $('tm-sub').textContent = (days === 1 ? 'yesterday' : days + ' days ago') + ' \u00b7 ' + n + (n === 1 ? ' thing' : ' things') + ' logged' + (k ? ', ' + k + ' that day' : '');
+    $('tm-bar').hidden = false; $('tm-date').value = d;
+    $('tm-prev').disabled = d <= first; $('tm-next').disabled = false;
+  }
+  function tmHome() { tmDay = null; town.visiting = null; town.setToday(tmToday(), BIRTHDAY); $('tm-bar').hidden = true; showUpTo(events.length); $('tm-date').value = tmToday(); }
+  window.timeTravel = timeTravel;
+  (function () {
+    var di = $('tm-date'); di.max = tmToday(); di.value = tmToday();
+    $('tm-go').addEventListener('click', function () { if (di.value) { timeTravel(di.value); closeFolios && closeFolios(); } });
+    di.addEventListener('keydown', function (e) { if (e.key === 'Enter') $('tm-go').click(); });
+    document.querySelectorAll('.tm-jumps .btn').forEach(function (b) { b.addEventListener('click', function () { var a = b.getAttribute('data-ago'); timeTravel(a === 'first' ? tmFirst() : tmShift(tmToday(), -(+a))); closeFolios && closeFolios(); }); });
+    $('tm-prev').addEventListener('click', function () { if (tmDay) timeTravel(tmShift(tmDay, -1)); });
+    $('tm-next').addEventListener('click', function () { if (tmDay) timeTravel(tmShift(tmDay, 1)); });
+    $('tm-back').addEventListener('click', tmHome);
+    addEventListener('keydown', function (e) {
+      if (!tmDay || /input|textarea/i.test((e.target && e.target.tagName) || '')) return;
+      if (e.key === '[') timeTravel(tmShift(tmDay, -1)); else if (e.key === ']') timeTravel(tmShift(tmDay, 1));
+    });
+  })();
+
   // ---- hover / tap info ----
   // Hovering shows just the name; Q (or a second tap) opens the full card.
   var tip = $('tip'), tipKey = null, tipFull = false, tipAt = [0, 0];
@@ -2288,7 +2349,7 @@ document.write('<script src="parser.js?v=' + BUILD + '"><\/script><script src="t
     events = next; phases = nextPhases;
     $('scrub').max = events.length;
     renderPhases();
-    if (!fromSheet) { showUpTo(events.length); return; }
+    if (!fromSheet) { if (tmDay) timeTravel(tmDay); else showUpTo(events.length); return; }
     var seen = readSeen();
     var prefix = prev.length && prev.length <= next.length && prev.every(function (e, i) { return same(e, next[i]); });
     if (prefix && prev.length && shown === prev.length && !playing) {
@@ -2307,7 +2368,8 @@ document.write('<script src="parser.js?v=' + BUILD + '"><\/script><script src="t
       showUpTo(next.length);
     }
     writeSeen(next.length);
-    if (!future && window.maybeReview) window.maybeReview();
+    if (tmDay) timeTravel(tmDay); // (still visiting the past: stay there)
+    if (!future && !tmDay && window.maybeReview) window.maybeReview();
   }
 
   // ---- years ahead ----

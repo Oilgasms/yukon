@@ -7498,15 +7498,25 @@
       // up after you onto roofs and walls, sitting when you sit, then heads home.
       if (c.kind === 'fox' && this.explore && this.player && this.player.g.visible) {
         var pp = this.player.g.position, pd = Math.hypot(pp.x - g.position.x, pp.z - g.position.z);
-        if (!c.follow && pd < 2.4 && now > (c.followCool || 0)) { c.follow = now + 240000 + Math.random() * 120000; c.wait = 0; this.hearts(g.position); }
+        if (!c.follow && pd < 2.4 && now > (c.followCool || 0)) { c.follow = now + 240000 + Math.random() * 120000; c.wait = 0; this.hearts(g.position); c.hopT = now; c.hopFrom = g.position.y; }
         if (c.follow && (now > c.follow || pd > 45)) { c.follow = 0; c.followCool = now + 15000; c.tx = c.cx; c.tz = c.cz; c.away = true; c.body.rotation.x = 0; }
         if (!c.follow && g.position.y > groundY(g.position.x, g.position.z) + 0.05) g.position.y = Math.max(groundY(g.position.x, g.position.z), g.position.y - dt * 6); // hop down off the roof on the way home
         if (c.follow) {
           // A little behind and to the side, wherever you're facing.
-          var ry = this.player.g.rotation.y, side = c.side || (c.side = 1);
+          var ry = this.player.g.rotation.y, side = c.side || (c.side = 1), seat = this.player.seat; c.perchY = null;
+          if (seat && seat.rot != null) {
+            // You've sat down: she takes the other end of the bench, or sits on the ground just beside
+            // you (never underneath), facing the same way you are.
+            var ca = Math.cos(seat.rot), sa = Math.sin(seat.rot), bench = !seat.low && !seat.party && !seat.wall && !seat.soak;
+            if (bench) { c.tx = seat.x - ca * 0.56; c.tz = seat.z + sa * 0.56; c.perchY = seat.y; }
+            else if (seat.low || seat.wall) { c.tx = seat.x - ca * 0.5; c.tz = seat.z + sa * 0.5; c.perchY = seat.y; }
+            else { c.tx = seat.x - ca * 0.55 + Math.sin(seat.rot) * 0.35; c.tz = seat.z + sa * 0.55 + Math.cos(seat.rot) * 0.35; }
+            ry = seat.rot;
+          } else {
           c.tx = pp.x - Math.sin(ry) * 0.35 + Math.cos(ry) * 0.6 * side; c.tz = pp.z - Math.cos(ry) * 0.35 - Math.sin(ry) * 0.6 * side;
+          }
           // Up somewhere narrow (a little roof, a wall top)? Squeeze in right behind you instead.
-          if (pp.y > groundY(pp.x, pp.z) + 0.3 && this.floorAt(c.tx, c.tz, pp.y + 0.6) < pp.y - 0.3) {
+          if (!seat && pp.y > groundY(pp.x, pp.z) + 0.3 && this.floorAt(c.tx, c.tz, pp.y + 0.6) < pp.y - 0.3) {
             for (var tb = 0.3; tb >= 0.05; tb -= 0.1) { c.tx = pp.x - Math.sin(ry) * tb; c.tz = pp.z - Math.cos(ry) * tb; if (this.floorAt(c.tx, c.tz, pp.y + 0.6) > pp.y - 0.3) break; }
           }
           c.wait = 0; c.away = true;
@@ -7518,23 +7528,26 @@
             g.rotation.y += jt * Math.min(1, dt * 10); c.running = fs / dt > 3;
             c.phase += dt * Math.min(22, 6 + fd * 9);
             c.gsp = this.quadGait(c, c.phase, this.floorAt(g.position.x, g.position.z, Math.max(g.position.y, pp.y) + 0.6) - fy0, fs, dt, now, 0.6);
+            this.foxPose(c, 0, 0, dt, now, false);
           } else {
             // Sit down beside you while you're sitting or standing about.
-            var sitting = this.player.seat || this.player.cook || (this.player.idle || 0) > 1.5;
-            c.body.rotation.x += ((sitting ? -0.45 : 0) - c.body.rotation.x) * Math.min(1, dt * 6);
-            c.legs.forEach(function (l, i) { l.rotation.x += ((sitting && i > 1 ? 1.1 : 0) - l.rotation.x) * Math.min(1, dt * 6); });
+            var plr = this.player, still = plr.seat ? (plr.seatT || 0) : (plr.idle || 0);
+            var sitting = plr.seat || plr.cook || still > 1.5, lying = plr.napping || still > 22;
+            this.foxPose(c, sitting ? 1 : 0, lying ? 1 : 0, dt, now, true);
             var face = ry - g.rotation.y; while (face > Math.PI) face -= Math.PI * 2; while (face < -Math.PI) face += Math.PI * 2;
             g.rotation.y += face * Math.min(1, dt * 3);
           }
           // Up (a quick hop) or down to whatever's underfoot: ground, a roof, a wall top.
-          var fy = this.floorAt(g.position.x, g.position.z, Math.max(g.position.y, pp.y) + 0.6);
-          if (fy > g.position.y + 0.02) g.position.y = Math.min(fy, g.position.y + dt * 7);
+          var fy = c.perchY != null && fd < 0.45 ? c.perchY : this.floorAt(g.position.x, g.position.z, Math.max(g.position.y, pp.y) + 0.6);
+          if (c.perchY != null && fd < 0.45 && g.position.y < fy - 0.05 && !c.hopT) { c.hopT = now; c.hopFrom = g.position.y; }
+          if (c.hopT) { var hk = Math.min(1, (now - c.hopT) / 320); g.position.y = c.hopFrom + (fy - c.hopFrom) * hk + Math.sin(hk * Math.PI) * 0.28; c.body.rotation.x = -0.5 * Math.sin(hk * Math.PI); if (hk >= 1) { c.hopT = 0; c.squash = 0.15; } }
+          else if (fy > g.position.y + 0.02) g.position.y = Math.min(fy, g.position.y + dt * 7);
           else g.position.y = Math.max(fy, g.position.y - dt * 6);
           this.unAlive(c);
-          c.tail.rotation.y = fd > 0.12 ? Math.sin(c.phase * 0.5) * 0.3 : Math.sin(now / 160) * 0.5; // wag
+          if (fd > 0.12) c.tail.rotation.y = Math.sin(c.phase * 0.5) * 0.3; else if ((c.sitA || 0) < 0.3 && (c.lieA || 0) < 0.3) c.tail.rotation.y = Math.sin(now / 160) * 0.5; // wag (curled round her when she sits)
           if (fd > 0.12 && this.season === 'winter' && !this.reduced) this.pawprint(c, g.position, g.rotation.y);
           // looks up at you while sitting by your side
-          var lk = 0; if (fd <= 0.12) { var la = Math.atan2(pp.x - g.position.x, pp.z - g.position.z) - g.rotation.y; while (la > Math.PI) la -= Math.PI * 2; while (la < -Math.PI) la += Math.PI * 2; lk = Math.max(-0.8, Math.min(0.8, la)) * (Math.sin(now / 2300) > -0.3 ? 1 : 0); }
+          var lk = 0; if (fd <= 0.12) { var la = Math.atan2(pp.x - g.position.x, pp.z - g.position.z) - g.rotation.y; while (la > Math.PI) la -= Math.PI * 2; while (la < -Math.PI) la += Math.PI * 2; lk = Math.max(-0.8, Math.min(0.8, la)) * (Math.sin(now / 2300) > (this.player.seat ? -0.6 : -0.3) ? 1 : 0); }
           this.alive(c, dt, now, fd > 0.12, { look: lk || 0.0001 });
           this.needsRender = true;
           continue;
@@ -7543,9 +7556,9 @@
       var dx = c.tx - g.position.x, dz = c.tz - g.position.z, d = Math.hypot(dx, dz);
       if (c.wait > 0) {
         c.wait -= dt;
+        if (c.kind === 'fox') { this.foxPose(c, c.wait > 1.5 ? 1 : 0, 0, dt, now, true); this.alive(c, dt, now, false); continue; }
         c.legs.forEach(function (l) { l.rotation.x *= 0.8; });
         c.tail.rotation.y = Math.sin(now / 300) * 0.3;
-        if (c.kind === 'fox') this.alive(c, dt, now, false);
         continue;
       }
       if (d < 0.05) {
@@ -7565,8 +7578,54 @@
       c.phase += dt * c.speed * 9;
       c.gsp = this.quadGait(c, c.phase, g.position.y - wy0, step, dt, now, 0.6);
       c.tail.rotation.y = Math.sin(c.phase * 0.5) * 0.25;
-      if (c.kind === 'fox') this.alive(c, dt, now, true);
+      if (c.kind === 'fox') { this.foxPose(c, 0, 0, dt, now, false); this.alive(c, dt, now, true); }
     }
+  };
+  // Jo the fox's poses, blended smoothly: a proper sit (haunches down, front legs straight, tail
+  // curled round her paws), lying curled up with her chin down and slow breathing, and little things
+  // she does while she waits: sniffing the ground, a curious head tilt, a play bow, a big yawn.
+  Town.prototype.foxPose = function (c, sit, lie, dt, now, idle) {
+    if (!c.hip0) c.hip0 = c.legs.map(function (l) { return l.position.y; });
+    if (c.by0 == null) c.by0 = c.body.position.y;
+    var k = Math.min(1, dt * 4);
+    c.sitA = (c.sitA || 0) + ((lie ? 0 : sit) - (c.sitA || 0)) * k;
+    c.lieA = (c.lieA || 0) + (lie - (c.lieA || 0)) * Math.min(1, dt * 2.5);
+    var S = c.sitA, L = c.lieA;
+    if (S < 0.01 && L < 0.01 && !idle) { if (c.posed) { c.legs.forEach(function (l, i) { l.position.y = c.hip0[i]; }); c.body.scale.y = 1; c.head.rotation.z = 0; c.posed = false; } return; }
+    c.posed = true;
+    // a little something to do now and then, standing about
+    var act = null;
+    if (idle && L < 0.5) {
+      if (!c.act || now > c.act.end + 2500 + (c.act.gap || 0)) { var kinds = S > 0.5 ? ['tilt', 'yawn', 'tilt', 'scratch'] : ['sniff', 'tilt', 'bow', 'tilt', 'sniff', 'yawn']; c.act = { k: pickOne(kinds), t0: now, end: now + 1400 + Math.random() * 900, gap: Math.random() * 4000 }; }
+      if (now < c.act.end) act = c.act;
+    } else if (idle && L > 0.6 && (!c.act || now > c.act.end + 9000)) c.act = { k: 'yawn', t0: now, end: now + 1600 };
+    if (c.act && now < c.act.end && c.act.k === 'yawn') act = c.act;
+    var ak = act ? Math.sin(Math.min(1, (now - act.t0) / (act.end - act.t0)) * Math.PI) : 0;
+    // the body: tipped back on her haunches, or low to the ground
+    var pitch = -0.42 * S + (act && act.k === 'bow' ? 0.35 * ak : 0);
+    c.body.rotation.x += (pitch - c.body.rotation.x) * Math.min(1, dt * 7);
+    c.body.position.y = c.by0 - 0.025 * S - 0.2 * L;
+    c.body.scale.y = 1 + (L > 0.3 ? Math.sin(now / 900) * 0.035 * L : Math.sin(now / 650) * 0.012);
+    // legs: haunches folded under, or tucked in lying down
+    c.legs.forEach(function (l, i) {
+      var front = i < 2, rx = front ? -1.45 * L + (act && act.k === 'bow' ? -0.7 * ak : 0) : -1.45 * S + 1.35 * L, y = c.hip0[i] - (front ? 0 : 0.17 * S) - 0.19 * L;
+      if (act && act.k === 'scratch' && i === 2) rx += -0.6 * ak + Math.sin(now / 45) * 0.35 * ak;
+      l.rotation.x += (rx - l.rotation.x) * Math.min(1, dt * (act && act.k === 'scratch' ? 20 : 7)); l.position.y = y;
+    });
+    if (act && act.k === 'scratch') c.head.rotation.z += (0.3 * ak - c.head.rotation.z) * Math.min(1, dt * 8);
+    // head: down to sniff, tilted when curious, chin on paws lying down, up and wide for a yawn
+    var hx = 0.3 * L + (act && act.k === 'sniff' ? 0.55 * ak : 0) + (act && act.k === 'yawn' ? -0.45 * ak : 0) + 0.3 * S;
+    c.head.rotation.x += (hx - c.head.rotation.x) * Math.min(1, dt * 6);
+    var hz = act && act.k === 'tilt' ? 0.38 * ak * (c.act.t0 % 2 ? 1 : -1) : 0;
+    c.head.rotation.z += (hz - c.head.rotation.z) * Math.min(1, dt * 6);
+    if (act && act.k === 'sniff' && Math.random() < dt * 3 && this.season === 'winter') this.puff(c.g.position.x + Math.sin(c.g.rotation.y) * 0.4, c.g.position.y + 0.03, c.g.position.z + Math.cos(c.g.rotation.y) * 0.4, 1, 'dust', 0.06);
+    // the tail: curled round her paws when she sits, wrapped right round her nose lying down
+    var tx = 0.55 + 0.75 * S + 0.9 * L, ty = (0.9 * S + 1.5 * L) * (c.side || 1);
+    c.tail.rotation.x += (tx - c.tail.rotation.x) * Math.min(1, dt * 5);
+    var wag = S > 0.5 && L < 0.3 ? Math.sin(now / 260) * 0.12 : 0;
+    c.tail.rotation.y += (ty + wag - c.tail.rotation.y) * Math.min(1, dt * 5);
+    // a sleepy "z" now and then, curled up
+    if (L > 0.9 && now > (c.zAt || 0)) { c.zAt = now + 5000 + Math.random() * 4000; this.say('z z z', c.g, 0.55, 2.2); }
   };
 
 
@@ -15866,7 +15925,7 @@
   // "since I last saw you…": each named mouse remembers the day you last spoke
   var CHAT_KEY = 'fittertown:chats';
   Town.prototype.catchUp = function (m) {
-    if (!m || !m.name) return null;
+    if (!m || !m.name || this.visiting) return null; // (no catching up while you're visiting the past)
     var C = this.deepData(); if (!C) return null;
     var memo = {}; try { memo = JSON.parse(localStorage.getItem(CHAT_KEY) || '{}'); } catch (e) {}
     var lastD = memo[m.name];
@@ -16403,7 +16462,8 @@
     [-1, 1].forEach(function (sd) {
       var ear = P(head, self.geo.cyl, fur, 0.055, 0.015, 0.055, sd * 0.065, 0.075, -0.01); ear.rotation.x = Math.PI / 2;
       var inner = P(head, self.geo.cyl, pink, 0.038, 0.016, 0.038, sd * 0.065, 0.075, -0.003); inner.rotation.x = Math.PI / 2;
-      P(head, self.geo.box, dark, 0.02, 0.022, 0.01, sd * 0.032, 0.015, 0.055);
+      (head.userData.ears = head.userData.ears || []).push({ m: ear, sd: sd }, { m: inner, sd: sd });
+      (head.userData.eyes = head.userData.eyes || []).push(P(head, self.geo.box, dark, 0.02, 0.022, 0.01, sd * 0.032, 0.015, 0.055));
       [0.01, -0.01].forEach(function (wy) { var wh = P(head, self.geo.box, dark, 0.07, 0.003, 0.003, sd * 0.05, -0.02 + wy, 0.1); wh.rotation.y = sd * 0.3; });
     });
     // Hats: a bowler or a bonnet with a flower.
@@ -17158,6 +17218,66 @@
       if (Math.random() < 0.5) this.floatUp('heart', g.position.x, g.position.y + 0.35, g.position.z, { size: 0.15 });
     }
   };
+  // ---- the little things that make a mouse feel alive, layered on top of whatever they're doing:
+  // a sway and bounce in the step with ears that flop, breathing, blinking, ear flicks, looking
+  // about (and turning to watch you go by), a curious head tilt, a slow swish of the tail ----
+  Town.prototype.unLife = function (m) {
+    var L = m.life; if (!L || !L.on) return;
+    m.head.rotation.y -= L.hy; m.head.rotation.z -= L.hz; m.head.rotation.x -= L.hx; m.body.rotation.z -= L.br; m.tail.rotation.z -= L.tz;
+    m.body.scale.y = 1; m.g.position.y -= L.bob;
+    (m.head.userData.eyes || []).forEach(function (e) { e.scale.y = L.eyeS; });
+    (m.head.userData.ears || []).forEach(function (e) { e.m.rotation.z = 0; });
+    L.on = false;
+  };
+  Town.prototype.mouseLife = function (m, dt, now, P) {
+    if (this.reduced || !m.g.visible || !m.head || dt <= 0) return;
+    var L = m.life || (m.life = { hy: 0, hz: 0, hx: 0, br: 0, tz: 0, bob: 0, lookT: 0, tiltT: 0, lookAt: 0, blinkAt: now + Math.random() * 3000, twitchAt: now + Math.random() * 3000, lx: m.g.position.x, lz: m.g.position.z, sp: 0 });
+    var eyes = m.head.userData.eyes || [], ears = m.head.userData.ears || [];
+    if (L.eyeS == null) L.eyeS = eyes.length ? eyes[0].scale.y : 1;
+    dt = Math.min(dt, 0.05);
+    var g = m.g, mv = Math.hypot(g.position.x - L.lx, g.position.z - L.lz) / dt; L.lx = g.position.x; L.lz = g.position.z;
+    L.sp += (Math.min(3, mv) - L.sp) * Math.min(1, dt * 8);
+    var moving = L.sp > 0.15, k = m.k || 0, t = now / 1000;
+    var busy = m.greet > 0 || /sit|picnic|pub|build|sweep|chore|pal|chase/.test(m.state || '');
+    var br = 0, hz = 0, hy = 0, hx = 0, tz = 0, bob = 0;
+    if (moving) {
+      // a little sway from foot to foot, the head bobbing against it
+      var ph = m.phase || 0, amt = Math.min(1, L.sp / 1.2);
+      br = Math.sin(ph) * 0.07 * amt; hz = -br * 0.7; hx = Math.abs(Math.cos(ph)) * 0.06 * amt;
+      tz = Math.sin(ph * 0.5 + 0.8) * 0.25 * amt;
+    } else {
+      // breathing
+      m.body.scale.y = 1 + Math.sin(t * 2.2 + k) * 0.018;
+      if (!busy) {
+        // looking about: now at the view, now at you if you're close by
+        if (now > L.lookAt) {
+          L.lookAt = now + 1800 + Math.random() * 4200;
+          L.lookT = Math.random() < 0.35 ? 0 : (Math.random() - 0.5) * 1.3;
+          L.tiltT = Math.random() < 0.25 ? (Math.random() < 0.5 ? -1 : 1) * 0.28 : 0;
+        }
+        var lt = L.lookT;
+        if (P && Math.hypot(P.x - g.position.x, P.z - g.position.z) < 3.2) {
+          var a = Math.atan2(P.x - g.position.x, P.z - g.position.z) - g.rotation.y; while (a > Math.PI) a -= Math.PI * 2; while (a < -Math.PI) a += Math.PI * 2;
+          if (Math.abs(a) < 2.2) { lt = Math.max(-1.1, Math.min(1.1, a)); if (!L.noticed) { L.noticed = true; L.tiltT = 0.22; } }
+        } else L.noticed = false;
+        L.hyS = (L.hyS || 0) + (lt - (L.hyS || 0)) * Math.min(1, dt * 3.5); hy = L.hyS;
+        L.hzS = (L.hzS || 0) + (L.tiltT - (L.hzS || 0)) * Math.min(1, dt * 4); hz = L.hzS;
+        // shifting weight from foot to foot
+        br = Math.sin(t * 0.6 + k) * 0.03;
+      }
+      tz = Math.sin(t * 1.3 + k * 0.7) * 0.35;
+    }
+    // ears: a flick now and then, flopping with each step
+    if (now > L.twitchAt) { L.twitch = now; L.twSd = Math.random() < 0.5 ? -1 : 1; L.twitchAt = now + 1500 + Math.random() * 4000; }
+    var tw = now - (L.twitch || 0) < 240 ? Math.sin((now - L.twitch) / 240 * Math.PI * 2) * 0.45 : 0;
+    ears.forEach(function (e) { e.m.rotation.z = (e.sd === L.twSd ? tw * e.sd : 0) + (moving ? Math.sin((m.phase || 0) * 2) * 0.12 * e.sd : 0); });
+    // blinking (and now and then a double blink)
+    if (now > L.blinkAt) { L.blinkEnd = now + 120; L.blinkAt = now + (Math.random() < 0.2 ? 260 : 2200 + Math.random() * 3800); }
+    var shut = now < (L.blinkEnd || 0);
+    eyes.forEach(function (e) { e.scale.y = shut ? L.eyeS * 0.15 : L.eyeS; });
+    m.head.rotation.y += hy; m.head.rotation.z += hz; m.head.rotation.x += hx; m.body.rotation.z += br; m.tail.rotation.z += tz; g.position.y += bob;
+    L.hy = hy; L.hz = hz; L.hx = hx; L.br = br; L.tz = tz; L.bob = bob; L.on = true;
+  };
   Town.prototype.stepMice = function (dt, now) {
     var s = this.st, self = this;
     if (this.soft) return;
@@ -17180,6 +17300,7 @@
     }
     if (s.folk.length >= 3 && !s.chars) this.addCharacters();
     var folk = s.folk, night = this.mouseNight(), dark = this.dark, P = this.explore && this.player ? this.player.g.position : null, pubNow = this.pubNight();
+    folk.forEach(function (m) { self.unLife(m); });
     folk.forEach(function (m) {
       if (m.owl == null) m.owl = m.k % 3 === 1;
       if (!m.owl) return;
@@ -17426,6 +17547,7 @@
         });
       }
     });
+    folk.forEach(function (m) { self.mouseLife(m, dt, now, P); });
     function arrive(m) {
       var D = m.dest;
       m.legs.forEach(function (l) { l.rotation.x = 0; }); m.arms.forEach(function (a) { a.rotation.x = 0; a.rotation.z = 0; }); m.body.rotation.x = 0; m.slope = 0; m.stairs = 0;
