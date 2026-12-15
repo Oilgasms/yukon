@@ -41,5 +41,8 @@ window.COVERS = {
  "film:missing link|2019": "data/covers/49bfd48362fcafc5.jpg",
  "film:dog day afternoon|1975": "data/covers/250fee4a3f590a8c.jpg",
  "film:sense and sensibility|2026": "data/covers/e652d0c3cebe80e2.jpg",
- "film:rocky|1976": "data/covers/43d9264712657655.jpg"
+ "film:rocky|1976": "data/covers/43d9264712657655.jpg",
+ "book:the fountainhead": "data/covers/6984dc4aaa6558d3.webp",
+ "book:fifteen dogs": "data/covers/62780ef042895bc7.jpg",
+ "film:children of men|2006": "data/covers/32685f2529958547.jpg"
 };
