@@ -15373,8 +15373,19 @@
   Town.prototype.bookLine = function () {
     var s = this.st, B = s.lastBook, t = this.today;
     if (!B || !B.title || !t) return null;
-    var since = Math.round((Date.parse(t) - Date.parse(B.date)) / 864e5);
-    if (!(since >= 0 && since <= 21)) return null; // (the town talks about a book for three weeks after you finish it)
+    // Every book finished in the last three weeks gets its turn.
+    var recent = (s.books || [B]).filter(function (b) { var d = Math.round((Date.parse(t) - Date.parse(b.date)) / 864e5); return d >= 0 && d <= 21; });
+    if (!recent.length) return null; // (the town talks about a book for three weeks after you finish it)
+    var LINES = window.BOOK_LINES || {};
+    if (recent.length > 1 && Math.random() < 0.3) {
+      // Read two at once? The mice compare them (lines keyed "title a + title b", sorted).
+      var titles = recent.map(function (b) { return b.title.toLowerCase().trim(); }), pairs = [];
+      titles.forEach(function (a, i) { titles.slice(i + 1).forEach(function (b) { var k = [a, b].sort().join(' + '); if (LINES[k]) pairs = pairs.concat(LINES[k]); }); });
+      var Sp = this.keep(), seenP = Sp.theo || (Sp.theo = {}), tp = Date.parse(t);
+      pairs = pairs.filter(function (x) { return !seenP[x] || tp - seenP[x] > 14 * 864e5; });
+      if (pairs.length) { var pl = pickOne(pairs); seenP[pl] = tp; this.saveStore(); return pl; }
+    }
+    B = pickOne(recent);
     var T0 = B.title, low = T0.toLowerCase(), lines = [];
     BOOK_TALK.forEach(function (b) { if (b[0].test(low)) lines = lines.concat(b[1]); });
     // Lines written for this very book (data/booklines.js): most of the time, those.
@@ -18470,6 +18481,7 @@
       if (!/^(book|movie)$/.test(ev.kind)) { this.mailFrom(ev); if (!this.instant) this.updateMailFlag(); }
       var bd = s.byDay || (s.byDay = {});
       (bd[ev.date] = bd[ev.date] || []).push(ev);
+      if (ev.kind === 'book' && ev.title) { var bks = s.books || (s.books = []); if (!bks.some(function (b) { return b.title === ev.title && b.date === ev.date; })) bks.push(ev); }
       if (ev.kind === 'book' && (!s.lastBookDate || ev.date >= s.lastBookDate)) { s.lastBookDate = ev.date; s.lastBook = ev; }
       if (ev.kind === 'movie' && ev.date && (!s.lastFilm || ev.date >= s.lastFilm.date)) s.lastFilm = ev;
     }

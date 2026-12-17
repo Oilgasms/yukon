@@ -77,5 +77,38 @@ window.BOOK_LINES = {
     "deer tracks round every one of those hunters… the animals had their say, didn't they?",
     "Big Foot choking on a bone in the very first chapter. what a way to open a book",
     "all those hunters, so smug in their towers. I'll not pretend I was sorry, love"
+  ],
+  "fifteen dogs": [
+      "Hermes and Apollo making bets over a pint at the Wheat Sheaf. gods are no better than the pub regulars, love",
+      "fifteen dogs given human minds, and only a few of them died happy. that’s a hard sum, dear",
+      "Majnoun and Nira, a poodle and a woman learning each other’s words. I cried into my tea",
+      "Prince and his poems! a dog writing verse in Toronto. I tried one about cheese. it didn’t scan",
+      "Atticus and his pack, wanting to be proper dogs again. I understood him, and I hated that I did",
+      "Benjy the beagle, always scheming. we’ve a mouse down at the mill just like him",
+      "consciousness is a gift and a curse. you said it better than the gods did, dear",
+      "if someone gave me a cat’s mind, would I be happier? I’ll stay a mouse, thank you",
+      "only 171 pages, but it’s stayed with me all week",
+      "the library mice want to know: would you take the gods’ gift, if they offered?"
+  ],
+  "the fountainhead": [
+      "“Howard Roark laughed.” what a first line. I’ve been laughing on cliff edges ever since",
+      "724 pages, love! I read it in instalments between harvests",
+      "Ellsworth Toohey… you did say how much she hated social workers. she really did, didn’t she?",
+      "poor Peter Keating, building whatever anyone told him to. I know a few mice like that",
+      "Roark blew up Cortlandt Homes rather than see it changed. a bit much, if you ask me",
+      "that courtroom speech went on for pages. the jury must’ve needed a cup of tea",
+      "Gail Wynand and his Banner… a man who could buy anything except what he really wanted",
+      "Dominique throwing a statue down an air shaft. dramatic, that one",
+      "Henry Cameron died broke but right. Rand did love a stubborn architect",
+      "a bit of a slog in the middle, you said. I’ll confess I skipped ahead to the trial",
+      "the mice who built the town hall argued about Roark all night. we had to put the lamps out"
+  ],
+  "fifteen dogs + the fountainhead": [
+      "Roark and the fifteen dogs, all of them punished for thinking for themselves. funny you read them back to back",
+      "Atticus’s pack and Ellsworth Toohey want the same thing, don’t they? everyone the same, nobody standing out",
+      "Prince would’ve got on with Howard Roark. both of them making things nobody asked for",
+      "Rand says a mind is everything. Alexis says a mind can break your heart. who’s right, dear?",
+      "two books about whether thinking makes you happy. the dogs had a rougher time of it than Roark",
+      "nearly 900 pages in a week, love! the library mice are calling you a menace"
   ]
 };
