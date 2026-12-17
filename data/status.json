@@ -1,12 +1,12 @@
 {
-  "ran": "2026-12-17T07:13:25.606Z",
+  "ran": "2026-12-17T18:24:06.308Z",
   "Google Sheets": "workouts.xlsx, bible.xlsx, books.xlsx",
   "Strava": "69 activities",
   "Letterboxd": "60 films (0 new)",
-  "Book lines": "2 new book(s) waiting - add the ANTHROPIC_API_KEY secret to write lines for them",
+  "Book lines": "13 books (none new)",
   "Covers": "45 saved (0 new)",
-  "Weather": "-6.1°C, code 71",
-  "Commute weather": "401 days (21 refreshed)",
+  "Weather": "-1°C, code 73",
+  "Commute weather": "401 days (20 refreshed)",
   "Bible ticks": "142 ticked (0 new, dated 2026-12-16)",
   "Aurora": "81 blocks, max Kp 3.67",
   "Cronometer": "5 days (to 2026-11-13)"
