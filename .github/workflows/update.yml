@@ -42,6 +42,9 @@ jobs:
           CRONOMETER_PASSWORD: ${{ secrets.CRONOMETER_PASSWORD }}
           CRONOMETER_GWT_PERMUTATION: ${{ secrets.CRONOMETER_GWT_PERMUTATION }}
           CRONOMETER_GWT_HEADER: ${{ secrets.CRONOMETER_GWT_HEADER }}
+      - name: Write the almanac digest for the phone
+        if: github.event_name != 'push'
+        run: node scripts/almanac.mjs || echo "almanac failed, keeping the old one"
       - name: Save the new data
         if: github.event_name != 'push'
         run: |

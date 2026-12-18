@@ -1,7 +1,8 @@
 {
   "private": true,
-  "description": "Dependencies for update.mjs (the Claude SDK, for writing book lines).",
+  "description": "Dependencies for update.mjs (the Claude SDK, for writing book lines) and almanac.mjs (xlsx, to read the sheets).",
   "dependencies": {
-    "@anthropic-ai/sdk": "^1.3.0"
+    "@anthropic-ai/sdk": "^1.3.0",
+    "xlsx": "^0.18.5"
   }
 }
