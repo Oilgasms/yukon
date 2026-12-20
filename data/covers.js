@@ -44,5 +44,6 @@ window.COVERS = {
  "film:rocky|1976": "data/covers/43d9264712657655.jpg",
  "book:the fountainhead": "data/covers/6984dc4aaa6558d3.webp",
  "book:fifteen dogs": "data/covers/62780ef042895bc7.jpg",
- "film:children of men|2006": "data/covers/32685f2529958547.jpg"
+ "film:children of men|2006": "data/covers/32685f2529958547.jpg",
+ "film:tokyo godfathers|2003": "data/covers/453073611936f8c8.jpg"
 };
