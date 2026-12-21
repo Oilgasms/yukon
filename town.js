@@ -11815,10 +11815,19 @@
     pts.hash = hash;
     return pts.sort(function (a, b) { return a.order - b.order; });
   })();
-  Town.prototype.secretSpot = function (angle, r, rad) {
+  // `flat` (optional): the most the ground may rise or fall across the spot.
+  Town.prototype.secretSpot = function (angle, r, rad, flat) {
     var taken = this.st.secretPos, friends = this.st.friends;
+    function level(p) {
+      var y0 = groundY(p.x, p.z), lo = y0, hi = y0;
+      for (var a = 0; a < 8; a++) for (var rr = rad * 0.5; rr <= rad + 1.01; rr += rad * 0.5 + 0.5) {
+        var y = groundY(p.x + Math.cos(a * Math.PI / 4) * rr, p.z + Math.sin(a * Math.PI / 4) * rr); lo = Math.min(lo, y); hi = Math.max(hi, y);
+      }
+      return hi - lo <= flat;
+    }
     function clear(p) {
       if (!groundClear(p, rad)) return false;
+      if (flat && !level(p)) return false;
       for (var fk in friends) { var fg = friends[fk].group; if (fg && Math.hypot(fg.position.x - p.x, fg.position.z - p.z) < rad + 3.5) return false; }
       for (var id in taken) if (taken[id] && Math.hypot(taken[id].x - p.x, taken[id].z - p.z) < rad + 5) return false;
       return true;
@@ -12009,7 +12018,13 @@
         break;
       }
       case 'barbell': {
-        place(this.secretSpot(GATE_ANGLE + 16, 21, 2), true);
+        // Out past the gate on the gentlest open ground, set level on a low stone terrace.
+        place(this.secretSpot(GATE_ANGLE - 17, 87, 2.4, 0.6), true);
+        var top = -1e9;
+        for (var fa = 0; fa < 8; fa++) for (var fr = 0; fr <= 2.6; fr += 1.3) top = Math.max(top, groundY(pos.x + Math.cos(fa * Math.PI / 4) * fr, pos.z + Math.sin(fa * Math.PI / 4) * fr));
+        g.position.y = top + 0.12;
+        P(this.geo.box, rock, 5.0, 1.6, 2.8, 0, -0.72, 0);
+        P(this.geo.box, this.mat('stone', 0), 4.6, 0.1, 2.4, 0, 0.06, 0);
         P(this.geo.box, this.mat('stone', 1), 3.6, 0.6, 1.2, 0, 0.3, 0);
         P(this.geo.box, this.mat('stone', 2), 3.8, 0.12, 1.35, 0, 0.66, 0);
         [-1.2, 1.2].forEach(function (x) { P(self.geo.box, self.mat('stoneDark'), 0.14, 1.2, 0.14, x, 1.3, 0); P(self.geo.box, self.mat('stoneDark'), 0.3, 0.1, 0.3, x, 1.9, 0); });
