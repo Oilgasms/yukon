@@ -10235,7 +10235,16 @@
     var fireLight = new T.PointLight('#ff8a3a', 1.2, 6, 1.5); fireLight.position.set(-2.5, F + 0.6, -1.25); g.add(fireLight);
     // The hoard: overflow piles up on the floor in the back right corner.
     var pile = new T.Group(); g.add(pile); block(2.2, 3.4, -2.4, -1.0);
-    D.room = { g: g, walls: walls, posts: posts, solid: solid, spots: spots, pile: pile, pegs: pegs, flames: flames, fire: fire, fireHalo: fh, fireLight: fireLight, coins: coins, lamp: lamp, bed: new T.Vector3(-2.2, F + 0.25, -2.2) };
+    // The Hall of Records: a sideboard along the right wall, a trophy for each all-time best and a
+    // brass plaque above it. (Filled in by denRecords, every time you come in.)
+    P(this.geo.box, this.mat('wood'), 0.5, 0.8, 3.3, R.hx - 0.3, F + 0.4, 0.95);
+    P(this.geo.box, this.mat('logwood', 1), 0.56, 0.06, 3.4, R.hx - 0.3, F + 0.83, 0.95);
+    P(this.geo.box, this.mat('canvas', 0), 0.42, 0.012, 3.2, R.hx - 0.3, F + 0.865, 0.95);
+    var hallSign = new T.Mesh(this.geo.plane || (this.geo.plane = new T.PlaneGeometry(1, 1)), new T.MeshBasicMaterial({ map: signTexture('HALL OF RECORDS', '#5a3a1c', '#f0d48a', 384, 64) }));
+    hallSign.scale.set(1.6, 0.27, 1); hallSign.rotation.y = -Math.PI / 2; hallSign.position.set(R.hx - 0.02, F + 2.12, 0.95); g.add(hallSign);
+    var trophies = new T.Group(); g.add(trophies);
+    block(R.hx - 0.6, R.hx, -0.75, 2.65); spots.push({ k: 'records', x: R.hx - 1.0, z: 0.95, r: 1.4 });
+    D.room = { trophies: trophies, g: g, walls: walls, posts: posts, solid: solid, spots: spots, pile: pile, pegs: pegs, flames: flames, fire: fire, fireHalo: fh, fireLight: fireLight, coins: coins, lamp: lamp, bed: new T.Vector3(-2.2, F + 0.25, -2.2) };
     this.denPile();
   };
   // One trinket for each kind of thing found: along the shelves first, then heaped on the floor.
@@ -10261,13 +10270,94 @@
     });
     D.coins.scale.y = Math.max(0.005, Math.min(0.26, S.coins * 0.004)); D.coins.position.y = D.coins.scale.y / 2 + 0.01;
   };
+  // Your all-time bests, worked out from everything logged: the heaviest of each big lift, the
+  // longest run and ride, the most climbing, the coldest commute, the biggest reading month and the
+  // most Bible chapters in a day. Each: { key, title, value, day }.
+  Town.prototype.records = function () {
+    var bd = this.st.byDay || {}, out = [], best = {}, self = this;
+    function liftKey(n) { n = String(n || '').toLowerCase(); if (/romanian|\brdl\b|split|goblet|bulgarian|hack|front squat|\bdb\b|dumbbell|incline/.test(n)) return null; if (/squat/.test(n)) return 'squat'; if (/bench/.test(n)) return 'bench'; if (/deadlift/.test(n)) return 'deadlift'; if (/\bohp\b|overhead press|military press/.test(n)) return 'ohp'; return null; }
+    function keep(k, v, d, extra) { if (v > 0 && (!best[k] || v > best[k].v)) best[k] = { v: v, d: d, x: extra }; }
+    var chap = {}, today = new Date().toLocaleDateString('en-CA');
+    Object.keys(bd).forEach(function (d) {
+      if (d > today) return;
+      bd[d].forEach(function (e) {
+        if (e.projected) return;
+        if (e.kind === 'lift') (e.sets || []).forEach(function (x) { var k = liftKey(x.n); if (k) keep(k, x.w, d, x.r); });
+        if (e.kind === 'run') keep('run', e.exactKm || e.km || 0, d);
+        if (e.kind === 'bike') keep('ride', e.exactKm || e.km || 0, d);
+        if (e.kind === 'hike' || e.kind === 'run' || e.kind === 'bike') keep('climb', e.elev || 0, d, e.kind);
+        if (e.kind === 'bible') chap[d] = (chap[d] || 0) + (e.count || 0);
+      });
+    });
+    Object.keys(chap).forEach(function (d) { keep('chapters', chap[d], d); });
+    var cr = this.coldRides(), cold = cr.reduce(function (a, r) { return !a || r.t < a.t ? r : a; }, null);
+    var months = {}; ((this.st.library && this.st.library.books) || []).forEach(function (b) { if (b.projected || !b.date) return; var m = b.date.slice(0, 7); months[m] = (months[m] || 0) + (b.pages || 0); });
+    Object.keys(months).forEach(function (m) { keep('reading', months[m], m + '-01'); });
+    function day(d) { return new Date(d + 'T12:00:00').toLocaleDateString('en-CA', { month: 'short', day: 'numeric', year: 'numeric' }); }
+    [['squat', 'Heaviest squat', function (b) { return b.v + ' lb' + (b.x ? ' \u00d7 ' + b.x : ''); }], ['bench', 'Heaviest bench', function (b) { return b.v + ' lb' + (b.x ? ' \u00d7 ' + b.x : ''); }],
+     ['deadlift', 'Heaviest deadlift', function (b) { return b.v + ' lb' + (b.x ? ' \u00d7 ' + b.x : ''); }], ['ohp', 'Heaviest overhead press', function (b) { return b.v + ' lb' + (b.x ? ' \u00d7 ' + b.x : ''); }],
+     ['run', 'Longest run', function (b) { return b.v.toFixed(1) + ' km'; }], ['ride', 'Longest ride', function (b) { return b.v.toFixed(1) + ' km'; }],
+     ['climb', 'Most climbing', function (b) { return Math.round(b.v) + ' m (' + b.x + ')'; }], ['chapters', 'Most chapters in a day', function (b) { return b.v + ' chapters'; }],
+     ['reading', 'Biggest reading month', function (b) { return b.v.toLocaleString('en-CA') + ' pages'; }]].forEach(function (r) {
+      var b = best[r[0]]; if (b) out.push({ key: r[0], title: r[1], value: r[2](b), day: r[0] === 'reading' ? new Date(b.d + 'T12:00:00').toLocaleDateString('en-CA', { month: 'long', year: 'numeric' }) : day(b.d) });
+      if (r[0] === 'ride' && cold) out.push({ key: 'cold', title: 'Coldest commute', value: Math.round(cold.t) + '\u00b0C', day: day(cold.date) });
+    });
+    if (cold && !out.some(function (r) { return r.key === 'cold'; })) out.push({ key: 'cold', title: 'Coldest commute', value: Math.round(cold.t) + '\u00b0C', day: day(cold.date) });
+    return out;
+  };
+  // A brass plaque: what the record is, how much, and when (cached like the signs).
+  function plaqueTex(r) {
+    return cachedSign(['plq', r.title, r.value, r.day].join('|'), function () {
+      var cv = document.createElement('canvas'); cv.width = 180; cv.height = 240; var x = cv.getContext('2d');
+      var gr = x.createLinearGradient(0, 0, 180, 240); gr.addColorStop(0, '#c9a45a'); gr.addColorStop(1, '#8a6a2e'); x.fillStyle = gr; x.fillRect(0, 0, 180, 240);
+      x.strokeStyle = '#5a4018'; x.lineWidth = 6; x.strokeRect(6, 6, 168, 228);
+      x.fillStyle = '#2e2008'; x.textAlign = 'center';
+      x.font = '600 19px Georgia, serif';
+      var words = r.title.toUpperCase().split(' '), lines = [], cur = '';
+      words.forEach(function (w) { var t = cur ? cur + ' ' + w : w; if (x.measureText(t).width > 150 && cur) { lines.push(cur); cur = w; } else cur = t; }); lines.push(cur);
+      lines.slice(0, 3).forEach(function (l, i) { x.fillText(l, 90, 44 + i * 24); });
+      x.font = '700 30px Georgia, serif'; var v = r.value; while (x.measureText(v).width > 160 && x.font !== '700 16px Georgia, serif') { var sz = parseInt(x.font.split(' ')[1]) - 2; x.font = '700 ' + sz + 'px Georgia, serif'; }
+      x.fillText(v, 90, 150);
+      x.font = 'italic 16px Georgia, serif'; x.fillText(r.day, 90, 200);
+      var t = new T.CanvasTexture(cv); t.anisotropy = 2; return t;
+    });
+  }
+  // A trophy and a plaque for each record, along the den's sideboard (at most ten).
+  Town.prototype.denRecords = function () {
+    var D = this.st.den && this.st.den.room, self = this, R = DEN_ROOM, F = R.y;
+    if (!D || !D.trophies) return;
+    var G = D.trophies; while (G.children.length) G.remove(G.children[0]);
+    var recs = this.records().slice(0, 10), n = recs.length, x = R.hx - 0.3;
+    function P(geo, mat, sx, sy, sz, px, py, pz, par) { var m = self.part(par, geo, mat, sx, sy, sz, px, py, pz, 'denroom:records'); m.castShadow = false; return m; }
+    recs.forEach(function (r, i) {
+      var z = -0.55 + (i + 0.5) * 3.0 / Math.max(n, 1), t = new T.Group(); t.position.set(x, F + 0.87, z); G.add(t);
+      var metal = /squat|bench|deadlift|ohp/.test(r.key) ? self.mat('gold') : r.key === 'cold' ? self.mat('ice') : r.key === 'reading' || r.key === 'chapters' ? self.mat('copper') : self.mat('silver');
+      P(self.geo.box, self.mat('logwood', 0), 0.16, 0.06, 0.16, 0, 0.03, 0, t);
+      P(self.geo.cyl6, metal, 0.025, 0.1, 0.025, 0, 0.11, 0, t);
+      if (r.key === 'cold') { P(self.geo.cone4, metal, 0.08, 0.16, 0.08, 0, 0.24, 0, t); P(self.geo.cone4, metal, 0.08, 0.12, 0.08, 0, 0.12, 0, t).rotation.x = Math.PI; }
+      else {
+        var cup = P(self.geo.cone, metal, 0.09, 0.16, 0.09, 0, 0.24, 0, t); cup.rotation.x = Math.PI;
+        [-1, 1].forEach(function (sd) { var hd = P(self.geo.torus, metal, 0.04, 0.04, 0.04, 0, 0.27, sd * 0.09, t); hd.rotation.y = Math.PI / 2; });
+        // a little something on top: a barbell, a tree, a wheel, a book
+        if (/squat|bench|deadlift|ohp/.test(r.key)) { P(self.geo.cyl6, self.mat('stoneDark'), 0.008, 0.2, 0.008, 0, 0.34, 0, t).rotation.x = Math.PI / 2; [-0.08, 0.08].forEach(function (zz) { P(self.geo.cyl, self.mat('stoneDark'), 0.035, 0.015, 0.035, 0, 0.34, zz, t).rotation.x = Math.PI / 2; }); }
+        else if (r.key === 'run') P(self.geo.cone6, self.mat('pine', 1), 0.05, 0.1, 0.05, 0, 0.36, 0, t);
+        else if (r.key === 'ride') { var wh = P(self.geo.torus, self.mat('stoneDark'), 0.05, 0.05, 0.02, 0, 0.37, 0, t); wh.rotation.y = Math.PI / 2; }
+        else if (r.key === 'climb') P(self.geo.cone4, self.mat('snow'), 0.06, 0.09, 0.06, 0, 0.36, 0, t);
+        else P(self.geo.box, self.mat('flag', i % 4), 0.06, 0.03, 0.08, 0, 0.34, 0, t);
+      }
+      // the plaque on the wall above, two lines: what and how much
+      var pq = new T.Mesh(self.geo.plane || (self.geo.plane = new T.PlaneGeometry(1, 1)), new T.MeshBasicMaterial({ map: plaqueTex(r) }));
+      pq.scale.set(0.27, 0.36, 1); pq.rotation.y = -Math.PI / 2; pq.position.set(R.hx - 0.02, F + 1.3 + (i % 2) * 0.42, z); pq.userData.pick = 'denroom:records'; G.add(pq);
+    });
+    this.needsRender = true;
+  };
   Town.prototype.enterDen = function (pl) {
     if (this.onFade) this.onFade();
     var D = this.st.den, R = DEN_ROOM, S = this.keep(), kinds = Object.keys(S.den);
     if (!D || !D.room) return;
     if (pl.seat) this.leaveSeat(pl);
     pl.inDen = true; pl.push = null; pl.iv = null; pl.vy = 0; pl.napping = 0;
-    this.denPile();
+    this.denPile(); this.safe('denRecords', this.denRecords.bind(this));
     var P = pl.g.position, ox = P.x, oy = P.y, oz = P.z;
     P.set(R.x - R.hx + 0.6, R.base + R.y, R.z + 1.9); pl.g.rotation.y = Math.PI / 2;
     // Jump the camera with you (keeping its angle), and hush the weather.
@@ -19117,6 +19207,7 @@
         if (p[1] === 'shelf') return { title: 'The treasure shelves', lines: [Object.keys(RS.den).length + ' kinds of treasure on show. Press E to admire them.'] };
         if (p[1] === 'door') return { title: 'The door out', lines: ['Back up into town.'] };
         if (p[1] === 'fire') return { title: 'The fire', lines: ['Crackling away. Press E to warm your paws.'] };
+        if (p[1] === 'records') { var recs = this.records(); return { title: 'The Hall of Records', lines: recs.length ? recs.map(function (r) { return r.title + ': ' + r.value + ' (' + r.day + ')'; }) : ['Empty for now: your bests go up here as you set them.'] }; }
         return null;
       }
       case 'campfire':
