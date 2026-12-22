@@ -2640,6 +2640,13 @@
     // keeps points into it any more. A world still waiting from before goes now.
     if (this.oldWorld) this.freeOldWorld();
     this.oldWorld = oldWorld || null;
+    // Lists that point into the old world let go of it (lamps hung on the scene itself stay).
+    if (oldWorld) {
+      var under = function (o) { for (; o; o = o.parent) if (o === oldWorld) return true; return false; };
+      if (this.lampGlass) this.lampGlass = this.lampGlass.filter(function (m) { return !under(m); });
+      if (this.roofSnows) this.roofSnows = this.roofSnows.filter(function (m) { return !under(m); });
+      if (this.silh) { this.silh.forEach(function (o) { if (o.g.parent) o.g.parent.remove(o.g); }); this.silh.length = 0; }
+    }
     this.picks = [];
     this.st = {
       xp: {},
@@ -3333,8 +3340,9 @@
     var gone = [], wp = new T.Vector3();
     o.traverse(function (m) { if (m.isMesh && /^(pine|trunk)/.test(m.material.userData.name) && streetGap(m.getWorldPosition(wp).x, wp.z) < 0.6) gone.push(m); });
     gone.forEach(function (m) { m.parent.remove(m); var pi = self.picks.indexOf(m); if (pi >= 0) self.picks.splice(pi, 1); });
-    if (GARDENED[piece[0]] && !where.airport) this.cityGarden(o, key, i, 'cbld:' + key + ':' + i);
+    // (signs and props first, so they measure the building's own wall, not its garden fence)
     if (piece[3] && piece[1] !== 'E' && SIGNED[piece[0]]) this.cityDeco(o, piece, 'cbld:' + key + ':' + i);
+    if (GARDENED[piece[0]] && !where.airport) this.cityGarden(o, key, i, 'cbld:' + key + ':' + i);
     // Each building answers to its own name when you hover over it.
     o.traverse(function (m) { if (m.userData && m.userData.pick === 'town:0') m.userData.pick = 'cbld:' + key + ':' + i; });
     Cy.built[key] = i + 1;
@@ -3371,7 +3379,9 @@
     var col = SIGN_COLS[h % SIGN_COLS.length], tex = signTex(name, col[0], col[1]);
     function P(geo, mat, sx, sy, sz, x, y, z) { return self.part(g, geo, mat, sx, sy, sz, x, y, z, pick); }
     function M(n, i) { return self.mat(n, i); }
-    if (kind === 'front') {
+    if (kind === 'front' && opt.signText) {
+      // the false front already carries its own painted name: just the props
+    } else if (kind === 'front') {
       // painted right across the false front's sign board
       var fw = (opt.w || 2.1) * 0.72, fy = (opt.two ? 2.3 : 1.45) + 0.55 * 0.42;
       var fb = new T.Mesh(new T.PlaneGeometry(fw, 0.32), new T.MeshBasicMaterial({ map: tex })); fb.position.set(0, fy, 1.165); g.add(fb); fb.userData.pick = pick; this.picks.push(fb);
@@ -3453,7 +3463,8 @@
     preserve: function (P, M, a) {
       // a big fenced meadow beside the cabin, where a muskox, an elk and a mountain goat wander about
       var px = -a.w - 3.2, pz = 0, self = a.self;
-      for (var fp = 0; fp <= 12; fp++) { var u = fp / 12, fx = px + (u < 0.5 ? -2.6 + u * 2 * 5.2 : 2.6), fz = pz + (u < 0.5 ? -1.8 : -1.8 + (u - 0.5) * 2 * 3.6); P(self.geo.box, M('wood'), 0.06, 0.5, 0.06, fx, 0.25, fz); }
+      // posts all the way round (5.2 by 3.6, about every 0.87)
+      for (var fp = 0; fp < 20; fp++) { var u = fp / 20 * 17.6, fx, fz; if (u < 5.2) { fx = -2.6 + u; fz = -1.8; } else if (u < 8.8) { fx = 2.6; fz = -1.8 + (u - 5.2); } else if (u < 14) { fx = 2.6 - (u - 8.8); fz = 1.8; } else { fx = -2.6; fz = 1.8 - (u - 14); } P(self.geo.box, M('wood'), 0.06, 0.5, 0.06, px + fx, 0.25, pz + fz); }
       [[0, -1.8, 5.2, 0], [2.6, 0, 3.6, 1], [0, 1.8, 5.2, 0], [-2.6, 0, 3.6, 1]].forEach(function (r) { [0.18, 0.4].forEach(function (y) { P(self.geo.box, M('wood'), r[3] ? 0.04 : r[2], 0.04, r[3] ? r[2] : 0.04, px + r[0], y, pz + r[1]); }); });
       P(self.geo.box, M('pitch'), 5.1, 0.03, 3.5, px, 0.015, pz);
       P(self.geo.blob, M('rock'), 0.5, 0.35, 0.45, px + 1.5, 0.2, pz - 0.9);
@@ -4343,7 +4354,8 @@
         P(pl3, self.geo.box, M('silver'), 3.0, 0.05, 0.5, 0, -0.08, 0.2);
         P(pl3, self.geo.box, M('silver'), 1.1, 0.04, 0.3, 0, 0.05, -1.65); P(pl3, self.geo.box, M('flag', 0), 0.04, 0.5, 0.35, 0, 0.28, -1.7);
         [-0.8, 0.8].forEach(function (x) { var en = P(pl3, self.geo.cyl, M('stoneDark'), 0.1, 0.45, 0.1, x, -0.06, 0.55); en.rotation.x = Math.PI / 2; });
-        windows(pl3, 5, 1.4, 0.06, 0, 0.1);
+        // a row of cabin windows down each side of the fuselage (which runs along z)
+        [-1, 1].forEach(function (sd) { for (var dw = 0; dw < 5; dw++) P(pl3, self.geo.box, win, 0.04, 0.09, 0.12, sd * 0.112, 0.05, -0.55 + dw * 0.28); });
         if (C.ci === 0 && self.st.city) self.st.city.vanes.push(pl3);
         break;
       }
@@ -4578,7 +4590,9 @@
           P(h, self.geo.cyl, M('sand'), 8.5, 0.05, 13.5, 16.2, 0.035, -1.0);
           P(h, self.geo.cyl, M('water'), 6.6, 0.06, 12.4, 20.0, 0.07, -1.0);
           if (o.parasols) [[-0.4, 3.4], [5.2, -6.2]].forEach(function (u, i) { var um = new T.Group(); um.position.set(11.6 + i * 0.4, 0, u[1]); h.add(um); P(um, self.geo.cyl6, M('whitewood'), 0.03, 1.2, 0.03, 0, 0.6, 0); P(um, self.geo.cone, M('flag', i * 2), 0.6, 0.25, 0.6, 0, 1.25, 0); P(um, self.geo.box, M('flag', i + 1), 0.9, 0.04, 0.4, 0.6, 0.08, 0.2); });
-          for (var dk2 = 0; dk2 < 3; dk2++) P(h, self.geo.box, wood, 3.4, 0.08, 0.6, 15.6, 0.2, 7.0 - dk2 * 0.02);
+          // the dock: one deck (it was three slabs on top of each other) on its posts
+          P(h, self.geo.box, wood, 3.4, 0.08, 0.6, 15.6, 0.2, 7.0);
+          [14.2, 15.6, 17.0].forEach(function (x) { [6.75, 7.25].forEach(function (z) { P(h, self.geo.cyl6, M('trunk'), 0.05, 0.3, 0.05, x, 0.1, z); }); });
           // Atlin Lake's tiny islands, each with a few spruce.
           if (o.islands) [[20.5, -5.5, 1.3], [23.5, 3.5, 1.0], [18.6, 9.2, 0.75], [25, -11, 1.1], [21.6, 0.2, 0.5]].forEach(function (is) {
             var ig = new T.Group(); ig.position.set(is[0], 0.05, is[1]); h.add(ig);

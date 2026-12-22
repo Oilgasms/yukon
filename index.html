@@ -202,7 +202,7 @@ button:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px 
   position: fixed; left: 50%; bottom: calc(150px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%);
   padding: 6px 12px; font-family: var(--display); font-weight: 600; font-size: 14px; z-index: 4; pointer-events: auto; cursor: pointer; white-space: nowrap;
 }
-.near kbd { font-family: var(--display); border: 2px solid var(--line); border-radius: 5px; padding: 0 6px; margin-right: 6px; background: var(--bg); }
+.near kbd { font-family: var(--display); border: 2px solid var(--line); border-radius: 5px; padding: 0 6px; margin-right: 6px; background: var(--card-2); }
 .stick {
   position: fixed; left: calc(22px + env(safe-area-inset-left, 0px)); bottom: calc(170px + env(safe-area-inset-bottom, 0px)); width: 116px; height: 116px; border-radius: 50%;
   background: rgba(255, 248, 230, 0.35); border: 3px solid rgba(90, 60, 30, 0.45); z-index: 4; touch-action: none;
@@ -431,6 +431,14 @@ h2 { font-family: var(--display); font-weight: 400; }
 .al-chart .dot { fill: var(--card); stroke: var(--bar); stroke-width: 2; }
 .al-chart .dot.solo { fill: var(--bar); stroke: var(--card); }
 .al-chart .bar { fill: var(--bar); }
+.al-chart .ln2 { fill: none; stroke: var(--cold); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.al-chart .bar2 { fill: var(--cold); opacity: 0.35; }
+.al-chart .dot2 { fill: var(--card); stroke: var(--cold); stroke-width: 2; }
+.al-chart text.l2 { fill: var(--cold); }
+.al-keys { display: flex; flex-wrap: wrap; gap: 2px 0; margin: 3px 0 1px; font: 400 12.5px var(--body); color: var(--muted); }
+.al-key { display: inline-flex; align-items: center; gap: 5px; margin-right: 12px; }
+.al-key i { display: inline-block; width: 14px; height: 3px; border-radius: 2px; background: var(--bar); }
+.al-key i.c2 { background: var(--cold); }
 .al-chart text { font: 400 10.5px var(--body); fill: var(--muted); font-variant-numeric: tabular-nums; }
 .al-chart text.val { fill: var(--ink); font-weight: 600; }
 .al-chart [data-tip] { cursor: default; }
@@ -539,7 +547,7 @@ body.photo .photo-hint { opacity: 0.85; pointer-events: auto; }
 .tm-quick { padding-top: 0; }
 .tm-jumps { display: flex; flex-wrap: wrap; gap: 6px; }
 .tm-jumps .btn { padding: 4px 9px; font-size: 13px; }
-.tm-bar { position: fixed; top: 14px; left: 50%; transform: translateX(-50%); z-index: 40; display: flex; align-items: center; gap: 6px; padding: 6px 8px; max-width: calc(100vw - 32px); box-sizing: border-box; }
+.tm-bar { position: fixed; top: 14px; left: 50%; transform: translateX(-50%); z-index: 40; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px; padding: 6px 8px; max-width: calc(100vw - 32px); box-sizing: border-box; }
 .tm-bar[hidden] { display: none; }
 .tm-bar .tm-when { font-family: var(--display); font-size: 17px; padding: 0 6px; white-space: nowrap; }
 .tm-bar .tm-when small { display: block; font-family: inherit; font-size: 11.5px; font-style: italic; color: var(--muted); }
@@ -670,13 +678,14 @@ body.photo .photo-hint { opacity: 0.85; pointer-events: auto; }
   </section>
   <section class="card folio commute" id="almanacF" role="dialog" aria-label="The almanac" hidden>
     <header class="folio-h"><div><div class="eyebrow">Charts kept by the town clerk</div><h2>The Almanac</h2></div><button class="folio-x" type="button" aria-label="Close">&times;</button></header>
-    <div class="al-tabs" role="tablist"><button type="button" data-tab="lifts" class="on">Lifts</button><button type="button" data-tab="runs">Runs</button><button type="button" data-tab="rides">Rides</button><button type="button" data-tab="weight">Weight</button><button type="button" data-tab="body">Measurements</button><button type="button" data-tab="bible">Bible</button><button type="button" data-tab="books">Books</button><button type="button" data-tab="films">Films</button><button type="button" data-tab="calendar">Calendar</button><button type="button" data-tab="records">Records</button><button type="button" data-tab="balance">Balance</button><button type="button" data-tab="year">Year</button></div>
+    <div class="al-tabs" role="tablist"><button type="button" data-tab="lifts" class="on">Lifts</button><button type="button" data-tab="runs">Runs</button><button type="button" data-tab="rides">Rides</button><button type="button" data-tab="weight">Weight</button><button type="button" data-tab="body">Measurements</button><button type="button" data-tab="compare">Compare</button><button type="button" data-tab="bible">Bible</button><button type="button" data-tab="books">Books</button><button type="button" data-tab="films">Films</button><button type="button" data-tab="calendar">Calendar</button><button type="button" data-tab="records">Records</button><button type="button" data-tab="balance">Balance</button><button type="button" data-tab="year">Year</button></div>
     <div id="al-body"></div>
   </section>
   <div class="card tm-bar" id="tm-bar" role="status" aria-live="polite" hidden>
     <button class="btn" type="button" id="tm-prev" aria-label="The day before">&lsaquo;</button>
     <div class="tm-when"><span id="tm-when"></span><small id="tm-sub"></small></div>
     <button class="btn" type="button" id="tm-next" aria-label="The day after">&rsaquo;</button>
+    <button class="btn" type="button" id="tm-play" aria-label="Watch the town grow, a week at a time">&#9654; Watch it grow</button>
     <button class="btn primary" type="button" id="tm-back">Back to today</button>
   </div>
   <section class="card folio" id="settings" role="dialog" aria-label="Settings" hidden>
@@ -688,7 +697,7 @@ body.photo .photo-hint { opacity: 0.85; pointer-events: auto; }
       <div class="set"><span><b>Sound</b><small>Footsteps, birds, bells and the wind</small></span><span id="slot-sound"><button class="btn" id="sound" type="button" aria-pressed="false">Sound: off</button></span></div>
       <div class="set"><span><b>Music</b><small>A quiet guitar and fiddle that follows the time of day (needs Sound on)</small></span><span><button class="btn" id="music" type="button" aria-pressed="false">Music: off</button></span></div>
       <div class="set"><span><b>Camera</b><small>Back to the town, or a postcard of each town in turn</small></span><span id="slot-cam"><button class="btn" id="recenter" type="button">Recenter</button> <button class="btn" id="postcard" type="button" title="Jump to a postcard view of each town in turn">Postcard</button></span></div>
-      <div class="set tm-set"><span><b>Time machine</b><small>See the town as it stood on any day</small></span><span class="tm-ctl"><input type="date" id="tm-date" aria-label="Show the town on this day"><button class="btn" type="button" id="tm-go">Go</button></span></div>
+      <div class="set tm-set"><span><b>Time machine</b><small>See the town as it stood on any day</small></span><span class="tm-ctl"><input type="date" id="tm-date" aria-label="Show the town on this day"><button class="btn" type="button" id="tm-go">Go</button><button class="btn" type="button" id="tm-lapse" title="From your first day to today, a week at a time">&#9654; Timelapse</button></span></div>
       <div class="set tm-quick"><span class="tm-jumps"><button class="btn" type="button" data-ago="7">A week ago</button><button class="btn" type="button" data-ago="30">A month ago</button><button class="btn" type="button" data-ago="90">3 months</button><button class="btn" type="button" data-ago="first">The first day</button></span></div>
       <div class="set"><span><b>Records</b><small>Your sheet, Strava, reading log, films and food</small></span><span><button class="btn" type="button" id="open-records">Open</button></span></div>
     </div>
@@ -938,7 +947,7 @@ document.write('<script src="parser.js?v=' + BUILD + '"><\/script><script src="t
     var c = $('clock');
     // how much daylight Whitehorse gets today, and whether the days are growing or shrinking
     var wn = whitehorseNow(), t0 = sunTimes(wn.doy), t1 = sunTimes(wn.doy - 1), len = t0.set - t0.rise, dmin = Math.round((len - (t1.set - t1.rise)) * 60);
-    var dayl = Math.floor(len) + 'h ' + Math.round((len % 1) * 60) + 'm of daylight' + (dmin ? ' (' + (dmin > 0 ? '+' : '\u2212') + Math.abs(dmin) + ' min)' : '');
+    var lenMin = Math.round(len * 60), dayl = Math.floor(lenMin / 60) + 'h ' + lenMin % 60 + 'm of daylight' + (dmin ? ' (' + (dmin > 0 ? '+' : '\u2212') + Math.abs(dmin) + ' min)' : '');
     // and, after dark, tonight's aurora odds from the real Kp index
     var kp = town.kpNow && town.kpNow(), aur = '';
     if (kp != null && (ph === 'night' || ph === 'dusk')) aur = ' \u00b7 aurora ' + (kp < 2 ? 'unlikely' : kp < 3 ? 'faint' : kp < 4 ? 'likely' : kp < 5 ? 'strong' : 'storm!') + ' (Kp ' + (Math.round(kp * 10) / 10) + ')';
@@ -1155,6 +1164,7 @@ document.write('<script src="parser.js?v=' + BUILD + '"><\/script><script src="t
     // the part of the world worth drawing: everything visited, plus a margin
     var xs = [], zs = []; keys.forEach(function (k) { var p = k.split(','); xs.push(+p[0] * cell); zs.push(+p[1] * cell); });
     if (D.player) { xs.push(D.player.x); zs.push(D.player.z); }
+    if (!xs.length) { xs.push(0); zs.push(0); } // (nothing walked yet: centre on the town)
     var x0 = Math.min.apply(null, xs) - 18, x1 = Math.max.apply(null, xs) + 24, z0 = Math.min.apply(null, zs) - 18, z1 = Math.max.apply(null, zs) + 24;
     var sc = Math.min((W - 120) / (x1 - x0), (H - 120) / (z1 - z0)), ox = (W - (x1 - x0) * sc) / 2, oz = (H - (z1 - z0) * sc) / 2;
     function M(px, pz) { return [ox + (px - x0) * sc, oz + (pz - z0) * sc]; }
@@ -1316,6 +1326,46 @@ document.write('<script src="parser.js?v=' + BUILD + '"><\/script><script src="t
     pts.forEach(function (p) { var x = xv(p.x).toFixed(1), y = yv(p.y).toFixed(1); svg += '<circle class="hit" cx="' + x + '" cy="' + y + '" r="11" data-tip="' + alEsc(p.tip) + '"/><circle class="dot solo" cx="' + x + '" cy="' + y + '" r="4.5"/>'; });
     return svg + '</svg>';
   }
+  // Two series over the same dates: a on the left scale (red line), b on the right (blue bars or line).
+  function alDual(a, b, o) {
+    o = o || {}; var W = 560, H = 170, L = 38, R = 42, T0 = 14, B0 = 18;
+    if (!a.length || !b.length) return '<div class="al-empty">' + (o.empty || 'Not enough logged yet to compare.') + '</div>';
+    var ds = a.concat(b).map(function (p) { return Date.parse(p.date); }), d0 = Math.min.apply(null, ds), d1 = Math.max(d0 + 864e5 * 7, Math.max.apply(null, ds));
+    function scale(pts, zero) { var vs = pts.map(function (p) { return p.v; }), mn = Math.min.apply(null, vs), mx = Math.max.apply(null, vs), pad = (mx - mn) * 0.12 || Math.abs(mx) * 0.05 || 1; return alNice(zero ? 0 : mn - pad, mx + pad, 3); }
+    var na = scale(a), nb = scale(b, o.bBars), xv = function (d) { return L + (W - L - R) * (Date.parse(d) - d0) / (d1 - d0); };
+    var ya = function (v) { return T0 + (H - T0 - B0) * (1 - (v - na.lo) / (na.hi - na.lo)); }, yb = function (v) { return T0 + (H - T0 - B0) * (1 - (v - nb.lo) / (nb.hi - nb.lo)); };
+    var svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + alEsc(o.label || '') + '">';
+    for (var g = na.lo; g <= na.hi + 1e-9; g += na.step) svg += '<line class="grid" x1="' + L + '" x2="' + (W - R) + '" y1="' + ya(g).toFixed(1) + '" y2="' + ya(g).toFixed(1) + '"/><text x="' + (L - 5) + '" y="' + (ya(g) + 3.5).toFixed(1) + '" text-anchor="end">' + (o.aFmt ? o.aFmt(g) : g) + '</text>';
+    for (g = nb.lo; g <= nb.hi + 1e-9; g += nb.step) svg += '<text class="l2" x="' + (W - R + 5) + '" y="' + (yb(g) + 3.5).toFixed(1) + '">' + (o.bFmt ? o.bFmt(g) : g) + '</text>';
+    if (o.bBars) { var bw = Math.max(3, (W - L - R) / Math.max(8, (d1 - d0) / 864e5 / 7) * 0.6); b.forEach(function (p) { var x = xv(p.date), y = yb(p.v); svg += '<rect class="hit" x="' + (x - bw / 2).toFixed(1) + '" y="' + T0 + '" width="' + bw.toFixed(1) + '" height="' + (H - T0 - B0) + '" data-tip="' + alEsc(p.tip) + '"/><rect class="bar2" x="' + (x - bw / 2).toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + Math.max(0, yb(nb.lo) - y).toFixed(1) + '"/>'; }); }
+    else { svg += '<path class="ln2" d="' + b.map(function (p, i) { return (i ? 'L' : 'M') + xv(p.date).toFixed(1) + ' ' + yb(p.v).toFixed(1); }).join('') + '"/>'; b.forEach(function (p) { svg += '<circle class="hit" cx="' + xv(p.date).toFixed(1) + '" cy="' + yb(p.v).toFixed(1) + '" r="9" data-tip="' + alEsc(p.tip) + '"/><circle class="dot2" cx="' + xv(p.date).toFixed(1) + '" cy="' + yb(p.v).toFixed(1) + '" r="2.4"/>'; }); }
+    svg += '<path class="ln" d="' + a.map(function (p, i) { return (i ? 'L' : 'M') + xv(p.date).toFixed(1) + ' ' + ya(p.v).toFixed(1); }).join('') + '"/>';
+    a.forEach(function (p) { var x = xv(p.date).toFixed(1), y = ya(p.v).toFixed(1); svg += '<circle class="hit" cx="' + x + '" cy="' + y + '" r="9" data-tip="' + alEsc(p.tip) + '"/><circle class="dot" cx="' + x + '" cy="' + y + '" r="2.6"/>'; });
+    var dd0 = new Date(d0).toLocaleDateString('en-CA'), dd1 = new Date(d1).toLocaleDateString('en-CA');
+    return svg + '<text x="' + L + '" y="' + (H - 3) + '">' + alDay(dd0) + '</text><text x="' + (W - R) + '" y="' + (H - 3) + '" text-anchor="end">' + alDay(dd1) + '</text></svg>';
+  }
+  function alKey(a, b) { return '<span class="al-key"><i></i>' + a + '</span><span class="al-key"><i class="c2"></i>' + b + '</span>'; }
+  function alCard2(title, key, sub, chart) { return '<div class="al-chart" style="margin-bottom:14px"><h4>' + title + '</h4><div class="al-keys">' + key + '</div><small style="font:italic 400 12px var(--body);color:var(--muted)">' + sub + '</small>' + chart + '</div>'; }
+  // How tightly two weekly series move together, in words (Pearson's r over the weeks both have).
+  function alLink(xs, ys) {
+    var n = xs.length; if (n < 5) return 'too few weeks yet to say how these move together';
+    var mx = xs.reduce(function (s, v) { return s + v; }, 0) / n, my = ys.reduce(function (s, v) { return s + v; }, 0) / n, sxy = 0, sxx = 0, syy = 0;
+    for (var i = 0; i < n; i++) { sxy += (xs[i] - mx) * (ys[i] - my); sxx += (xs[i] - mx) * (xs[i] - mx); syy += (ys[i] - my) * (ys[i] - my); }
+    var r = sxx && syy ? sxy / Math.sqrt(sxx * syy) : 0, k = Math.abs(r);
+    return (k < 0.2 ? 'little link so far' : (k < 0.5 ? 'a loose ' : 'a clear ') + (r > 0 ? 'tendency to rise together' : 'tendency to move opposite ways')) + ' over ' + n + ' weeks (r = ' + r.toFixed(2) + ')';
+  }
+  function alShift(d, n) { var t = new Date(d + 'T12:00:00'); t.setDate(t.getDate() + n); return t.toLocaleDateString('en-CA'); }
+  function alWeekKey(d) { var t = new Date(d + 'T12:00:00'); t.setDate(t.getDate() - (t.getDay() + 6) % 7); return t.toLocaleDateString('en-CA'); }
+  function alScatterT(pts) {
+    var W = 560, H = 170, L = 40, R = 10, T0 = 12, B0 = 20, xs = pts.map(function (p) { return p.x; }), ys = pts.map(function (p) { return p.y; });
+    var nx = alNice(Math.min.apply(null, xs) - 2, Math.max.apply(null, xs) + 2, 4), ny = alNice(Math.min.apply(null, ys) - 1, Math.max.apply(null, ys) + 1, 3);
+    var xv = function (v) { return L + (W - L - R) * (v - nx.lo) / (nx.hi - nx.lo); }, yv = function (v) { return T0 + (H - T0 - B0) * (1 - (v - ny.lo) / (ny.hi - ny.lo)); };
+    var svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Commute speed by temperature">';
+    for (var g = ny.lo; g <= ny.hi + 1e-9; g += ny.step) svg += '<line class="grid" x1="' + L + '" x2="' + (W - R) + '" y1="' + yv(g).toFixed(1) + '" y2="' + yv(g).toFixed(1) + '"/><text x="' + (L - 5) + '" y="' + (yv(g) + 3.5).toFixed(1) + '" text-anchor="end">' + Math.round(g) + '</text>';
+    for (var gx = nx.lo; gx <= nx.hi + 1e-9; gx += nx.step) svg += '<text x="' + xv(gx).toFixed(1) + '" y="' + (H - 4) + '" text-anchor="middle">' + Math.round(gx) + '\u00b0</text>';
+    pts.forEach(function (p) { var x = xv(p.x).toFixed(1), y = yv(p.y).toFixed(1); svg += '<circle class="hit" cx="' + x + '" cy="' + y + '" r="10" data-tip="' + alEsc(p.tip) + '"/><circle class="' + (p.x <= -15 ? 'dot2' : 'dot') + '" cx="' + x + '" cy="' + y + '" r="3"/>'; });
+    return svg + '</svg>';
+  }
   function alCard(title, big, sub, chart) { return '<div class="al-chart"><h4>' + title + (big != null ? '<span>' + big + '</span>' : '') + '</h4>' + (sub ? '<small style="font:italic 400 12px var(--body);color:var(--muted)">' + sub + '</small>' : '') + chart + '</div>'; }
   function alPace(s) { var m = Math.floor(s / 60), r = Math.round(s % 60); if (r === 60) { m++; r = 0; } return m + ':' + (r < 10 ? '0' : '') + r; }
   function renderAlmanac() {
@@ -1331,7 +1381,7 @@ document.write('<script src="parser.js?v=' + BUILD + '"><\/script><script src="t
       var tn = alWeeks(lifts.filter(function (e) { return e.tonnage; }), function (e) { return e.tonnage; }, 16), tot = tn.reduce(function (a, w) { return a + w.v; }, 0);
       html += '<h3 class="cm-h">Pounds moved, week by week</h3>' + alCard('', null, '', alBars(tn, { label: 'Weekly tonnage', fmt: function (v) { return v >= 1000 ? Math.round(v / 1000) + 'k' : Math.round(v); }, unit: ' lb', count: 'session' }));
       // the lifts you come back to: every exercise logged in five or more sessions
-      var BIG4 = /barbell (back )?squat|barbell bench press|barbell deadlift|\bohp\b|overhead press|^deadlift|^squat/;
+      var BIG4 = /barbell (back )?squat|barbell (flat )?bench press|barbell deadlift|\bohp\b|overhead press|^deadlift|^squat/;
       function liftName(n) {
         // the same lift written different ways over the months
         if (/romanian deadlift|\brdl\b/.test(n)) return /\bdb\b|dumbbell/.test(n) ? 'db romanian deadlift' : 'romanian deadlift';
@@ -1488,9 +1538,41 @@ document.write('<script src="parser.js?v=' + BUILD + '"><\/script><script src="t
       alEvents(['lift', 'run', 'bike', 'mtb', 'hike', 'walk', 'sport', 'swim', 'row', 'xcski', 'snowboard', 'social']).forEach(function (e) { (e.friends || []).forEach(function (f) { fc[f] = (fc[f] || 0) + 1; if (!fl[f] || e.date > fl[f]) fl[f] = e.date; }); });
       var fr = Object.keys(fc).sort(function (a, b) { return fc[b] - fc[a]; }).slice(0, 12), fmax = fr.length ? fc[fr[0]] : 1;
       if (fr.length) html += '<h3 class="cm-h">Training partners</h3><div class="al-books al-one">' + fr.map(function (f) { return '<div class="al-book"><span>' + alEsc(f) + '</span><i><b style="width:' + (fc[f] / fmax * 100).toFixed(1) + '%"></b></i><small>' + fc[f] + ' · last ' + alDay(fl[f]) + '</small></div>'; }).join('') + '</div>';
+    } else if (alTab === 'compare') {
+      // Weight against what goes in (Cronometer) and what goes out (lifting, running), week by week.
+      var wts = alEvents(['weight']).filter(function (e) { return e.value; }), wk = {};
+      function W8(d) { var k = alWeekKey(d); return wk[k] || (wk[k] = { date: k, w: [], kc: [], ton: 0, run: 0 }); }
+      wts.forEach(function (e) { W8(e.date).w.push(e.value); });
+      ((typeof nutriDays !== 'undefined' && nutriDays) || []).forEach(function (d) { if (d.done && d.kcal > 800) W8(d.date).kc.push(d.kcal); });
+      alEvents(['lift']).forEach(function (e) { W8(e.date).ton += e.tonnage || 0; });
+      alEvents(['run']).forEach(function (e) { W8(e.date).run += e.exactKm || e.km || 0; });
+      var weeks = Object.keys(wk).sort().map(function (k) { return wk[k]; }), avg = function (v) { return v.reduce(function (s, x) { return s + x; }, 0) / v.length; };
+      var wLine = weeks.filter(function (w) { return w.w.length; }).map(function (w) { var v = avg(w.w); return { date: w.date, v: v, tip: 'Week of ' + alDay(w.date) + ': ' + v.toFixed(1) + ' lb on average' }; });
+      var wFmt = function (v) { return v.toFixed(0); };
+      // weight on any day, drawn straight between weigh-ins (so sparse weigh-ins still pair with every week)
+      var wPts = wts.map(function (e) { return [Date.parse(e.date + 'T12:00:00'), e.value]; });
+      function wAt(d) { var t = Date.parse(d + 'T12:00:00'); if (!wPts.length || t < wPts[0][0] || t > wPts[wPts.length - 1][0]) return null; for (var q = 1; q < wPts.length; q++) if (t <= wPts[q][0]) { var a0 = wPts[q - 1], a1 = wPts[q]; return a0[1] + (a1[1] - a0[1]) * (t - a0[0]) / ((a1[0] - a0[0]) || 1); } return wPts[wPts.length - 1][1]; }
+      function pair(field) { var xs = [], ys = []; weeks.forEach(function (w) { var f = field(w), a0 = wAt(w.date), a1 = wAt(alShift(w.date, 7)); if (f == null || a0 == null || a1 == null) return; xs.push(f); ys.push(a1 - a0); }); return alLink(xs, ys); }
+      html += '<p class="al-note" style="margin-top:0">Your weight (red, left scale) against one other thing (blue, right scale). Under each, how that thing lines up with the change in weight over the week that follows.</p>';
+      var nd = ((typeof nutriDays !== 'undefined' && nutriDays) || []).filter(function (d) { return d.done && d.kcal > 800; });
+      var kc = nd.map(function (d) { return { date: d.date, v: d.kcal, tip: alDay(d.date, true) + ': ' + Math.round(d.kcal).toLocaleString('en-CA') + ' kcal' }; });
+      var wDaily = wts.map(function (e) { return { date: e.date, v: e.value, tip: alDay(e.date, true) + ': ' + e.value + ' lb' }; });
+      html += alCard2('Weight and calories', alKey('weight', 'calories eaten (Cronometer, full days)'), pair(function (w) { return w.kc.length >= 3 ? avg(w.kc) : null; }), alDual(wDaily.filter(function (p) { return !kc.length || p.date >= alShift(kc[0].date, -14); }), kc, { label: 'Weight and calories', aFmt: wFmt, bFmt: function (v) { return Math.round(v).toLocaleString('en-CA'); }, empty: 'Calories show up here once Cronometer has a few full days.' }));
+      var tn = weeks.filter(function (w) { return w.ton; }).map(function (w) { return { date: w.date, v: w.ton, tip: 'Week of ' + alDay(w.date) + ': ' + Math.round(w.ton).toLocaleString('en-CA') + ' lb lifted' }; });
+      html += alCard2('Weight and lifting', alKey('weight, weekly average', 'pounds lifted that week'), pair(function (w) { return w.ton || null; }), alDual(wLine, tn, { label: 'Weight and lifting', aFmt: wFmt, bBars: true, bFmt: function (v) { return v >= 1000 ? Math.round(v / 1000) + 'k' : v; } }));
+      var rk = weeks.filter(function (w) { return w.run; }).map(function (w) { return { date: w.date, v: w.run, tip: 'Week of ' + alDay(w.date) + ': ' + w.run.toFixed(1) + ' km run' }; });
+      html += alCard2('Weight and running', alKey('weight, weekly average', 'km run that week'), pair(function (w) { return w.run || null; }), alDual(wLine, rk, { label: 'Weight and running', aFmt: wFmt, bBars: true }));
+      // the commute: is a cold morning a slow one?
+      var WX = window.COMMUTE_WX || {}, cp = alEvents(['commute']).filter(function (e) { return e.secs && (e.exactKm || e.km) >= 2 && WX[e.date]; }).map(function (e) {
+        var k = e.exactKm || e.km, v = k / (e.secs / 3600), t = Math.min.apply(null, WX[e.date]);
+        return { x: t, y: v, tip: alDay(e.date, true) + ': ' + Math.round(t) + '\u00b0C, ' + v.toFixed(1) + ' km/h' };
+      }).filter(function (q) { return q.y > 5 && q.y < 45; });
+      var lo = cp.filter(function (q) { return q.x <= -15; }), hi = cp.filter(function (q) { return q.x > 0; }), mean = function (l) { return l.reduce(function (s, q) { return s + q.y; }, 0) / l.length; };
+      var cmSub = lo.length >= 2 && hi.length >= 2 ? 'at \u221215\u00b0C or colder you average ' + mean(lo).toFixed(1) + ' km/h; above freezing, ' + mean(hi).toFixed(1) : 'each timed commute: colder to the left, faster higher up';
+      html += alCard2('Commute: cold against speed', '<span class="al-key"><i></i>a timed commute</span><span class="al-key"><i class="c2"></i>\u221215\u00b0C or colder</span>', cmSub, cp.length ? alScatterT(cp) : '<div class="al-empty">Timed Strava commutes show up here.</div>');
     } else if (alTab === 'body') {
       // body measurements from the sheet's Neck, Chest, Shoulders, Waist, bicep and leg columns
-      var ms = (typeof sheetData !== 'undefined' && sheetData && sheetData.measures) || [], MK = [['chest', 'Chest'], ['shoulders', 'Shoulders'], ['waist', 'Waist'], ['neck', 'Neck'], ['lbicep', 'Left bicep'], ['rbicep', 'Right bicep'], ['lleg', 'Left leg'], ['rleg', 'Right leg'], ['hips', 'Hips']];
+      var ms = ((typeof sheetData !== 'undefined' && sheetData && sheetData.measures) || []).slice().sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; }), MK = [['chest', 'Chest'], ['shoulders', 'Shoulders'], ['waist', 'Waist'], ['neck', 'Neck'], ['lbicep', 'Left bicep'], ['rbicep', 'Right bicep'], ['lleg', 'Left leg'], ['rleg', 'Right leg'], ['hips', 'Hips']];
       var shown = MK.filter(function (k) { return ms.some(function (m) { return m.v[k[0]]; }); });
       if (!shown.length) html += '<div class="al-empty">No measurements yet. Fill in the Neck, Waist, Chest, bicep, leg and Shoulders columns in your sheet and they\u2019ll chart here.</div>';
       else {
@@ -2111,19 +2193,43 @@ document.write('<script src="parser.js?v=' + BUILD + '"><\/script><script src="t
     $('tm-bar').hidden = false; $('tm-date').value = d;
     $('tm-prev').disabled = d <= first; $('tm-next').disabled = false;
   }
-  function tmHome() { tmDay = null; town.visiting = null; town.setToday(tmToday(), BIRTHDAY); $('tm-bar').hidden = true; showUpTo(events.length); $('tm-date').value = tmToday(); }
+  // The timelapse: from the first day (or the day you're on) to today, a week a step, each step
+  // drawn before the next one starts, so a slow computer just plays it slower.
+  var tmPlay = null;
+  function tmPlayBtn() { var b = $('tm-play'); b.innerHTML = tmPlay ? '&#10073;&#10073; Pause' : '&#9654; Watch it grow'; }
+  function tmStop() { if (tmPlay) { clearTimeout(tmPlay.t); tmPlay = null; tmPlayBtn(); } }
+  function tmStart(from) {
+    tmStop();
+    var first = tmFirst(); if (!first) return;
+    var d = from && from < tmToday() ? from : first;
+    tmPlay = { t: 0 }; tmPlayBtn();
+    (function step() {
+      if (!tmPlay) return;
+      timeTravel(d);
+      if (!tmDay) { tmStop(); toast('And that’s Yukon today.'); return; }
+      $('tm-sub').textContent = 'week by week · ' + $('tm-sub').textContent;
+      d = tmShift(d, 7); if (d >= tmToday()) d = tmToday();
+      var t0 = performance.now();
+      requestAnimationFrame(function () { requestAnimationFrame(function () { if (tmPlay) tmPlay.t = setTimeout(step, Math.max(250, 900 - (performance.now() - t0))); }); });
+    })();
+  }
+  window.tmStart = tmStart;
+  function tmHome() { tmStop(); tmDay = null; town.visiting = null; town.setToday(tmToday(), BIRTHDAY); $('tm-bar').hidden = true; showUpTo(events.length); $('tm-date').value = tmToday(); }
   window.timeTravel = timeTravel;
   (function () {
     var di = $('tm-date'); di.max = tmToday(); di.value = tmToday();
     $('tm-go').addEventListener('click', function () { if (di.value) { timeTravel(di.value); closeFolios && closeFolios(); } });
     di.addEventListener('keydown', function (e) { if (e.key === 'Enter') $('tm-go').click(); });
     document.querySelectorAll('.tm-jumps .btn').forEach(function (b) { b.addEventListener('click', function () { var a = b.getAttribute('data-ago'); timeTravel(a === 'first' ? tmFirst() : tmShift(tmToday(), -(+a))); closeFolios && closeFolios(); }); });
-    $('tm-prev').addEventListener('click', function () { if (tmDay) timeTravel(tmShift(tmDay, -1)); });
-    $('tm-next').addEventListener('click', function () { if (tmDay) timeTravel(tmShift(tmDay, 1)); });
+    $('tm-prev').addEventListener('click', function () { tmStop(); if (tmDay) timeTravel(tmShift(tmDay, -1)); });
+    $('tm-next').addEventListener('click', function () { tmStop(); if (tmDay) timeTravel(tmShift(tmDay, 1)); });
+    // play from the day you're looking at (or from the start if you're on the first day already)
+    $('tm-play').addEventListener('click', function () { if (tmPlay) tmStop(); else tmStart(tmDay && tmDay > tmFirst() ? tmDay : null); });
+    $('tm-lapse').addEventListener('click', function () { closeFolios && closeFolios(); tmStart(null); });
     $('tm-back').addEventListener('click', tmHome);
     addEventListener('keydown', function (e) {
       if (!tmDay || /input|textarea/i.test((e.target && e.target.tagName) || '')) return;
-      if (e.key === '[') timeTravel(tmShift(tmDay, -1)); else if (e.key === ']') timeTravel(tmShift(tmDay, 1));
+      if (e.key === '[') { tmStop(); timeTravel(tmShift(tmDay, -1)); } else if (e.key === ']') { tmStop(); timeTravel(tmShift(tmDay, 1)); }
     });
   })();
 
@@ -2226,7 +2332,7 @@ document.write('<script src="parser.js?v=' + BUILD + '"><\/script><script src="t
       if (b.review) { var rv = document.createElement('div'); rv.className = 'rv'; rv.textContent = '\u201c' + b.review + '\u201d'; body.append(rv); }
       card.append(body); el.append(card);
     });
-    $('shelf').hidden = false; tip.hidden = true;
+    $('shelf').hidden = false; $('shelf').scrollTop = 0; tip.hidden = true;
   }
   $('shelf-open').addEventListener('click', openShelf);
   // The cinema's film list, newest first.
@@ -2254,7 +2360,7 @@ document.write('<script src="parser.js?v=' + BUILD + '"><\/script><script src="t
       if (f.review) { var rv = document.createElement('div'); rv.className = 'rv'; rv.textContent = '\u201c' + f.review + '\u201d'; body.append(rv); }
       card.append(spine, body); el.append(card);
     });
-    $('shelf').hidden = false; tip.hidden = true;
+    $('shelf').hidden = false; $('shelf').scrollTop = 0; tip.hidden = true;
   }
   $('films-open').addEventListener('click', openCinema);
   $('shelf-close').addEventListener('click', function () { $('shelf').hidden = true; });
@@ -2309,7 +2415,7 @@ document.write('<script src="parser.js?v=' + BUILD + '"><\/script><script src="t
     var wh = new Date(Date.now() - 7 * 3600000); if (wh.getUTCDay() === 1 && wh.getUTCHours() < 6) return;
     // (wait until any other card, like a secret just unlocked, has been closed)
     var tries = 0;
-    (function land() { if (++tries > 120) return; if (panelOpen() || ($('secret') && !$('secret').hidden)) { setTimeout(land, 1500); return; } openCrier(); toast('The Town Crier has arrived!'); })();
+    (function land() { if (++tries > 120) return; if (panelOpen() || !$('review').hidden || ($('secret') && !$('secret').hidden)) { setTimeout(land, 1500); return; } openCrier(); toast('The Town Crier has arrived!'); })();
   };
   // Monday's week in review: the first visit of each week, once any other card has closed.
   function openReview(R) {
@@ -2327,7 +2433,7 @@ document.write('<script src="parser.js?v=' + BUILD + '"><\/script><script src="t
     try { seen = localStorage.getItem('fittertown:review'); } catch (e) {}
     if (!R || !R.rows.length || R.id === seen) return;
     var tries = 0;
-    (function land() { if (++tries > 120) return; if (!$('recent').hidden || ($('secret') && !$('secret').hidden)) { setTimeout(land, 1500); return; } openReview(R); })();
+    (function land() { if (++tries > 120) return; if (panelOpen() || ($('secret') && !$('secret').hidden)) { setTimeout(land, 1500); return; } openReview(R); })(); // (waits for the paper, or any panel, to close)
   };
   addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('recent').hidden) $('recent').hidden = true; });
   addEventListener('keydown', function (e) { if (e.key === 'Escape') $('shelf').hidden = true; });
@@ -2432,7 +2538,8 @@ document.write('<script src="parser.js?v=' + BUILD + '"><\/script><script src="t
       var list = byKind[k].slice().sort(function (a, b) { return a.date < b.date ? -1 : 1; });
       var fromStravaKind = list.some(function (e) { return e.strava; }) && (k === 'run' || k === 'bike' || k === 'commute');
       var start = fromStravaKind ? list[0].date : sheetStart;
-      var pool = list.filter(function (e) { return e.date >= start; });
+      // (sports that PLANNED projects itself, like hockey, are left to it, not counted twice)
+      var pool = list.filter(function (e) { return e.date >= start && !(e.sport && Object.keys(PLANNED).some(function (p) { return PLANNED[p].kind === k && PLANNED[p].sport === e.sport; })); });
       if (!pool.length) return;
       var days = Math.max(28, (T0 - new Date(start + 'T12:00:00').getTime()) / DAY);
       var n = Math.round(pool.length / days * FUTURE_DAYS);
@@ -3116,7 +3223,7 @@ document.write('<script src="parser.js?v=' + BUILD + '"><\/script><script src="t
       if (a.kind !== 'commute') { merged.push(a); return; }
       var first = legs[a.date];
       if (!first) { first = legs[a.date] = Object.assign({}, a); merged.push(first); return; }
-      first.km = (first.km || 0) + (a.km || 0); first.elev = (first.elev || 0) + (a.elev || 0); if (a.when < first.when) first.when = a.when; first.legs = (first.legs || 1) + 1;
+      first.km = (first.km || 0) + (a.km || 0); first.elev = (first.elev || 0) + (a.elev || 0); first.secs = first.secs && a.secs ? first.secs + a.secs : null; if (a.when < first.when) first.when = a.when; first.legs = (first.legs || 1) + 1; // (moving time adds up too; unknown if either leg lacks it)
     });
     acts = merged;
     // A sheet run, ride, swim or ski is replaced by Strava's only when Strava has one that day
@@ -3154,7 +3261,7 @@ document.write('<script src="parser.js?v=' + BUILD + '"><\/script><script src="t
         var ev = { kind: a.kind, km: a.km != null ? Math.round(a.km * 10) / 10 : 5, elev: a.elev, date: a.date, day: dayLabel(a.date),
           label: a.name, phase: 'Strava', strava: true, friends: [], dogs: [], sub: a.sub, secs: a.secs, exactKm: a.km, legs: a.legs || 1 };
         // a green commute day where Strava caught only one leg: the standard there-and-back distance
-        if (a.kind === 'commute' && sheetCommute[a.date] && (a.legs || 1) < 2 && ev.km < 10) { ev.km = 10; ev.exactKm = 10; }
+        if (a.kind === 'commute' && sheetCommute[a.date] && (a.legs || 1) < 2 && ev.km < 10) { ev.secs = ev.secs && a.km > 0 ? Math.round(ev.secs * 10 / a.km) : null; ev.km = 10; ev.exactKm = 10; } // (the time scaled with it, so the ride's speed stays true)
         // Keep training partners from the sheet's run or ride on the same day.
         var buddy = dropped.filter(function (d) { return (d.kind === a.kind || d.kind !== 'run' && a.kind !== 'run') && d.date === a.date && d.friends && d.friends.length && !d.used; })[0];
         if (buddy) { buddy.used = true; ev.friends = buddy.friends; ev.dogs = buddy.dogs || []; }

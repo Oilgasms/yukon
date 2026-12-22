@@ -182,7 +182,7 @@
         if (!bl[1].test(l) || bl[2].test(l)) return;
         var w = 0;
         // "4.8.190" and "4.5-7.165" are sets.reps.weight, not decimals: split those dots.
-        var flat = l.replace(/\+\s?\d+(?:\.\d+)?/g, ' ').replace(/\d+(?:\.\d+){2,}/g, function (m) { return m.replace(/\./g, ' '); }).replace(/(\d)\.(\d{3,})/g, '$1 $2');
+        var flat = l.replace(/\+\s?\d+(?:\.\d+)?/g, ' ').replace(/(\d+)\.(\d+)\s*-\s*(\d+)\.(\d+)/g, '$1 $2 $3 $4').replace(/\d+(?:\.\d+){2,}/g, function (m) { return m.replace(/\./g, ' '); }).replace(/(\d)\.(\d{3,})/g, '$1 $2');
         (flat.match(/\d+(?:\.\d+)?\s*(?:kg)?/g) || []).forEach(function (m) {
           var v = parseFloat(m) * (/kg/.test(m) ? 2.2046 : 1);
           if (v >= 45 && v <= 1000 && v > w) w = v;
@@ -501,6 +501,8 @@
         var text = String(row[ci] || '').trim(), tick = String(row[ci + 1] || '').trim().toLowerCase();
         if (!text || !/^(true|yes|y|x|✓|✔|1|done)$/.test(tick)) return;
         var bm = text.match(/^((?:[1-3]\s*)?[A-Za-z][A-Za-z .]*?)\s+(\d.*)$/);
+        // one-chapter books are often written bare ("Jude", "2 John")
+        if (!bm && /^(obadiah|philemon|[23]\s*john|jude)\.?$/i.test(text)) bm = [text, text.replace(/\.$/, ''), '1'];
         if (!bm) return;
         var chapters = chaptersIn(bm[2]);
         events.push({ kind: 'bible', book: bm[1].trim(), chapters: chapters, count: chapters.length, date: d, planDate: d, key: d + '|' + text,
@@ -563,7 +565,7 @@
       if (!title || /^-+$/.test(title.replace(/[:\s]/g, ''))) continue;
       var pages = cols.pages >= 0 ? parseInt(String(row[cols.pages]).replace(/[^\d]/g, ''), 10) : NaN;
       var st = cols.stars >= 0 ? String(row[cols.stars] || '') : '', stars = null;
-      if (/★|⭐/.test(st)) stars = (st.match(/★|⭐/g) || []).length;
+      if (/★|⭐/.test(st)) stars = (st.match(/★|⭐/g) || []).length + (/½/.test(st) ? 0.5 : 0);
       else if (/^\d{5}(\.\d+)?$/.test(st.trim())) {
         // Google Sheets turns a typed "4/5" into the date April 5 (a day number like 46117): read it back.
         var sd = new Date(Date.UTC(1899, 11, 30) + Math.floor(+st) * 864e5), smo = sd.getUTCMonth() + 1, sdy = sd.getUTCDate();
