@@ -9305,6 +9305,50 @@
     if (D.guestSpots) D.guestSpots.sort(function (a, b) { return ((a.o * 7) % 5) - ((b.o * 7) % 5); });
     D.light = t === 'chapel' ? { hemi: '#c99a68', ground: '#2a1c10', i: 0.85 } : t === 'brick' ? { hemi: '#e0cdb4', ground: '#3a2e26', i: 0.95 } : { hemi: '#cdb8a0', ground: '#2c241e', i: 0.9 };
   };
+  // The record corner, right of the bar: a cabinet with a turntable going round, a crate of
+  // records on the floor, and the last few albums you've had on (from Spotify) face-out on a shelf.
+  function musicNow() { var M = window.MUSIC; return M && M.recent && M.recent.length ? M : null; }
+  function albumsOf(M) { var seen = {}, out = []; (M ? M.recent : []).forEach(function (r) { var k = r.album + '|' + r.artist; if (!seen[k]) { seen[k] = 1; out.push(r); } }); return out; }
+  function sleeveTex(r, i) {
+    return cachedSign(['slv', r ? r.album : 'blank' + i, r ? r.artist : ''].join('|'), function () {
+      var cv = document.createElement('canvas'); cv.width = cv.height = 128; var x = cv.getContext('2d'), h = 0, key = r ? r.album + r.artist : 'x' + i;
+      for (var c = 0; c < key.length; c++) h = (h * 31 + key.charCodeAt(c)) >>> 0;
+      var hues = [[12, 62, 46], [200, 45, 38], [140, 30, 34], [45, 70, 52], [330, 40, 40], [260, 30, 36], [25, 20, 28]], a = hues[h % hues.length], b = hues[(h >>> 4) % hues.length];
+      x.fillStyle = 'hsl(' + a[0] + ',' + a[1] + '%,' + a[2] + '%)'; x.fillRect(0, 0, 128, 128);
+      x.fillStyle = 'hsl(' + b[0] + ',' + b[1] + '%,' + (b[2] + 22) + '%)';
+      var shape = (h >>> 8) % 3; if (shape === 0) { x.beginPath(); x.arc(64, 54, 30, 0, Math.PI * 2); x.fill(); } else if (shape === 1) { for (var k = 0; k < 5; k++) x.fillRect(0, 14 + k * 18, 128, 8); } else { x.beginPath(); x.moveTo(20, 96); x.lineTo(64, 18); x.lineTo(108, 96); x.fill(); }
+      if (r) { x.fillStyle = 'rgba(250,244,230,0.92)'; x.fillRect(0, 96, 128, 32); x.fillStyle = '#231a12'; x.font = '600 12px Georgia, serif'; x.textAlign = 'center';
+        var t = r.album.length > 20 ? r.album.slice(0, 19) + '\u2026' : r.album; x.fillText(t, 64, 110); x.font = 'italic 10px Georgia, serif'; x.fillText(r.artist.length > 22 ? r.artist.slice(0, 21) + '\u2026' : r.artist, 64, 123); }
+      var tx = new T.CanvasTexture(cv); tx.anisotropy = 2; return tx;
+    });
+  }
+  Town.prototype.pubRecords = function (D, T0) {
+    var self = this, R = D.R, F = R.y, P = T0.P, inn = R.tier === 'inn', bw = inn ? 5.0 : 3.6, M = musicNow(), al = albumsOf(M);
+    var cx = Math.min(R.hx - 0.75, bw / 2 + 0.85), cz = -R.hz + 0.4;
+    // the cabinet and turntable
+    P(this.geo.box, this.mat('wood', 1), 1.1, 0.62, 0.5, cx, F + 0.31, cz);
+    P(this.geo.box, this.mat('woodLight'), 1.14, 0.04, 0.54, cx, F + 0.64, cz);
+    P(this.geo.box, this.mat('stoneDark'), 0.5, 0.06, 0.42, cx - 0.2, F + 0.69, cz);
+    var plat = new T.Group(); plat.position.set(cx - 0.22, F + 0.73, cz); D.g.add(plat);
+    self.part(plat, this.geo.cyl, this.mat('stoneDark'), 0.17, 0.02, 0.17, 0, 0, 0, 'room:records');
+    self.part(plat, this.geo.box, M ? this.mat('flag', 0) : this.mat('plaster', 0), 0.07, 0.025, 0.02, 0.04, 0.005, 0, 'room:records');
+    P(this.geo.cyl6, this.mat('silver'), 0.012, 0.012, 0.22, cx - 0.02, F + 0.75, cz + 0.02).rotation.y = 0.5;
+    D.platter = plat;
+    // two little speakers and a lamp
+    [cx + 0.28, cx + 0.46].forEach(function (x2) { P(self.geo.box, self.mat('wood'), 0.15, 0.24, 0.15, x2, F + 0.78, cz); P(self.geo.cyl, self.mat('stoneDark'), 0.05, 0.01, 0.05, x2, F + 0.8, cz + 0.08).rotation.x = Math.PI / 2; });
+    // the crate of records on the floor beside it
+    P(this.geo.box, this.mat('logwood', 0), 0.5, 0.32, 0.4, cx - 0.2, F + 0.16, cz + 0.6);
+    for (var k = 0; k < 9; k++) P(this.geo.box, k < al.length ? this.mat('flag', k % 6) : this.mat('canvas', k % 3), 0.42, 0.36, 0.015, cx - 0.2, F + 0.27, cz + 0.45 + k * 0.035).rotation.x = -0.12;
+    // face-out sleeves on a shelf above (the five most recent albums)
+    var bwall = D.walls[0].g;
+    P(this.geo.box, this.mat('woodLight'), 1.4, 0.05, 0.16, cx, F + 1.55, -R.hz + 0.1, bwall);
+    for (var i = 0; i < 4; i++) {
+      var sl = new T.Mesh(this.geo.plane || (this.geo.plane = new T.PlaneGeometry(1, 1)), new T.MeshLambertMaterial({ map: sleeveTex(al[i], i) }));
+      sl.scale.set(0.3, 0.3, 1); sl.position.set(cx - 0.5 + i * 0.33, F + 1.73, -R.hz + 0.07); sl.rotation.x = -0.08; sl.userData.pick = 'room:records'; bwall.add(sl); this.picks.push(sl);
+    }
+    T0.block(cx - 0.6, cx + 0.6, -R.hz, cz + 0.85);
+    D.spots.push({ k: 'records', x: cx, z: cz + 1.1, r: 0.8 });
+  };
   Town.prototype.furnishPub = function (D, T0) {
     var self = this, R = D.R, F = R.y, P = T0.P, s = this.st, B = s.pubBuilt || {}, inn = R.tier === 'inn';
     var friends = Object.keys(s.friends || {}).sort(function (a, b) { return (s.friends[b].n || 0) - (s.friends[a].n || 0); });
@@ -9370,6 +9414,7 @@
       P(this.geo.box, this.mat('wood'), 0.08, 2.0, 0.08, R.hx - 0.04, F + 1.0, -R.hz + 0.52, D.walls[3].g); P(this.geo.box, this.mat('wood'), 0.08, 2.0, 0.08, R.hx - 0.04, F + 1.0, -R.hz + 1.48, D.walls[3].g);
     }
     if (B.lights) T0.bulbs(F + R.H - 0.25, 0.5);
+    this.pubRecords(D, T0);
     if (B.brewhouse) { var kx = -R.hx + 0.8, kz = R.hz - 2.2; P(this.geo.ball, this.mat('copper'), 0.5, 0.45, 0.5, kx, F + 0.75, kz); P(this.geo.cyl6, this.mat('copper'), 0.1, 0.9, 0.1, kx, F + 1.5, kz); P(this.geo.cyl6, this.mat('stoneDark'), 0.45, 0.35, 0.45, kx, F + 0.18, kz); T0.block(kx - 0.55, kx + 0.55, kz - 0.55, kz + 0.55); }
     // dried hop bines draped along the tops of the back and left walls
     if (B.hops) { for (var hp = 0; hp < 22; hp++) { var hx2 = -R.hx + 0.3 + hp * (R.hx * 2 - 0.6) / 21; P(this.geo.blob, this.mat('leaf', hp % 3), 0.13, 0.17, 0.13, hx2, F + R.H - 0.35 - Math.abs(Math.sin(hp * 0.9)) * 0.2, -R.hz + 0.12, bwall); } for (hp = 0; hp < 14; hp++) { var hz2 = -R.hz + 0.3 + hp * (R.hz * 2 - 0.6) / 13; P(this.geo.blob, this.mat('leaf', hp % 3), 0.13, 0.17, 0.13, -R.hx + 0.12, F + R.H - 0.35 - Math.abs(Math.sin(hp * 1.1)) * 0.2, hz2, D.walls[1].g); } }
@@ -9997,6 +10042,7 @@
     if (this.weather) this.weather.visible = false;
     var cx = cam.position.x - c.target.x, cz = cam.position.z - c.target.z;
     D.walls.forEach(function (w) { w.g.visible = w.nx * cx + w.nz * cz < 0; });
+    if (D.platter && window.MUSIC && window.MUSIC.recent && window.MUSIC.recent.length) D.platter.rotation.y = -now / 1000 * 3.5; // 33 1/3
     D.flames.forEach(function (f) {
       if (f.fire) { f.fire.scale.y = f.h * (1 + Math.sin(now / 70 + f.ph) * 0.25 + Math.sin(now / 29 + f.ph) * 0.1); f.fire.rotation.z = Math.sin(now / 110 + f.ph) * 0.15; return; }
       var k = 1 + Math.sin(now / 90 + f.ph) * 0.12 + Math.sin(now / 37 + f.ph * 2) * 0.08; f.f.scale.y = 0.06 * k; f.f.rotation.z = Math.sin(now / 160 + f.ph) * 0.12;
@@ -10032,6 +10078,15 @@
     }
     var plural = function (n, w) { return n + ' ' + w + (n === 1 ? '' : 's'); };
     if (k === 'door') return { title: 'The door', lines: ['Back out into town.'] };
+    if (k === 'records' && D.kind === 'pub') {
+      var MU = musicNow();
+      if (!MU) return { title: 'The record player', lines: ['A turntable and a crate of records, waiting for your music.', 'Connect Spotify in the nightly update and what you\u2019ve been listening to turns up here.'] };
+      var al = albumsOf(MU), now = MU.recent[0], tops = (MU.top || []).slice(0, 5).map(function (a) { return a.name; });
+      var ago = Math.round((Date.now() - Date.parse(now.at)) / 3600000);
+      return { title: 'On the turntable', lines: ['\u266a ' + now.track + ' \u2014 ' + now.artist + ' (' + (ago < 1 ? 'just now' : ago < 48 ? ago + ' h ago' : Math.round(ago / 24) + ' days ago') + ')',
+        'Lately: ' + al.slice(0, 5).map(function (r) { return r.album + ' (' + r.artist + ')'; }).join(' \u00b7 '),
+        tops.length ? 'Most played this month: ' + tops.join(', ') + '.' : '', MU.recent.length + ' plays in the crate.'] };
+    }
     if (D.kind === 'jo') return this.joInfo(k);
     if (D.kind === 'tangle') return this.tangleInfo(k);
     if (D.kind === 'society' && !/^guest/.test(k)) return { table: { title: 'The round table', lines: ['Press E to join the meeting.'] }, board: { title: 'The board', lines: ['Everything they know about you, joined up with red string. Press E to hear the theory.'] }, chronicle: { title: 'The Chronicle', lines: ['Their record of your every move. Press E to read the latest entry.'] } }[k] || null;

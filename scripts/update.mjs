@@ -39,19 +39,19 @@ async function sheets() {
 // encrypted with the client secret, and is replaced whenever Strava issues a new one.
 const TOKEN_FILE = new URL('../state/strava-token', import.meta.url);
 function tokenKey(secret) { return createHash('sha256').update('yukon-strava:' + secret).digest(); }
-async function readToken(secret) {
+async function readToken(secret, file = TOKEN_FILE) {
   try {
-    const [iv, tag, data] = (await readFile(TOKEN_FILE, 'utf8')).trim().split('.').map((x) => Buffer.from(x, 'base64'));
+    const [iv, tag, data] = (await readFile(file, 'utf8')).trim().split('.').map((x) => Buffer.from(x, 'base64'));
     const d = createDecipheriv('aes-256-gcm', tokenKey(secret), iv);
     d.setAuthTag(tag);
     return Buffer.concat([d.update(data), d.final()]).toString('utf8');
   } catch { return ''; }
 }
-async function saveToken(secret, token) {
+async function saveToken(secret, token, file = TOKEN_FILE) {
   const iv = randomBytes(12), c = createCipheriv('aes-256-gcm', tokenKey(secret), iv);
   const data = Buffer.concat([c.update(token, 'utf8'), c.final()]);
   await mkdir(new URL('../state/', import.meta.url), { recursive: true });
-  await writeFile(TOKEN_FILE, [iv, c.getAuthTag(), data].map((b) => b.toString('base64')).join('.') + '\n');
+  await writeFile(file, [iv, c.getAuthTag(), data].map((b) => b.toString('base64')).join('.') + '\n');
 }
 // n heights at even steps along the distance (or the samples, without distance), in whole metres.
 function resample(alt, dist, n) {
@@ -384,6 +384,33 @@ async function aurora() {
   return `${blocks.length} blocks, max Kp ${Math.max(...blocks.map((b) => b[1]))}`;
 }
 
+// Spotify: what's been on lately, for the record corner in the Slow Pour. Like Strava: an app's
+// client ID and secret (SPOTIFY_CLIENT_ID, SPOTIFY_CLIENT_SECRET), and the first run swaps a one-time
+// SPOTIFY_CODE (from signing in at the authorize link, redirecting to SPOTIFY_REDIRECT) for a
+// refresh token, kept encrypted in state/spotify-token from then on.
+const SPOTIFY_TOKEN = new URL('../state/spotify-token', import.meta.url);
+async function spotify() {
+  const { SPOTIFY_CLIENT_ID: id, SPOTIFY_CLIENT_SECRET: secret, SPOTIFY_CODE: code } = process.env;
+  const redirect = process.env.SPOTIFY_REDIRECT || 'http://127.0.0.1:8888/callback';
+  if (!id || !secret) return 'skipped (add SPOTIFY_CLIENT_ID and SPOTIFY_CLIENT_SECRET to connect)';
+  const refresh = process.env.SPOTIFY_REFRESH_TOKEN || await readToken(secret, SPOTIFY_TOKEN);
+  if (!refresh && !code) return 'skipped (add the SPOTIFY_CODE secret to connect)';
+  const grant = refresh ? { grant_type: 'refresh_token', refresh_token: refresh } : { grant_type: 'authorization_code', code: code.replace(/^.*[?&]code=([^&]+).*$/, '$1'), redirect_uri: redirect };
+  const tok = await fetch('https://accounts.spotify.com/api/token', {
+    method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded', authorization: 'Basic ' + Buffer.from(id + ':' + secret).toString('base64') },
+    body: new URLSearchParams(grant),
+  }).then((r) => r.json());
+  if (!tok.access_token) throw new Error((refresh ? 'token refresh' : 'connecting with SPOTIFY_CODE (codes expire fast: sign in again, update the secret, rerun)') + ' refused: ' + JSON.stringify(tok).slice(0, 200));
+  if (tok.refresh_token && tok.refresh_token !== refresh) await saveToken(secret, tok.refresh_token, SPOTIFY_TOKEN);
+  const get = (u) => fetch('https://api.spotify.com/v1/' + u, { headers: { authorization: 'Bearer ' + tok.access_token } }).then((r) => { if (!r.ok) throw new Error(u + ': ' + r.status); return r.json(); });
+  const rp = await get('me/player/recently-played?limit=50');
+  const recent = (rp.items || []).map((i) => ({ track: i.track.name, artist: i.track.artists.map((a) => a.name).join(', '), album: i.track.album.name, at: i.played_at }));
+  let top = [];
+  try { top = ((await get('me/top/artists?time_range=short_term&limit=8')).items || []).map((a) => ({ name: a.name, genres: (a.genres || []).slice(0, 2) })); } catch {}
+  await writeFile(new URL('music.js', DATA), 'window.MUSIC = ' + JSON.stringify({ at: new Date().toISOString(), recent, top }) + ';\n');
+  return `${recent.length} recent plays, ${top.length} top artists`;
+}
+
 // Weather: what it's doing in Whitehorse right now, saved for when the page itself can't ask.
 async function weather() {
   const j = await fetch('https://api.open-meteo.com/v1/forecast?latitude=60.72&longitude=-135.05&current=weather_code,temperature_2m,wind_speed_10m&timezone=America%2FWhitehorse').then((r) => r.json());
@@ -469,6 +496,7 @@ async function bibleTicks() {
 
 await step('Google Sheets', sheets);
 await step('Strava', strava);
+await step('Spotify', spotify);
 await step('Letterboxd', letterboxd);
 await step('Book lines', bookLines);
 await step('Covers', covers);

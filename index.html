@@ -813,6 +813,7 @@ body.photo .photo-hint { opacity: 0.85; pointer-events: auto; }
 </script>
 <script>// Always the latest saved Letterboxd diary, never a copy the browser remembers.
 document.write('<script src="data/films.js?v=' + Date.now() + '"><\/script>');
+document.write('<script src="data/music.js?v=' + Date.now() + '"><\/script>');
 document.write('<script src="data/booklines.js?v=' + Date.now() + '"><\/script>');
 document.write('<script src="data/covers.js?v=' + Date.now() + '"><\/script>');
 document.write('<script src="data/weather.js?v=' + Date.now() + '"><\/script>');
@@ -827,7 +828,7 @@ try { fetch('https://services.swpc.noaa.gov/products/noaa-planetary-k-index-fore
 }).catch(function () {}); } catch (e) {}</script>
 <script src="site.js"></script>
 <script>// The game's code, tagged with the build so a browser never runs a stale copy after an update.
-var BUILD = 'v245';
+var BUILD = 'v246';
 document.write('<script src="parser.js?v=' + BUILD + '"><\/script><script src="town.js?v=' + BUILD + '"><\/script>');</script>
 <script>
 (function () {
@@ -3136,7 +3137,7 @@ document.write('<script src="parser.js?v=' + BUILD + '"><\/script><script src="t
   // On the website the saved data files (films, weather, commute temperatures, the Bible plan's
   // ticks, the aurora forecast) are scripts: swap each for a fresh copy, then go on. Live numbers
   // fetched since the page opened aren't replaced by an older saved copy.
-  var SITE_DATA = ['films', 'weather', 'commute_wx', 'bible_ticks', 'aurora'];
+  var SITE_DATA = ['music', 'films', 'weather', 'commute_wx', 'bible_ticks', 'aurora'];
   function reloadSiteData(then) {
     var left = SITE_DATA.length, liveWx = window.COMMUTE_WX, liveKp = window.AURORA_KP;
     function done() {

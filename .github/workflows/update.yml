@@ -38,6 +38,9 @@ jobs:
           STRAVA_CLIENT_ID: ${{ secrets.STRAVA_CLIENT_ID }}
           STRAVA_CLIENT_SECRET: ${{ secrets.STRAVA_CLIENT_SECRET }}
           STRAVA_CODE: ${{ secrets.STRAVA_CODE }}
+          SPOTIFY_CLIENT_ID: ${{ secrets.SPOTIFY_CLIENT_ID }}
+          SPOTIFY_CLIENT_SECRET: ${{ secrets.SPOTIFY_CLIENT_SECRET }}
+          SPOTIFY_CODE: ${{ secrets.SPOTIFY_CODE }}
           CRONOMETER_USERNAME: ${{ secrets.CRONOMETER_USERNAME }}
           CRONOMETER_PASSWORD: ${{ secrets.CRONOMETER_PASSWORD }}
           CRONOMETER_GWT_PERMUTATION: ${{ secrets.CRONOMETER_GWT_PERMUTATION }}
