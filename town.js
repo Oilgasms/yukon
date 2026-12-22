@@ -15957,7 +15957,9 @@
     var lastD = memo[m.name];
     memo[m.name] = C.t; try { localStorage.setItem(CHAT_KEY, JSON.stringify(memo)); } catch (e) {}
     if (!lastD || lastD >= C.t) return null;
-    var gap = Math.round((C.tt - Date.parse(lastD)) / 864e5); if (gap < 2 || gap > 60) return null;
+    var gap = Math.round((C.tt - Date.parse(lastD)) / 864e5); if (gap < 3 || gap > 60) return null;
+    // One catch-up a day at most, from whoever you bump into first. Nobody wants twelve recaps.
+    if (this.caughtUpDay === C.t) return null; this.caughtUpDay = C.t;
     var since = C.evs.filter(function (o) { return o.d > lastD; }), work = since.filter(function (o) { return !NOT_WORKOUTS[o.e.kind]; });
     var bits = [], rk = C.sum(since.filter(function (o) { return o.e.kind === 'run'; })), bk = C.sum(since.filter(function (o) { return /bike|mtb|commute/.test(o.e.kind); })), prs = C.sum(since, 'prCount');
     var books = since.filter(function (o) { return o.e.kind === 'book'; }), films = since.filter(function (o) { return o.e.kind === 'movie'; }), ch = C.sum(since.filter(function (o) { return o.e.kind === 'bible'; }), 'count');
@@ -16218,23 +16220,140 @@
     return pickOne(P);
   };
 
+  // ---- nonsense: half of what the mice say has nothing to do with anything ------------------
+  var ABSURD = [
+    'I’ve started a rival town. it’s under the porch. population: me and a moth named Gerald',
+    'do you ever think about how a spoon is just a tiny bowl on a stick? I can’t stop',
+    'I married a pinecone last spring. it didn’t work out. irreconcilable spikes',
+    'the river said something to me this morning. I won’t repeat it. very rude river',
+    'I’ve been banned from the library. I ate a footnote',
+    'there’s a crow outside the bakery selling “opportunities.” I bought three',
+    'I invented a new colour. it’s like beige but it remembers your birthday',
+    'my grandmother fought a goose in 1987. the goose still sends letters',
+    'if you see a squirrel in a tiny hat, do NOT make eye contact. he’s in a mood',
+    'I’m writing an opera about cheese. act two is just a very long silence. that’s the brie',
+    'the moon’s been following me again. I’ve asked it politely to stop',
+    'I tried meditating. I achieved enlightenment for four seconds and then sneezed it out',
+    'Wilfred says the earth is flat. I said “prove it.” he showed me a cracker',
+    'I’ve hidden 400 seeds around town and forgotten every single one. it’s called investing',
+    'do you think fish know they’re wet? I asked one. it was very upset',
+    'the mayor’s pocket watch is just a biscuit he’s drawn numbers on. we all know. we say nothing',
+    'I had a dream I was a moose. I woke up and had to sit down for an hour',
+    'somebody keeps leaving a single pea on my doorstep. every day. I am afraid',
+    'I sneezed so hard yesterday I ended up in Whitehorse',
+    'I’ve taken up whittling. so far I’ve whittled a stick into a smaller stick',
+    'the ravens are unionising. good for them, honestly',
+    'I’m not saying the bridge is haunted, but it does say “boo” when you step on the third plank',
+    'I lost an argument to a tea cosy this morning. it made some very good points',
+    'Hazel says if you whisper “cheddar” into a snowbank, it whispers back. it does NOT. I tried for an hour',
+    'I’m starting a band. I play the thimble. we’re called Mice Against The Machine',
+    'a moose looked at me today. just looked. I’ve been thinking about it ever since',
+    'my uncle once ate a whole crouton. we don’t talk about that winter',
+    'I put on my good waistcoat today for no reason. sometimes you just have to be fancy at a wall',
+    'the fog came in so thick yesterday Rupert walked into his own house twice',
+    'I’ve named every snowflake that’s landed on me. I’m on Doris the Four Hundred and Twelfth',
+    'do you know how many teeth a snail has? thousands. THOUSANDS. sleep well',
+    'there’s a door in the hill behind the church that I’m fairly sure wasn’t there on Tuesday',
+    'I’m on a strict diet. only foods that start with “cr.” crumbs, crackers, crème brûlée. crayons',
+    'Old Tom challenged a pinecone to a duel. the pinecone didn’t show. Tom claims victory',
+    'Primrose taught a beetle to fetch. it fetches the WRONG things. it brought me a button and a lie',
+    'my hat is full of bees. not now. generally. as a personality',
+    'I tried to hibernate but I kept remembering things I wanted to say',
+    'the northern lights spelled my name last night. they spelled it wrong, but still',
+    'I’ve been practising my scary face. *makes a face* … was that scary? be honest',
+    'I think the post office is run by one very tired owl and a lot of wishful thinking',
+    'if a tree falls in the forest and nobody hears it, Bramble still blames me',
+    'I licked a lamppost once. still there, in spirit',
+    'I’m allergic to Mondays. the doctor says it’s very rare. the doctor is a hedgehog',
+    'Clementine baked a cake so dense it has its own weather',
+    'a fox asked me for directions. I sent him to the moon. he’s still walking',
+    'Fennimore painted a portrait of me. I look like a disappointed potato. it’s beautiful',
+    'I’ve been awake since Thursday. I’m not sure which Thursday',
+    'I found a button in the snow and now I’m the button king. this is my kingdom. bow',
+    'we had a town meeting about the puddle. the puddle won',
+    'the coyotes are doing a podcast. it’s mostly howling and an ad for jerky',
+    'I tried to count to infinity. got to forty and smelled toast',
+    'Mabel’s cat is the size of a pea. we don’t know how. we don’t ask',
+    'I wrote a strongly worded letter to winter. it replied with more winter',
+    'I’ve been carrying this crumb for three days. at this point it’s family',
+    'every time I blink a squirrel moves one tree closer. I’m not blinking anymore',
+    'there’s a rumour the gophers are building a submarine. I hope it’s true. I want a ride',
+    'I put a tiny scarf on a mushroom. it looked so cold',
+    'Bartholomew made a horseshoe for a snake. we have questions. he has no answers',
+    'I sat on a bench so long a bird built a nest in my ears. lovely bird. terrible tenant',
+    'I keep a list of everyone who’s wronged me. it’s just the wind, forty times',
+    'Mr. Pemberton says he can lift a walnut with his mind. he can’t. he grunts at it',
+    'I believe in you. I also believe in sea serpents, so take it with a pinch of salt',
+    'I’m learning French. so far I can say “omelette” and “I am a small mouse in distress”',
+    'they put a new rock by the creek. I don’t trust it. it’s too round. too smug',
+    'shhh. I’m hiding from my own birthday party',
+    'the snowman by the square winked at me. if he does it again I’m calling the mayor',
+    'my horoscope says “beware of tall things.” you’re a tall thing. I’m keeping an eye on you',
+    'Madame Zelda says I have the soul of a teapot. short and stout. I was moved',
+    'I organised my sock drawer by emotional significance. the blue one’s my favourite. it knows why',
+    'if anyone asks, I was never here and I’ve never seen that wheel of cheese',
+    'I sang to the carrots in the garden so they’d grow faster. they’ve all left'
+  ];
+  // Things about you, said sideways.
+  Town.prototype.sillyDataLine = function (m) {
+    var s = this.st, t = this.today, L = [], B = s.best || {}, self = this;
+    function fmt(n) { return Math.round(n).toLocaleString(); }
+    if (B.bench) L.push('you bench ' + B.bench + ' lb? I bench one (1) blueberry. we are not the same', 'I told my nan you bench ' + B.bench + '. she fainted into the soup', 'with a ' + B.bench + ' lb bench you could press a whole family of beavers. don’t. they’d hate that');
+    if (B.squat) L.push('you squat ' + B.squat + ' lb. I squat behind the bins when the owl goes over. we both have our struggles', B.squat + ' lb squat?! that’s about ' + fmt(B.squat * 454 / 22) + ' mice. please don’t squat us');
+    if (B.deadlift) L.push('a ' + B.deadlift + ' lb deadlift. that’s a small piano. why are you picking up pianos', 'Mr. Pemberton tried to deadlift ' + B.deadlift + ' lb in your honour. he’s lying on the floor now. he says he’s “resting his eyes”');
+    if (B.bench && B.squat && B.deadlift) { var tot = B.bench + B.squat + B.deadlift; L.push('your big three add up to ' + tot + ' lb. I added up mine: two crumbs and a raisin', tot >= 1000 ? 'thousand-pound club! we built you a monument. a pigeon lives on it now. he pays no rent' : (1000 - tot) + ' lb to the thousand-pound club. I’ve been training too. I can lift a thimble. with help'); }
+    if (s.tonnage) L.push('you’ve shifted ' + fmt(s.tonnage) + ' lb all told. that’s heavier than the church. are you secretly moving the church', 'Bramble did the maths on your total tonnage and had to lie down in a field');
+    if (s.sessions) L.push(s.sessions + ' lifting sessions! the barbell writes about you in its diary', 'the gym door creaks when you come in. ' + s.sessions + ' sessions and it’s started creaking your name');
+    if (s.drinks) L.push(s.drinks + ' drinks at the Slow Pour. Doris has a chair with your bum-print in it. it’s an honour', 'Doris says you’re her favourite customer. she says that to everyone. but she says it to you with her eyes');
+    if (s.bible && s.bible.chapters) L.push(s.bible.chapters + ' chapters of the Bible! I’ve read one chapter of a cereal box. it was gripping, mind', 'the vicar says you’ve read ' + s.bible.chapters + ' chapters. he’s on chapter two. he keeps falling asleep on the begats');
+    var books = (s.library && s.library.books || []).filter(function (b) { return !b.projected; });
+    if (books.length) { var b = books[books.length - 1]; L.push('I tried to read “' + b.title + '” but I ate page four by accident. how does it end without page four?', 'I’m making a stage play of “' + b.title + '.” I’m playing every part. and the curtains', books.length + ' books read! I’ve read one book. it was about a mouse. I related to it ENORMOUSLY'); }
+    var films = (s.cinema && s.cinema.films || []).filter(function (f) { return !f.projected; });
+    if (films.length) { var f = films[films.length - 1]; L.push('I watched “' + f.title + '” through the cinema keyhole. I saw maybe a corner of it. ten stars', 'Rupert keeps re-enacting “' + f.title + '” in the square. nobody asked him to. he’s doing all the voices'); }
+    if (s.weight && s.weight.latest) L.push('you weigh ' + s.weight.latest + ' lb? that’s ' + fmt(s.weight.latest * 454 / 22) + ' mice stacked in a trenchcoat. not that we’ve tried. we’ve tried');
+    if (t && s.byDay) {
+      var wk = []; for (var d = 0; d < 7; d++) (s.byDay[new Date(Date.parse(t) - d * 864e5).toISOString().slice(0, 10)] || []).forEach(function (e) { if (!e.projected && !e.planned) wk.push(e); });
+      var km = wk.reduce(function (a, e) { return a + (e.km || 0); }, 0);
+      if (km >= 3) L.push(Math.round(km) + ' km this week! I went ' + (Math.round(km * 12) / 100) + ' km. on purpose. to get a pea', 'the deer are filing a complaint. you’ve covered ' + Math.round(km) + ' km of their good snow this week');
+      var legs = wk.filter(function (e) { return e.kind === 'lift' && /leg|squat|jump|sumo|press/i.test((e.title || '') + ' ' + (e.notes || '')); });
+      if (legs.length) L.push('leg day? I can tell. you walk like a sad table', 'I saw you after leg day. you went down the church steps like a baby giraffe on ice. majestic');
+      if (wk.some(function (e) { return e.kind === 'run'; })) L.push('saw you running. I assumed something was chasing you, so I ran too. I’m still not sure what we were running from');
+      if (wk.some(function (e) { return e.kind === 'swim'; })) L.push('you swim? on PURPOSE? in WATER? *clutches pearls*');
+      if (!wk.some(function (e) { return WORKOUT_KINDS[e.kind]; })) L.push('the barbell’s been asking about you. it’s gone all quiet and dusty. it’s writing poetry now. bad poetry');
+    }
+    var plan = (this.planned || []).filter(function (e) { return e.date === t; })[0];
+    if (plan && plan.title) L.push('I peeked at your plan. “' + plan.title + '”?? that sounds like a spell. are you a wizard', 'your plan today says “' + plan.title + '.” I’ve put it on a little flag and I’m waving it at you');
+    return L.length ? pickOne(L) : null;
+  };
+  Town.prototype.absurdLine = function (m) {
+    var memo = this.absurdSeen || (this.absurdSeen = []), pool = ABSURD.filter(function (x) { return memo.indexOf(x) < 0; });
+    if (!pool.length) { memo.length = 0; pool = ABSURD; }
+    var line = pickOne(pool); memo.push(line); if (memo.length > 40) memo.shift();
+    // Don't have a mouse gossip about themselves in the third person.
+    if (m && m.name && line.indexOf(m.name) >= 0) line = line.replace(m.name, pickOne(MOUSE_NAMES.filter(function (n) { return n !== m.name; })));
+    return line;
+  };
+
   Town.prototype.mouseRemark = function (m) {
     var s = this.st, t = this.today, ms = m && m.style;
     // Now and then a mouse just talks about their own life.
-    if (ms && ms.lines && Math.random() < 0.18) return pickOne(ms.lines);
-    if (!t || !s.byDay) return null;
-    // Your week comes first: what you ran, read, watched, lifted.
-    var rc0 = Math.random() < 0.3 ? this.recapLine(m) : null;
+    if (ms && ms.lines && Math.random() < 0.12) return pickOne(ms.lines);
+    // Half the time: pure nonsense. The other half is about you, mostly sideways.
+    if (Math.random() < 0.5) return this.absurdLine(m);
+    var sd = Math.random() < 0.45 ? this.sillyDataLine(m) : null;
+    if (sd) return sd;
+    if (!t || !s.byDay) return this.absurdLine(m);
+    var rc0 = Math.random() < 0.06 ? this.recapLine(m) : null;
     if (rc0) return rc0;
     var fresh = (s.newsList || []).filter(function (n) { var age = (Date.parse(t) - Date.parse(n.date)) / 864e5; return age >= 0 && age <= 7; });
-    if (fresh.length && Math.random() < 0.15) return pickOne(pickOne(fresh).lines);
+    if (fresh.length && Math.random() < 0.08) return pickOne(pickOne(fresh).lines);
     var day = s.byDay[t] || [], work = day.filter(function (e) { return !NOT_WORKOUTS[e.kind]; }), callouts = [], main;
     // Read your Bible today? About an eighth of greetings are about the passage (a remark is
     // used for ~65% of greetings, so 0.19 of those), never repeating a line within a fortnight.
     var readT = day.filter(function (e) { return e.kind === 'bible' && e.book; });
     var theo = readT.length && Math.random() < 0.4 ? this.bibleLine(pickOne(readT)) : null;
     if (theo) return theo;
-    var rc = Math.random() < 0.4 ? this.recapLine(m) : null;
+    var rc = Math.random() < 0.08 ? this.recapLine(m) : null;
     if (rc) return rc;
     var liftedToday = day.some(function (e) { return e.kind === 'lift'; });
     var lf = Math.random() < (liftedToday ? 0.55 : 0.3) ? this.liftLine(m) : null;
@@ -17009,7 +17128,7 @@
     if (L.day !== this.today) { L.day = this.today; L.got = []; this.saveStore && this.saveStore(); this.lostItems && this.lostItems.forEach(function (it) { if (it.g.parent) it.g.parent.remove(it.g); }); this.lostItems = null; }
     if (!this.lostItems && folk.length > 2 && (this.seats || []).length) {
       var seats = this.seats.filter(function (q) { return Math.hypot(q.x - TOWN_SQ.x, q.z - TOWN_SQ.z) < 30; }), r = rng(Date.parse(this.today) / 864e5 | 0);
-      this.lostItems = [0, 1].map(function (j) {
+      this.lostItems = (r() < 0.45 ? [0] : []).map(function (j) {
         if (L.got.indexOf(j) >= 0 || !seats.length) return null;
         var q = seats[Math.floor(r() * seats.length)], th = LOST_THINGS[Math.floor(r() * LOST_THINGS.length)], owner = folk[Math.floor(r() * folk.length)].name, g = new T.Group(), C = self.mcm(th[1]);
         if (th[0] === 'mitten') { self.part(g, self.geo.box, C, 0.09, 0.04, 0.12, 0, 0.02, 0); self.part(g, self.geo.box, C, 0.035, 0.035, 0.05, 0.05, 0.02, 0.02); self.part(g, self.geo.box, self.mcm('#f2ece0'), 0.095, 0.045, 0.03, 0, 0.02, -0.06); }
@@ -17822,9 +17941,9 @@
     if (!pl || !this.explore) return;
     var cur = this.errandMouse();
     if (cur && now > cur.errand.until) { cur.errand = null; cur.bang.visible = false; cur = null; }
-    if (!this.errandAt) this.errandAt = now + 30000;
+    if (!this.errandAt) this.errandAt = now + 240000;
     if (!cur && now > this.errandAt) {
-      this.errandAt = now + 90000 + Math.random() * 120000;
+      this.errandAt = now + 480000 + Math.random() * 420000;
       var pool = folk.filter(function (m) { return m.g.visible && ['idle', 'walk', 'sit', 'picnic'].indexOf(m.state) >= 0; });
       if (pool.length) { cur = pool[Math.floor(Math.random() * pool.length)]; var E = ERRANDS[Math.floor(Math.random() * ERRANDS.length)]; cur.errand = { want: E[0], ask: E[1], thanks: E[2], until: now + 360000 }; this.bang(cur); }
     }
@@ -17877,7 +17996,7 @@
     var Q = this.questState(), folk = this.named(), list = [], used = {};
     if (folk.length < 2) return;
     function pick() { var free = folk.filter(function (m) { return !used[m.name]; }); if (!free.length) return null; var m = pickOne(free); used[m.name] = 1; return m; }
-    for (var i = 0; i < 3; i++) {
+    for (var i = 0; i < 1; i++) {
       var g = pick(); if (!g) break;
       var roll = Math.random(), q;
       var parcels = PARCELS.filter(function (pc) { return !list.some(function (x) { return x.item === pc; }); });
