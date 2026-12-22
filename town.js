@@ -1379,13 +1379,27 @@
     this.sunDir.copy(sun.position).normalize();
     var tris = this.tris, ground = this.ground;
     tris.length = 0; ground.length = 0;
+    var inst = this.inst || (this.inst = new T.Matrix4()), instW = this.instW || (this.instW = new T.Matrix4());
     scene.traverseVisible(function (o) {
       if (!o.isMesh) return;
-      var g = o.geometry, pos = g.attributes.position, idx = g.index;
       var mat = Array.isArray(o.material) ? o.material[0] : o.material;
       if (!mat.visible || mat.colorWrite === false) return;
-      self.full.multiplyMatrices(self.vp, o.matrixWorld);
-      self.nm.getNormalMatrix(o.matrixWorld);
+      // An instanced mesh is drawn once per instance, each at its own place (hidden ones are
+      // scaled to nothing, so they're skipped).
+      if (o.isInstancedMesh) {
+        for (var k = 0; k < o.count; k++) {
+          o.getMatrixAt(k, inst);
+          var ie = inst.elements; if (!ie[0] && !ie[1] && !ie[2]) continue;
+          drawMesh(o, mat, instW.multiplyMatrices(o.matrixWorld, inst));
+        }
+        return;
+      }
+      drawMesh(o, mat, o.matrixWorld);
+    });
+    function drawMesh(o, mat, mw) {
+      var g = o.geometry, pos = g.attributes.position, idx = g.index;
+      self.full.multiplyMatrices(self.vp, mw);
+      self.nm.getNormalMatrix(mw);
       var n = pos.count, sx = new Float32Array(n), sy = new Float32Array(n), sz = new Float32Array(n);
       var e = self.full.elements;
       for (var i = 0; i < n; i++) {
@@ -1421,7 +1435,7 @@
           alpha: mat.transparent ? mat.opacity : 1
         });
       }
-    });
+    }
     var far = function (p, q) { return q.z - p.z; };
     ground.sort(far); tris.sort(far);
     ctx.setTransform(this.pr, 0, 0, this.pr, 0, 0);
@@ -1484,9 +1498,10 @@
     root.addEventListener('keydown', function (e) {
       if (/input|textarea|select/i.test((e.target && e.target.tagName) || '')) return;
       var k = e.key.toLowerCase();
-      // (in the library, spelling out "secret" mustn't press E for you halfway through)
+      // (spelling out "mellon", or "secret" in the library, mustn't press E for you halfway through)
       var spelled = keyOwner.spelled || '', pl0 = keyOwner.player, midWord = false;
-      if (pl0 && pl0.inRoom === 'library' && k === 'e') for (var sn = 1; sn <= 5; sn++) if (spelled.length >= sn && 'secret'.slice(0, sn + 1) === spelled.slice(-sn) + 'e') midWord = true;
+      var words = pl0 && pl0.inRoom === 'library' ? ['mellon', 'secret'] : ['mellon'];
+      if (k === 'e') words.forEach(function (w) { for (var sn = 1; sn <= 5; sn++) if (spelled.length >= sn && w.slice(0, sn + 1) === spelled.slice(-sn) + 'e') midWord = true; });
       if (k.length === 1) keyOwner.spelled = (spelled + k).slice(-6);
       if (keyOwner.explore && k === ' ') { if (!e.repeat) keyOwner.jump(); e.preventDefault(); return; }
       if (keyOwner.explore && (k === 'e' || k === 'enter') && !midWord) { if (!e.repeat) keyOwner.interact(); e.preventDefault(); return; }
@@ -2093,8 +2108,6 @@
       if (CINEMA && Math.hypot(x - CINEMA.x, z - CINEMA.z) < 5.5) return false;
       if (Math.hypot(x - LAKE.c.x, z - LAKE.c.z) < LAKE.R + 14) for (var nk = 0; nk < NORDIC.pts.length; nk += 2) if (Math.hypot(NORDIC.pts[nk].x - x, NORDIC.pts[nk].z - z) < 2.6) return false;
       if (Math.hypot(x - NORDIC.cabin.x, z - NORDIC.cabin.z) < 4.5) return false;
-      if (Math.hypot(x - LAKE.c.x, z - LAKE.c.z) < LAKE.R + 14) for (var nk = 0; nk < NORDIC.pts.length; nk += 2) if (Math.hypot(NORDIC.pts[nk].x - x, NORDIC.pts[nk].z - z) < 2.6) return false;
-      if (Math.hypot(x - NORDIC.cabin.x, z - NORDIC.cabin.z) < 4.5) return false;
       return true;
     }
     for (var uu = -16; uu <= 16; uu++) for (var t = -138; t <= 138; t += 1.25) {
@@ -2121,7 +2134,6 @@
       base.add(hedge);
       this.hedges = { mesh: hedge, spots: spots, saved: {} };
       spots.forEach(function (sp, i) { this.addBrush(hedge, i, sp[0], sp[1], 0.8); }, this);
-      this.hedges = { mesh: hedge, spots: spots };
     }
     // Lone oaks dotted over the fields.
     for (i = 0; i < 90; i++) {
@@ -2208,13 +2220,14 @@
     [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(function (c) { self.lamp(Q.x + c[0] * (Q.hx - 0.35), Q.z + c[1] * (Q.hz - 0.35), base); });
     ts.traverse(function (m) { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } });
     base.add(ts);
-    this.buildMeadows(base);
+    this.buildCountryTufts(base);
     this.buildSnowMountain(base);
   };
 
-  // Meadows: clumps of grass tufts and patches of wildflowers across the open countryside, kept
-  // off the paths, plots, fields and water. Instanced, so there can be thousands.
-  Town.prototype.buildMeadows = function (base) {
+  // Grass tufts and patches of wildflowers across the open countryside, kept off the paths, plots,
+  // fields and water. Instanced, so there can be thousands. (Not the tall-grass meadows: those are
+  // buildMeadows, built once with the rest of the scenery.)
+  Town.prototype.buildCountryTufts = function (base) {
     if (this.soft) return;
     var r = rng(9191), tufts = [], blooms = [[], [], [], []];
     function open(x, z) {
@@ -2572,9 +2585,49 @@
   };
 
   // Clears everything workouts built and lays out empty plots.
+  // Free the GPU memory of a world that's been thrown away (every rebuild makes a new one). Anything
+  // still in use is kept: the shared geometry and material caches, anything the town holds on to
+  // outside the world (the player, scenery built once), the rest of the scene and the sign cache.
+  // (Should something shared slip through, three.js just uploads it again the next time it's drawn.)
+  Town.prototype.disposeWorld = function (old) {
+    if (!old || this.soft) return;
+    var keep = new Set(), self = this;
+    function isRes(v) { return v && (v.isMaterial || v.isBufferGeometry || v.isGeometry || v.isTexture); }
+    function keepObj(o) {
+      if (!o || !o.traverse || o === old) return;
+      o.traverse(function (c) {
+        if (c === old) return;
+        if (c.geometry) keep.add(c.geometry);
+        [].concat(c.material || []).forEach(function (m) { keep.add(m); for (var k in m) if (m[k] && m[k].isTexture) keep.add(m[k]); });
+      });
+    }
+    function scan(v, depth) {
+      if (!v || typeof v !== 'object') return;
+      if (isRes(v)) { keep.add(v); if (v.isMaterial) for (var k in v) if (v[k] && v[k].isTexture) keep.add(v[k]); return; }
+      // (an object the town holds on to may be put back into the new world, so its things stay)
+      if (v.isObject3D) { keepObj(v); return; }
+      if (depth >= 2 || v === self.st || v.nodeType || v instanceof ArrayBuffer || ArrayBuffer.isView(v)) return;
+      for (var k2 in v) if (Object.prototype.hasOwnProperty.call(v, k2)) scan(v[k2], depth + 1);
+    }
+    for (var f in this) if (Object.prototype.hasOwnProperty.call(this, f) && f !== 'oldWorld') scan(this[f], 0);
+    for (var sk in SIGN_TEX) keep.add(SIGN_TEX[sk]);
+    this.scene.children.forEach(function (c) { if (c !== old) keepObj(c); });
+    var gone = new Set();
+    old.traverse(function (o) {
+      if (o.isInstancedMesh && o.dispose) o.dispose();
+      if (o.geometry && !keep.has(o.geometry)) gone.add(o.geometry);
+      [].concat(o.material || []).forEach(function (m) {
+        if (keep.has(m)) return;
+        gone.add(m);
+        for (var k in m) if (m[k] && m[k].isTexture && !keep.has(m[k])) gone.add(m[k]);
+      });
+    });
+    gone.forEach(function (r) { r.dispose(); });
+  };
   Town.prototype.reset = function () {
     if (this.flying && this.player) this.player.g.visible = true;
     this.flying = null;
+    var oldWorld = this.world;
     if (this.world) this.scene.remove(this.world);
     this.anims = [];
     // the Lean Month Garden lives in the world too: build it again once the town's back
@@ -2583,6 +2636,10 @@
     this.scales = null; this.scalesDirty = true; this.tangle = null; this.camp = null; this.tangleDirty = true; this.societyStump = null;
     this.world = new T.Group();
     this.scene.add(this.world);
+    // The old world is freed once the new one is built (build() does it), when nothing the town
+    // keeps points into it any more. A world still waiting from before goes now.
+    if (this.oldWorld) this.freeOldWorld();
+    this.oldWorld = oldWorld || null;
     this.picks = [];
     this.st = {
       xp: {},
@@ -2703,7 +2760,17 @@
   // The gateway over the top of each Whitehorse street: two log posts, a crossbeam and a board with
   // the street's name on both faces. (Local x runs across the street.)
   var ARCH_W = 1.5;
-  function signTexture(text, bg, fg, w, h) {
+  // Sign textures are cached by their text and colours, so a rebuild reuses them instead of
+  // painting (and uploading) a fresh canvas for every sign. They're never drawn on afterwards.
+  var SIGN_TEX = {}, SIGN_TEX_N = 0;
+  function cachedSign(key, make) {
+    if (SIGN_TEX[key]) return SIGN_TEX[key];
+    var t = make();
+    if (SIGN_TEX_N < 400) { SIGN_TEX[key] = t; SIGN_TEX_N++; }
+    return t;
+  }
+  function signTexture(text, bg, fg, w, h) { return cachedSign(['a', text, bg, fg, w, h].join('|'), function () { return paintSignTexture(text, bg, fg, w, h); }); }
+  function paintSignTexture(text, bg, fg, w, h) {
     var cv = document.createElement('canvas'); cv.width = w; cv.height = h; var cx = cv.getContext('2d');
     cx.fillStyle = bg; cx.fillRect(0, 0, w, h); cx.strokeStyle = fg; cx.lineWidth = 5; cx.strokeRect(5, 5, w - 10, h - 10);
     var fs = Math.round(h * 0.5); cx.font = '700 ' + fs + 'px "Trebuchet MS", sans-serif';
@@ -3282,7 +3349,8 @@
   // across a false front, or hung from a bracket by the door) and something on the roof or out front
   // that says what it is.
   var SIGNED = { front: 1, house: 1, cabin: 1, log: 1, modern: 1, quonset: 1, church: 1, gas: 1, hall: 1 };
-  function signTex(text, bg, fg) {
+  function signTex(text, bg, fg) { return cachedSign(['b', text, bg, fg].join('|'), function () { return paintSignTex(text, bg, fg); }); }
+  function paintSignTex(text, bg, fg) {
     var cv = document.createElement('canvas'); cv.width = 320; cv.height = 96; var cx = cv.getContext('2d');
     cx.fillStyle = bg; cx.fillRect(0, 0, 320, 96); cx.strokeStyle = fg; cx.lineWidth = 5; cx.strokeRect(5, 5, 310, 86);
     cx.fillStyle = fg; cx.textAlign = 'center'; cx.textBaseline = 'middle';
@@ -3507,7 +3575,7 @@
     } else if (kind === 'plaza') {
       // The plaza fills in: a ring of benches, planters and spruce round the flag.
       [-27, 19, 36].forEach(function (bt, i) {
-        var q = dtw(bt, WALK_N + 1.25), pg = new T.Group(); pg.position.set(q.x, 0, q.z); pg.rotation.y = Math.atan2(DT_N.x, DT_N.z); self.st.city.group.add(pg); // facing the river
+        var q = dtw(bt, WALK_N + 1.25), pg = new T.Group(); pg.position.set(q.x, groundY(q.x, q.z) - self.st.city.group.position.y, q.z); // (the ground, wherever it rises) pg.rotation.y = Math.atan2(DT_N.x, DT_N.z); self.st.city.group.add(pg); // facing the river
         P(pg, self.geo.box, self.mat('wood'), 0.7, 0.05, 0.24, 0, 0.25, 0); P(pg, self.geo.box, self.mat('wood'), 0.7, 0.24, 0.04, 0, 0.42, -0.11);
         P(pg, self.geo.cyl6, self.mat('trunk'), 0.06, 0.4, 0.06, 0.7, 0.2, 0.2); P(pg, self.geo.cone, self.mat('pine', i % 2), 0.32, 0.8, 0.32, 0.7, 0.75, 0.2);
       });
@@ -3516,7 +3584,8 @@
       // Bunting and hanging baskets strung across Main Street.
       for (var b = 0; b < 4; b++) {
         var bp = laneAt(b < 2 ? 'full' : 'full2', PLAZA.r + 1.6 + (b % 2) * 3.2), l = { x: bp.x - bp.vx * 1.4, z: bp.z - bp.vz * 1.4 }, r = { x: bp.x + bp.vx * 1.4, z: bp.z + bp.vz * 1.4 };
-        for (var f = 0; f < 7; f++) { var t = f / 6, sag = Math.sin(t * Math.PI) * 0.25; P(this.st.city.group, this.geo.cone4, this.mat('flag', f % 5), 0.07, 0.14, 0.02, l.x + (r.x - l.x) * t, 1.7 - sag, l.z + (r.z - l.z) * t).rotation.x = Math.PI; }
+        var by = groundY(bp.x, bp.z) - this.st.city.group.position.y; // (Main Street runs uphill)
+        for (var f = 0; f < 7; f++) { var t = f / 6, sag = Math.sin(t * Math.PI) * 0.25; P(this.st.city.group, this.geo.cone4, this.mat('flag', f % 5), 0.07, 0.14, 0.02, l.x + (r.x - l.x) * t, by + 1.7 - sag, l.z + (r.z - l.z) * t).rotation.x = Math.PI; }
       }
       return;
     } else if (kind === 'milepost') {
@@ -11168,26 +11237,7 @@
     g.visible = false;
     this.beam = g;
   };
-  Town.prototype.buildAurora = function () {
-    var g = new T.Group(), c = polar(140, 70);
-    g.position.set(c.x, 46, c.z);
-    g.rotation.y = Math.PI / 4;
-    this.aurora = { group: g, bands: [] };
-    for (var b = 0; b < 4; b++) {
-      var geo = new T.PlaneGeometry(150, 16 + b * 3, 60, 1), cols = new Float32Array(geo.attributes.position.count * 3);
-      for (var i = 0; i < geo.attributes.position.count; i++) {
-        var top = geo.attributes.position.getY(i) > 0, cc = new T.Color(top ? (b % 2 ? '#a070ff' : '#60d0ff') : '#40ff90');
-        cols[i * 3] = cc.r; cols[i * 3 + 1] = cc.g; cols[i * 3 + 2] = cc.b;
-      }
-      geo.setAttribute('color', new T.BufferAttribute(cols, 3));
-      var m = new T.Mesh(geo, new T.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.22, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide, fog: false }));
-      m.position.set(0, b * 5, -b * 9);
-      m.userData.base = Float32Array.from(geo.attributes.position.array);
-      g.add(m); this.aurora.bands.push(m);
-    }
-    g.visible = false;
-    this.scene.add(g);
-  };
+
   // Planned workouts (uncoloured in the sheet this week) show as pale ghosts of what they'll build:
   // a glowing course of stone over the tower, a sapling in the forest, a pennant on the field. They
   // pop in for real once the cell turns green.
@@ -11258,7 +11308,11 @@
     }
     this.needsRender = true;
   };
-  Town.prototype.stepSky = function (dt, now) {
+  // The town's moving parts by day and night: shooting stars, the fox's hearts, the lighthouse,
+  // the aurora, chimney smoke, boats, the train, ferries, lit windows and laundry. (Its own name:
+  // it used to share stepSky's, so the night-sky stepSky further down replaced it and none of
+  // this ran.)
+  Town.prototype.stepSkyLife = function (dt, now) {
     var night = this.dark, s = this.st;
     this.stepShootingStar(dt, now, night);
     if (this.ghosts) { this.ghostMat.opacity = 0.42 + 0.18 * Math.sin(now / 600); this.needsRender = true; }
@@ -11273,21 +11327,7 @@
       this.needsRender = true;
     }
     if (this.beam) { this.beam.visible = night; if (night) this.beam.rotation.y = now / 2200; }
-    if (!this.aurora && s.secrets && s.secrets.aurora) this.buildAurora();
-    if (this.aurora) {
-      var on = night && this.season === 'winter' && s.secrets.aurora;
-      this.aurora.group.visible = !!on;
-      if (on) this.aurora.bands.forEach(function (m, bi) {
-        var p = m.geometry.attributes.position, base = m.userData.base;
-        for (var i = 0; i < p.count; i++) {
-          var x = base[i * 3], y = base[i * 3 + 1];
-          p.array[i * 3 + 2] = Math.sin(x * 0.05 + now / 2400 + bi) * 7 + Math.sin(x * 0.13 - now / 1700) * 2;
-          p.array[i * 3 + 1] = y + (y > 0 ? Math.sin(x * 0.08 + now / 1300 + bi) * 2.5 : 0);
-        }
-        p.needsUpdate = true;
-        m.material.opacity = 0.16 + 0.08 * Math.sin(now / 1900 + bi * 1.3);
-      });
-    }
+    // (The northern lights are stepAurora's now: it owns this.aurora.)
     if (s.islandFire) s.islandFire.children.forEach(function (c, i) { if (c.geometry === this.geo.cone) c.scale.y = (i % 2 ? 0.5 : 0.8) * (0.85 + 0.25 * Math.sin(now / 120 + i)); }, this);
     this.stepSmoke(dt, now, night);
     this.stepHarbour(now);
@@ -11317,7 +11357,7 @@
       S.clock = 0.18;
       var src = night || this.season === 'winter' ? S.list.slice() : S.list.filter(function (p, i) { return i % 3 === 0 && Math.random() < 0.4; }); // supper on the stove: a thin wisp from some chimneys by day (and every woodstove going all day in winter)
       if (this.st.rail && this.st.rail.chimney) { var cv = new T.Vector3(); this.st.rail.chimney.getWorldPosition(cv); src.push(cv, cv); }
-      src.forEach(function (p) { if (Math.random() < 0.6) self.puff(p); });
+      src.forEach(function (p) { if (Math.random() < 0.6) self.smokePuff(p); });
     }
     S.puffs = S.puffs.filter(function (pf) {
       pf.age += dt;
@@ -11334,7 +11374,8 @@
       return true;
     });
   };
-  Town.prototype.puff = function (p) {
+  // A wisp of chimney smoke (not puff, the handful of dust, snow or leaves further down).
+  Town.prototype.smokePuff = function (p) {
     if (this.smoke.puffs.length > 260) return;
     var m = new T.Mesh(this.geo.blob, new T.MeshBasicMaterial({ color: this.dark ? '#a8adb8' : '#e8e6e2', transparent: true, opacity: 0.4, depthWrite: false }));
     m.position.set(p.x + (Math.random() - 0.5) * 0.1, p.y, p.z + (Math.random() - 0.5) * 0.1);
@@ -15744,8 +15785,10 @@
   };
   var MON3 = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   var ROAD_MARKS = [[72, 'Carcross'], [158, 'Haines Junction'], [175, 'Skagway'], [440, 'Watson Lake'], [533, 'Dawson City'], [960, 'Fairbanks'], [1240, 'Anchorage'], [2400, 'Vancouver'], [3700, 'Calgary and back']];
-  var GROUP_WORD = { post: 'posterior chain', hams: 'hamstrings' };
-  function gw(g) { return GROUP_WORD[g] || g; }
+  // (its own name: a second GROUP_WORD here used to replace the city's one above, so the city's
+  // "next building in 3 … sessions" hint read "undefined")
+  var GROUP_SAY = { post: 'posterior chain', hams: 'hamstrings' };
+  function gw(g) { return GROUP_SAY[g] || g; }
   function md(d) { return MON3[+d.slice(5, 7) - 1] + ' ' + (+d.slice(8, 10)); }
   function r1(x) { return Math.round(x * 10) / 10; }
   function nf(x) { return Math.round(x).toLocaleString(); }
@@ -18814,6 +18857,11 @@
     this.rebatch();
     this.fit.auto = true;
     this.fitDirty = true;
+    this.freeOldWorld();
+  };
+  Town.prototype.freeOldWorld = function () {
+    var old = this.oldWorld, self = this; this.oldWorld = null;
+    if (old) this.safe('disposeWorld', function () { self.disposeWorld(old); });
   };
 
   // Pull the camera back as the tallest thing in town grows, so towers can rise for years.
@@ -19232,7 +19280,7 @@
     var self = this;
     if (!this.soft) {
       this.safe('weather', function () { self.stepWeather(dt, now); });
-      if (!this.reduced) this.safe('sky', function () { self.stepSky(dt, now); });
+      if (!this.reduced) this.safe('skyLife', function () { self.stepSkyLife(dt, now); });
       else if (this.beam) this.beam.visible = false;
       if (!this.reduced) {
         this.safe('dogs', function () { self.walkDogs(dt, now); });

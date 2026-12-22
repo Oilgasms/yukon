@@ -90,18 +90,32 @@
   // "July 3rd" or ":August 12th" (the year worked out from today). Any day of the week will do:
   // it's moved back to that week's Monday.
   var MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
-  function parseHeaderDate(s, today) {
+  // `near` (optional) is the date this header ought to be close to, worked out from the weeks
+  // around it; a written date with no year takes whichever year lands nearest. One that's still
+  // months away (a header copied from an older week) counts as unreadable. With no `near`, the
+  // year comes from today.
+  function mondayOf(d) { return new Date(d.getFullYear(), d.getMonth(), d.getDate() - (d.getDay() + 6) % 7); }
+  function parseHeaderDate(s, today, near) {
     var d = null, m = s.match(/^(\d{1,2})\.(\d{1,2})\.+(\d{4})/);
     if (m) d = new Date(+m[3], +m[1] - 1, +m[2]);
     else {
       var w = s.match(/\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s*(\d{1,2})(?:st|nd|rd|th)?\b/i);
       if (!w) return null;
-      var now = today || new Date(), mo = MONTHS.indexOf(w[1].toLowerCase());
-      d = new Date(now.getFullYear(), mo, +w[2]);
-      if (d - now > 7 * 864e5) d = new Date(now.getFullYear() - 1, mo, +w[2]);
+      var mo = MONTHS.indexOf(w[1].toLowerCase());
+      if (near) {
+        var best = null;
+        [-1, 0, 1].forEach(function (k) { var c = new Date(near.getFullYear() + k, mo, +w[2]); if (!best || Math.abs(c - near) < Math.abs(best - near)) best = c; });
+        if (Math.abs(best - near) > 60 * 864e5) return null;
+        d = best;
+      } else {
+        var now = today || new Date();
+        d = new Date(now.getFullYear(), mo, +w[2]);
+        if (d - now > 7 * 864e5) d = new Date(now.getFullYear() - 1, mo, +w[2]);
+      }
     }
-    return new Date(d.getFullYear(), d.getMonth(), d.getDate() - (d.getDay() + 6) % 7);
+    return mondayOf(d);
   }
+  function hasYear(s) { return /^(\d{1,2})\.(\d{1,2})\.+(\d{4})/.test(s); }
   // A day's own date in the first column (instead of "Monday"): "October 26 2026", "Monday,
   // October 26, 2026", "2026-10-26" or "10/26/2026". (Week headers like "10.26.2026" stay headers.)
   function dayDate(s) {
@@ -179,20 +193,18 @@
     return out;
   }
 
-  // Reads lift notes: PRs per muscle group and an estimate of pounds moved.
-  function readNotes(notes, fallbackGroup) {
-    var prs = {}, tonnage = 0, prCount = 0, lines = {};
-    notes.split(/\n|\s\|\s/).forEach(function (line) {
-      if (!line.trim()) return;
-      var g = exerciseGroup(line) || fallbackGroup;
-      // PRs come only from the town's own history check (markHistoryPRs), not "+" notes.
-      var t = line.match(/:\s*(\d+)\.(\d+)(?:\s*-\s*(\d+))?\.(\d+(?:\.\d+)?)/);
-      if (t) {
-        var reps = t[3] ? (+t[2] + +t[3]) / 2 : +t[2];
-        tonnage += +t[1] * reps * parseFloat(t[4]);
-      }
+  // An estimate of pounds moved from lift notes: every sets.reps.weight line ("Bench: 4.6.175",
+  // "Bench Press 4.6.175", "4.5-7.165"), read the same way exercisesIn reads them. (PRs come only
+  // from the town's own history check, markHistoryPRs.)
+  function readNotes(notes) {
+    var tonnage = 0;
+    String(notes || '').split(/\n|\s\|\s/).forEach(function (line) {
+      var t = line.match(/(\d+)\.(\d+)(?:\s*-\s*(\d+))?\.(\d+(?:\.\d+)?)/);
+      if (!t) return;
+      var reps = t[3] ? (+t[2] + +t[3]) / 2 : +t[2];
+      tonnage += +t[1] * reps * parseFloat(t[4]);
     });
-    return { prs: prs, prCount: prCount, tonnage: Math.round(tonnage), lines: lines };
+    return { tonnage: Math.round(tonnage) };
   }
 
   // One cell (morning or evening) can hold several activities: "5k-10k run UPPER VOLUME".
@@ -205,6 +217,8 @@
     // Cross-country skiing isn't a snowboard day, and a mountain bike ride isn't a farm ride.
     if (cardio.indexOf('xcski') >= 0) cardio = cardio.filter(function (c) { return c !== 'snowboard'; });
     if (cardio.indexOf('mtb') >= 0) cardio = cardio.filter(function (c) { return c !== 'bike'; });
+    // "Bike commute" is a commute, not a commute plus a ride.
+    if (cardio.indexOf('commute') >= 0) cardio = cardio.filter(function (c) { return c !== 'bike'; });
     var sports = SPORTS.filter(function (s) { return s[1].test(l); }).map(function (s) { return s[0]; });
     if (!groups.length && FULL.test(l) && !(cardio.length && /hiit/.test(l))) groups = ['full'];
     if (groups.length) out.push({ kind: 'lift', groups: groups });
@@ -251,7 +265,7 @@
     });
     return out;
   }
-  function parseSheet(name, rows, fills, today, events, planned, measures) {
+  function parseSheet(name, rows, fills, today, events, planned, measures, before) {
     // This week (Monday to Sunday): uncoloured workouts here are still to do.
     var wk0 = new Date(today.getFullYear(), today.getMonth(), today.getDate() - (today.getDay() + 6) % 7), wk1 = new Date(wk0.getFullYear(), wk0.getMonth(), wk0.getDate() + 7);
     var cols = null, weekDate = null, found = false;
@@ -261,7 +275,26 @@
     var weekAt = {}, heads = [];
     rows.forEach(function (r, ri) {
       var f = cell(r[0]);
-      if (f && DAYS.indexOf(f.toLowerCase()) < 0 && rows[ri + 1] && DAYS.indexOf(cell(rows[ri + 1][0]).toLowerCase()) === 0) heads.push({ ri: ri, d: parseHeaderDate(f, today) });
+      if (f && DAYS.indexOf(f.toLowerCase()) < 0 && rows[ri + 1] && DAYS.indexOf(cell(rows[ri + 1][0]).toLowerCase()) === 0) heads.push({ ri: ri, f: f, d: hasYear(f) ? parseHeaderDate(f, today) : null });
+    });
+    // Written dates without a year ("Week 1 Jan. 26", "July 3rd") take their year from the weeks
+    // around them, not from today, so last year's weeks don't jump forward once the year turns.
+    // The first one is placed from the next dated week in the sheet; failing that, it's the latest
+    // such date before the next sheet starts (`before`); failing that, it's read against today.
+    heads.forEach(function (h, i) {
+      if (h.d || hasYear(h.f)) return;
+      var pv = null;
+      for (var j = i - 1; j >= 0 && !pv; j--) if (heads[j].d) pv = { d: heads[j].d, n: i - j };
+      if (pv) { h.d = parseHeaderDate(h.f, today, new Date(pv.d.getFullYear(), pv.d.getMonth(), pv.d.getDate() + 7 * pv.n)); return; }
+      var nx = null;
+      for (var k = i + 1; k < heads.length && !nx; k++) if (heads[k].d) nx = { d: heads[k].d, n: k - i };
+      if (nx) { h.d = parseHeaderDate(h.f, today, new Date(nx.d.getFullYear(), nx.d.getMonth(), nx.d.getDate() - 7 * nx.n)); return; }
+      if (before) {
+        // The latest such date that's still before the next sheet starts.
+        var g = parseHeaderDate(h.f, new Date(before.getFullYear(), before.getMonth(), before.getDate() - 8));
+        if (g) { h.d = g; return; }
+      }
+      h.d = parseHeaderDate(h.f, today);
     });
     heads.forEach(function (h, i) { var pv = heads[i - 1]; if (pv && pv.d && (!h.d || h.d <= pv.d)) h.d = new Date(pv.d.getFullYear(), pv.d.getMonth(), pv.d.getDate() + 7); });
     for (var hi = heads.length - 2; hi >= 0; hi--) if (!heads[hi].d && heads[hi + 1].d) { var nx = heads[hi + 1].d; heads[hi].d = new Date(nx.getFullYear(), nx.getMonth(), nx.getDate() - 7); }
@@ -292,7 +325,7 @@
         weekDate = new Date(exact.getFullYear(), exact.getMonth(), exact.getDate() - day);
       }
       if (day < 0) {
-        if (first) weekDate = ri in weekAt ? weekAt[ri] : parseHeaderDate(first, today);
+        if (first) weekDate = ri in weekAt ? weekAt[ri] : parseHeaderDate(first, today, weekDate ? new Date(weekDate.getFullYear(), weekDate.getMonth(), weekDate.getDate() + 7) : null);
         return;
       }
       if (!cols) return;
@@ -348,18 +381,9 @@
       }
       var lifts = dayEvents.filter(function (e) { return e.kind === 'lift'; });
       if (lifts.length && notes) {
-        var info = readNotes(notes, lifts[0].groups[0]);
-        // PRs on exercises outside the day's towers count toward its first tower.
-        var prs = {}, prLines = {};
-        Object.keys(info.prs).forEach(function (g) {
-          var k = lifts[0].groups.indexOf(g) >= 0 ? g : lifts[0].groups[0];
-          prs[k] = (prs[k] || 0) + info.prs[g];
-          prLines[k] = (prLines[k] || []).concat(info.lines[g] || []);
-        });
-        lifts[0].prs = prs;
-        lifts[0].prLines = prLines;
-        lifts[0].prCount = info.prCount;
-        lifts[0].tonnage = info.tonnage;
+        // PRs are filled in later by markHistoryPRs.
+        lifts[0].prs = {}; lifts[0].prLines = {}; lifts[0].prCount = 0;
+        lifts[0].tonnage = readNotes(notes).tonnage;
       }
       if (lifts.length && notes) lifts[0].exercises = exercisesIn(notes).map(function (x) { x.group = exerciseGroup(x.line) || lifts[0].groups[0]; return x; });
       if (lifts.length) {
@@ -397,10 +421,19 @@
   function parseWorkbook(sheets, today) {
     var events = [], phases = [], planned = [], measures = [];
     today = today || new Date();
-    sheets.forEach(function (s) {
+    // Where each sheet's first explicitly dated week falls ("09.07.2026"), so a sheet of yearless
+    // weeks before it can be placed in the right year.
+    var starts = sheets.map(function (s) {
+      if (EXCLUDE.test(s.name)) return null;
+      for (var i = 0; i < s.rows.length; i++) { var f = cell(s.rows[i][0]); if (hasYear(f)) return parseHeaderDate(f, today); }
+      return null;
+    });
+    sheets.forEach(function (s, si) {
       if (EXCLUDE.test(s.name)) return;
+      var nextStart = null;
+      for (var k = si + 1; k < starts.length && !nextStart; k++) nextStart = starts[k];
       var before = events.length;
-      if (parseSheet(s.name, s.rows, s.fills, today, events, planned, measures) && events.length > before) phases.push(s.name);
+      if (parseSheet(s.name, s.rows, s.fills, today, events, planned, measures, nextStart) && events.length > before) phases.push(s.name);
     });
     markHistoryPRs(events);
     events.forEach(function (e, i) { e.i = i; });
@@ -494,7 +527,7 @@
         if (!book) continue;
         var m = dateText.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/) || null, date = null;
         if (m) date = m[1] + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[3]).slice(-2);
-        else { var dt = new Date(dateText); if (!isNaN(dt)) date = dt.toISOString().slice(0, 10); }
+        else { var dt = new Date(dateText); if (!isNaN(dt)) date = isoDay(dt); }
         var chText = String(row[cols.chapter] || '').trim(), chapters = chaptersIn(chText);
         var logged = cols.logged >= 0 ? parseFloat(row[cols.logged]) : NaN;
         events.push({ kind: 'bible', book: book, chapters: chapters, count: isNaN(logged) ? chapters.length : logged, date: date,
@@ -536,7 +569,16 @@
         var sd = new Date(Date.UTC(1899, 11, 30) + Math.floor(+st) * 864e5), smo = sd.getUTCMonth() + 1, sdy = sd.getUTCDate();
         if (sdy === 5) stars = smo; else if (sdy === 10) stars = smo / 2;
       }
-      else { var sm = st.match(/(\d+(?:\.\d+)?)/); if (sm) stars = Math.min(5, parseFloat(sm[1])); }
+      else {
+        // "4/5" and "8/10" are out of 5 and 10. Sheets may also show a typed "4/5" back as the
+        // date it guessed: "Apr 5", "5-Apr", "4/5/2026".
+        var t2 = st.trim(), mon = t2.match(/^(?:(\d{1,2})[\s-]+)?(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?(?:[\s-]+(\d{1,2}))?(?:,?\s*\d{2,4})?$/i);
+        var md = t2.match(/^(\d{1,2})\/(\d{1,2})\/\d{2,4}$/), frac = t2.match(/^(\d+(?:\.\d+)?)\s*\/\s*(\d+(?:\.\d+)?)$/);
+        if (mon && (mon[1] || mon[3])) { var dd = +(mon[3] || mon[1]), mm = MONTHS.indexOf(mon[2].toLowerCase()) + 1; stars = dd === 10 ? mm / 2 : dd === 5 ? mm : null; }
+        else if (md) stars = +md[2] === 10 ? +md[1] / 2 : +md[2] === 5 ? +md[1] : null;
+        else if (frac && +frac[2] > 0) stars = Math.min(5, Math.round(+frac[1] / +frac[2] * 5 * 2) / 2);
+        else { var sm = t2.match(/(\d+(?:\.\d+)?)/); if (sm) stars = Math.min(5, parseFloat(sm[1])); }
+      }
       var dt = cols.date >= 0 ? String(row[cols.date] || '').trim() : '', date = null;
       var dm = dt.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
       if (dm) date = dm[1] + '-' + ('0' + dm[2]).slice(-2) + '-' + ('0' + dm[3]).slice(-2);
@@ -578,7 +620,7 @@
         if (!title) continue;
         var dt = c.date >= 0 ? String(row[c.date] || '').trim() : '', dm = dt.match(/(\d{4})-(\d{1,2})-(\d{1,2})/), date = null;
         if (dm) date = dm[1] + '-' + ('0' + dm[2]).slice(-2) + '-' + ('0' + dm[3]).slice(-2);
-        else if (dt) { var d2 = new Date(dt); if (!isNaN(d2)) date = d2.toISOString().slice(0, 10); }
+        else if (dt) { var d2 = new Date(dt); if (!isNaN(d2)) date = isoDay(d2); }
         var rt = c.rating >= 0 ? parseFloat(row[c.rating]) : NaN;
         out.push({ kind: 'movie', title: title, year: c.year >= 0 ? String(row[c.year] || '').trim() : '', stars: isNaN(rt) ? null : Math.min(5, rt), rewatch: c.rewatch >= 0 && /^y/i.test(String(row[c.rewatch] || '')),
           date: date, day: date ? new Date(date + 'T12:00:00').toLocaleDateString('en-CA', { month: 'short', day: 'numeric' }) : '', label: title, phase: 'Films', friends: [], dogs: [] });

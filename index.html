@@ -49,8 +49,6 @@ body {
   transition: background 0.8s;
 }
 #scene { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
-/* A soft warm vignette round the edges of the view. */
-#vignette { position: fixed; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 50% 45%, rgba(0,0,0,0) 52%, rgba(60,40,30,0.2) 82%, rgba(30,22,18,0.38) 100%); }
 #scene:active { cursor: grabbing; }
 .hud {
   position: fixed; inset: 0; pointer-events: none; z-index: 2;
@@ -595,7 +593,6 @@ body.photo .photo-hint { opacity: 0.85; pointer-events: auto; }
 </style>
 
 <canvas id="scene" aria-label="Your town, built from your workouts. Walk around as the raccoon with WASD or the arrow keys (Shift runs, E looks, M for the map), or drag to look around and scroll or pinch to zoom."></canvas>
-<div id="vignette" aria-hidden="true"></div>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-tower" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V9h14v12M5 9V5h2.5v2h2V5h2.5v2h2V5H19v4M10 21v-4a2 2 0 0 1 4 0v4"/></symbol><symbol id="i-paw" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="15.5" r="3.6"/><circle cx="6" cy="10.5" r="1.7"/><circle cx="9.4" cy="6.6" r="1.7"/><circle cx="14.6" cy="6.6" r="1.7"/><circle cx="18" cy="10.5" r="1.7"/></symbol><symbol id="i-sword" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 3.5H20.5V9.5L9.5 20.5 6.5 17.5z"/><path d="M4.5 14.5l5 5M3 21l2.5-2.5M12 12l3-3"/></symbol><symbol id="i-scroll" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7.5 4h10.5a2 2 0 0 1 0 4H17v10a2 2 0 0 1-2 2H5a2 2 0 0 1 0-4h1.5V6A2 2 0 0 1 7.5 4z"/><path d="M9.5 9.5h5M9.5 12.5h5M9.5 15.5h3"/></symbol><symbol id="i-ledger" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4.5h12.5a1.5 1.5 0 0 1 1.5 1.5v14.5H7a2 2 0 0 1-2-2z"/><path d="M5 18.5a2 2 0 0 1 2-2h12M9 8.5h6M9 11.5h4"/></symbol><symbol id="i-map" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6.5l6-2.5 6 2.5 6-2.5v13.5l-6 2.5-6-2.5-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/><path d="M5.5 11.5l1.5 1.5M7 11.5l-1.5 1.5"/></symbol><symbol id="i-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16.5c1-1.2 1.2-3.2 1.2-6.2a4.8 4.8 0 0 1 9.6 0c0 3 .2 5 1.2 6.2z"/><path d="M4.5 16.5h15M10 19.5a2 2 0 0 0 4 0M12 3.5v2"/></symbol><symbol id="i-candle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 10.5h6V20H9zM6.5 20h11"/><path d="M12 10.5V8.5"/><path d="M12 3c1.8 1.8 1.8 3.6 0 4.6-1.8-1-1.8-2.8 0-4.6z"/></symbol><symbol id="i-chart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 20.5h17M6 20.5v-6M10.5 20.5V9M15 20.5v-8M19.5 20.5V5"/><path d="M5 11l5-4 4.5 3 5.5-6"/></symbol><symbol id="i-camera" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8h4l1.6-2.5h5.8L16.5 8h4v11h-17z"/><circle cx="12" cy="13.3" r="3.6"/><path d="M18 10.5h.01"/></symbol><symbol id="i-key" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="12" r="3.6"/><path d="M10.6 12H21M17.5 12v3M20.5 12v2.2"/></symbol><symbol id="i-quill" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 3.5C12.5 4.5 8 9.5 6 16.5"/><path d="M20 3.5c-1 6-5 10-11 11M4 21l2-4.5M10.5 11l3 .5"/></symbol><symbol id="i-strength" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 5.5h9v5.5h-9z"/><path d="M12.5 7.2h3.5M8 11v10M6 21h4"/></symbol><symbol id="i-running" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 4h5v8.5l6 2.8V19h-12l1-7.5z"/><path d="M5.5 16.5h12"/><path d="M12 7c2.2-2 5.3-2.2 7.5-1.2-2 0-3.2.8-4 1.8 2 0 3.2.8 3.5 2-2-.8-4.2-.8-6.5 0"/></symbol><symbol id="i-endurance" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.8c3.8 3.6 4.8 6.8 2.8 9.6a3.6 3.6 0 0 1-5.6 0c-1-1.8-.2-3.6 1.6-4.6.2 1.6 1 2.4 1.8 2 .9-1.9.4-4.2-.6-7z"/><path d="M10 14.5h4l-1 6.5h-2z"/></symbol><symbol id="i-hiking" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 20l6.3-10.5 3 4 3.4-6.5L21.5 20z"/><path d="M13.6 10.6l1.6 1.2 1.2-1"/></symbol><symbol id="i-cycling" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="1.6"/><path d="M12 3.5v6.9M12 13.6v6.9M3.5 12h6.9M13.6 12h6.9M6 6l4.9 4.9M13.1 13.1L18 18M18 6l-4.9 4.9M10.9 13.1L6 18"/></symbol><symbol id="i-swimming" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 8.5c2-2 4-2 6 0s4 2 6 0 4-2 6 0M2.5 13.5c2-2 4-2 6 0s4 2 6 0 4-2 6 0M2.5 18.5c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/></symbol><symbol id="i-agility" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 3.5C11.5 5 6.5 10 5 20"/><path d="M19.5 3.5c0 7-4 11.2-11.5 12.4M9.3 15.6l-3.4.8M12.2 12.4l-4.2 1M15.2 9.2l-4.4 1.1M17.6 6.2l-4.2 1.3"/></symbol><symbol id="i-discipline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 3h13M5.5 21h13M7 3c0 5.2 5 6.2 5 9s-5 3.8-5 9M17 3c0 5.2-5 6.2-5 9s5 3.8 5 9"/><path d="M9.5 18.5h5"/></symbol><symbol id="i-fellowship" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4.5h6.5l-1 5.2a2.2 2.2 0 0 1-4.4 0zM6.3 11.9v6.6M4 19h4.6"/><path d="M14.5 4.5H21l-1 5.2a2.2 2.2 0 0 1-4.4 0zM17.8 11.9v6.6M15.5 19h4.6"/><path d="M10.5 3l1.5-1.5L13.5 3"/></symbol><symbol id="i-devotion" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5v19M6.5 8h11"/></symbol><symbol id="i-lore" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6c3.2-1.2 6.4-1 9.5 1 3.1-2 6.3-2.2 9.5-1v13c-3.2-1.2-6.4-1-9.5 1-3.1-2-6.3-2.2-9.5-1z"/><path d="M12 7v13M5 9.5c1.5-.4 3-.3 4.5.3M14.5 9.8c1.5-.6 3-.7 4.5-.3"/></symbol></svg>
 <div class="hud">
@@ -786,7 +783,7 @@ body.photo .photo-hint { opacity: 0.85; pointer-events: auto; }
 </section>
 <div class="card toast" id="toast" hidden></div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script>
@@ -815,7 +812,7 @@ try { fetch('https://services.swpc.noaa.gov/products/noaa-planetary-k-index-fore
 }).catch(function () {}); } catch (e) {}</script>
 <script src="site.js"></script>
 <script>// The game's code, tagged with the build so a browser never runs a stale copy after an update.
-var BUILD = 'v244';
+var BUILD = 'v245';
 document.write('<script src="parser.js?v=' + BUILD + '"><\/script><script src="town.js?v=' + BUILD + '"><\/script>');</script>
 <script>
 (function () {
@@ -1098,16 +1095,31 @@ document.write('<script src="parser.js?v=' + BUILD + '"><\/script><script src="t
   function setExplore(on) {
     town.setExplore(on); syncExplore(); lsSet(EXPLORE_KEY, on ? '' : 'map');
     // Walking about, tuck the title panel and the ledger away (they're one tap from coming back).
-    if (on && !tucked && !softNote) { tucked = true; setTimeout(function () { if (!$('title-card').classList.contains('min')) $('title-min').click(); $('ledger').open = false; }, 0); }
+    if (on && !tucked && !softNote) { tucked = true; setTimeout(function () { if (!$('title-card').classList.contains('min')) $('title-min').click(); }, 0); }
     if (on && !lsGet('fittertown:walkHint')) { lsSet('fittertown:walkHint', '1'); toast(coarse ? 'Drag the circle to walk, tap Look to look around' : 'WASD or arrows to walk \u00b7 Shift to run \u00b7 Space to jump (or climb) \u00b7 E to look \u00b7 knock over bins and dig \u00b7 H to go home to your den \u00b7 M for the map'); }
     else if (on && !lsGet('fittertown:denHint')) { lsSet('fittertown:denHint', '1'); setTimeout(function () { toast(coarse ? 'Psst\u2026 your den is a tiny secret door in a grassy bank near the square. Follow the chimney smoke' : 'Psst\u2026 your den is a tiny secret door in a grassy bank near the square. Follow the chimney smoke, or press H to pop home'); }, 1500); }
   }
   $('explore').addEventListener('click', function () { setExplore(!town.explore); });
+  // While a secret word is being spelled out ("mellon" anywhere, "secret" in the library), its
+  // letters mustn't fire the one-key shortcuts (L for the ledger, N for the map, C for commutes...).
+  // This runs first (capture) and marks those keydowns; every shortcut handler skips a marked one.
+  var SECRET_WORDS = ['mellon', 'secret'], spelling = '', secretKey = null;
+  addEventListener('keydown', function (e) {
+    if (!e.key || e.key.length !== 1 || /input|textarea|select/i.test((e.target && e.target.tagName) || '')) return;
+    spelling = (spelling + e.key.toLowerCase()).slice(-6);
+    var inLib = town && town.player && town.player.inRoom === 'library';
+    for (var n = 2; n <= spelling.length; n++) {
+      var tail = spelling.slice(-n);
+      if (SECRET_WORDS.some(function (w) { return (w !== 'secret' || inLib) && w.slice(0, n) === tail; })) { secretKey = e; return; }
+    }
+  }, true);
+  function midSecret(e) { return e === secretKey; }
   // M swaps views, after a moment, so typing a word that starts with M (mellon...) doesn't.
   var mTimer = null;
   addEventListener('keydown', function (e) {
     if (/input|textarea|select/i.test((e.target && e.target.tagName) || '') || e.repeat) return;
     clearTimeout(mTimer);
+    if (midSecret(e)) return;
     if (e.key === 'm' || e.key === 'M') mTimer = setTimeout(function () { setExplore(!town.explore); }, 450);
     if ((e.key === 'h' || e.key === 'H') && town.explore && town.goHome) town.goHome();
     if ((e.key === 'g' || e.key === 'G') && town.explore && town.goGarden && !town.goGarden() && !town.gardenSpot) toast('The garden appears once Cronometer sends its first day');
@@ -1137,6 +1149,7 @@ document.write('<script src="parser.js?v=' + BUILD + '"><\/script><script src="t
   // ---- The inked map: a parchment chart of everywhere you've walked (N, or the Inked map button) ----
   function openInkMap() {
     if (!town || !town.mapData) return;
+    closeFolios('inkmap');
     var D = town.mapData(), box = $('inkmap'), cv = $('inkmap-cv'), W = cv.width = 1000, H = cv.height = 760, x = cv.getContext('2d');
     var cell = D.cell, V = D.visited, keys = Object.keys(V);
     // the part of the world worth drawing: everything visited, plus a margin
@@ -1199,7 +1212,6 @@ document.write('<script src="parser.js?v=' + BUILD + '"><\/script><script src="t
   }
   $('inkmap-btn').addEventListener('click', openInkMap);
   // ---- skills ----
-  function fmt(n) { return Math.round(n).toLocaleString(); }
   function openSkills() {
     if (!town.skills) return;
     var S = town.skills(), grid = $('sk-grid'); grid.innerHTML = '';
@@ -1218,7 +1230,9 @@ document.write('<script src="parser.js?v=' + BUILD + '"><\/script><script src="t
   }
   // ---- folios: one book open at a time, from the toolbar ----
   var FOLIOS = ['skills', 'questsF', 'ledger', 'commuteF', 'almanacF', 'records', 'settings'];
-  function closeFolios(except) { FOLIOS.forEach(function (id) { if (id !== except) $(id).hidden = true; }); ['recent', 'crier', 'shelf'].forEach(function (id) { if (id !== except && $(id)) $(id).hidden = true; }); syncBar(); }
+  function closeFolios(except) { FOLIOS.forEach(function (id) { if (id !== except) $(id).hidden = true; }); ['recent', 'crier', 'shelf', 'inkmap'].forEach(function (id) { if (id !== except && $(id)) $(id).hidden = true; }); syncBar(); }
+  // Is any panel open? (The paper waits for you to close it before it lands.)
+  function panelOpen() { return FOLIOS.concat(['recent', 'crier', 'shelf', 'inkmap']).some(function (id) { return $(id) && !$(id).hidden; }); }
   function openFolio(id) {
     var was = !$(id).hidden; closeFolios(id);
     if (was) { $(id).hidden = true; syncBar(); return; }
@@ -1627,7 +1641,6 @@ document.write('<script src="parser.js?v=' + BUILD + '"><\/script><script src="t
     var coins = got.reduce(function (a, g) { return a + g.coins; }, 0);
     toast(got.length === 1 ? 'Quest step: ' + got[0].quest + ' \u2014 ' + got[0].step + ' (+' + coins + ' coins)' : got.length + ' quest steps reached (+' + coins + ' coins)');
   }
-  $('quests-btn').addEventListener('click', function () { claimGreatQuests(); renderGreatQuests(); });
   $('ledger-btn').addEventListener('click', function () { openFolio('ledger'); });
   $('settings-btn').addEventListener('click', function () { openFolio('settings'); });
   $('open-records').addEventListener('click', function () { openFolio('records'); });
@@ -1643,7 +1656,7 @@ document.write('<script src="parser.js?v=' + BUILD + '"><\/script><script src="t
   $('records-sum').addEventListener('click', function () { openFolio('records'); });
   Array.prototype.forEach.call(document.querySelectorAll('.folio-x'), function (x) { x.addEventListener('click', function () { closeFolios(); }); });
   document.addEventListener('keydown', function (e) {
-    if (/input|textarea|select/i.test((e.target && e.target.tagName) || '')) return;
+    if (/input|textarea|select/i.test((e.target && e.target.tagName) || '') || midSecret(e)) return;
     if (e.key === 'k' || e.key === 'K') openFolio('skills');
     if (e.key === 'j' || e.key === 'J') openFolio('questsF');
     if (e.key === 'l' || e.key === 'L') openFolio('ledger');
@@ -1658,7 +1671,8 @@ document.write('<script src="parser.js?v=' + BUILD + '"><\/script><script src="t
     $('sumdot').className = 'dot' + (bad ? ' err' : live ? ' live' : '');
     $('records-text').textContent = bad ? bad + ' record' + (bad > 1 ? 's need' : ' needs') + ' a look' : /synced/i.test(st) ? 'Records in order \u00b7 ' + st.replace(/^Synced with your sheet\s*\u00b7?\s*/i, 'synced ') : st || 'Reading the records\u2026';
   }
-  setInterval(syncRecords, 1500); syncRecords();
+  // (called whenever a record's status changes, rather than on a timer)
+  syncRecords();
   // the name of the place you walk into, and a fade through black at doorways
   var regionT = null, fadeT = null;
   town.onRegion = function (name, sub) {
@@ -1710,7 +1724,7 @@ document.write('<script src="parser.js?v=' + BUILD + '"><\/script><script src="t
   $('photo-exit').addEventListener('click', function () { photoMode(false); });
   $('photo-save').addEventListener('click', savePhoto);
   document.addEventListener('keydown', function (e) {
-    if (/input|textarea|select/i.test((e.target && e.target.tagName) || '')) return;
+    if (/input|textarea|select/i.test((e.target && e.target.tagName) || '') || midSecret(e)) return;
     if (e.key === 'p' || e.key === 'P') { if (document.body.classList.contains('photo')) savePhoto(); else photoMode(true); }
     if (e.key === 'Escape' && document.body.classList.contains('photo')) photoMode(false);
   });
@@ -1738,7 +1752,7 @@ document.write('<script src="parser.js?v=' + BUILD + '"><\/script><script src="t
   };
   $('inkmap-close').addEventListener('click', function () { $('inkmap').hidden = true; });
   addEventListener('keydown', function (e) {
-    if (/input|textarea|select/i.test((e.target && e.target.tagName) || '')) return;
+    if (/input|textarea|select/i.test((e.target && e.target.tagName) || '') || midSecret(e)) return;
     if (e.key === 'n' || e.key === 'N') { if ($('inkmap').hidden) openInkMap(); else $('inkmap').hidden = true; }
     if (e.key === 'Escape' && !$('inkmap').hidden) $('inkmap').hidden = true;
   });
@@ -1747,6 +1761,7 @@ document.write('<script src="parser.js?v=' + BUILD + '"><\/script><script src="t
   town.onAsk = function (h, p, cb) { $('ask-h').textContent = h; $('ask-p').textContent = p; $('ask-in').value = ''; askCb = cb; $('ask').hidden = false; setTimeout(function () { $('ask-in').focus(); }, 30); };
   $('ask-form').addEventListener('submit', function (e) { e.preventDefault(); $('ask').hidden = true; var cb = askCb; askCb = null; if (cb) cb($('ask-in').value); });
   $('ask-x').addEventListener('click', function () { $('ask').hidden = true; askCb = null; });
+  addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('ask').hidden) { $('ask').hidden = true; askCb = null; e.preventDefault(); } });
   town.onStore = function (st) { lsSet('fittertown:store', JSON.stringify(st)); };
   if (town.dressPlayer) town.dressPlayer();
   // A bite: a timing bar. Stop the marker in the green to land it; in the gold for something good.
@@ -1814,7 +1829,6 @@ document.write('<script src="parser.js?v=' + BUILD + '"><\/script><script src="t
   function syncMusicButton() { town.musicOn = musicOn; $('music').setAttribute('aria-pressed', String(musicOn)); $('music').textContent = musicOn ? 'Music: on' : 'Music: off'; }
   syncMusicButton();
   $('music').addEventListener('click', function () { musicOn = !musicOn; lsSet(MUSIC_KEY, musicOn ? '1' : '0'); syncMusicButton(); });
-  if (innerWidth < 640) $('ledger').open = false;
 
   // ---- ledger ----
   var THINGS = [[412000, 'empty Boeing 747s'], [66000, 'humpback whales'], [25000, 'school buses'], [5000, 'pickup trucks'], [1000, 'moose']];
@@ -1915,7 +1929,7 @@ document.write('<script src="parser.js?v=' + BUILD + '"><\/script><script src="t
     var peaks = s.hike.peaks.filter(Boolean), tall = peaks.length ? Math.max.apply(null, peaks.map(function (p) { return p.h; })) : 0;
     var w = s.weight;
     var now0 = new Date(), wk = new Date(now0.getFullYear(), now0.getMonth(), now0.getDate() - (now0.getDay() + 6) % 7).toLocaleDateString('en-CA');
-    var doneWk = events.filter(function (e) { return !e.projected && e.date && e.date >= wk && !/^(weight|drink|social|bible|book)$/.test(e.kind); }).length;
+    var doneWk = events.filter(function (e) { return !e.projected && e.date && e.date >= wk && !/^(weight|drink|social|bible|book|movie)$/.test(e.kind); }).length;
     var rows = [
       ['This week', doneWk + ' done \u00b7 ' + plannedNow().length + ' planned'],
       ['Workouts', fmt(s.sessions)],
@@ -2161,7 +2175,7 @@ document.write('<script src="parser.js?v=' + BUILD + '"><\/script><script src="t
   });
   // Q opens the full card for whatever's being hovered (and doesn't turn the map while it does).
   addEventListener('keydown', function (e) {
-    if ((e.key !== 'q' && e.key !== 'Q') || /input|textarea|select/i.test((e.target && e.target.tagName) || '')) return;
+    if ((e.key !== 'q' && e.key !== 'Q') || /input|textarea|select/i.test((e.target && e.target.tagName) || '') || midSecret(e)) return;
     if (tip.hidden || !tipKey || tipFull) return;
     e.stopImmediatePropagation(); e.preventDefault();
     showInfo(tipKey, tipAt[0], tipAt[1], true);
@@ -2186,6 +2200,7 @@ document.write('<script src="parser.js?v=' + BUILD + '"><\/script><script src="t
     txt.append(big, p1); el.append(pile, txt); el.hidden = !books.length;
   }
   function openShelf() {
+    closeFolios('shelf');
     $('shelf-title').textContent = 'The Yukon Library';
     var books = (town.st.library.books || []).filter(function (b) { return !b.projected; }).slice().reverse();
     stackHeight(books);
@@ -2216,6 +2231,7 @@ document.write('<script src="parser.js?v=' + BUILD + '"><\/script><script src="t
   $('shelf-open').addEventListener('click', openShelf);
   // The cinema's film list, newest first.
   function openCinema() {
+    closeFolios('shelf');
     var films = (town.st.cinema.films || []).filter(function (f) { return !f.projected; }).slice().reverse(), rated = films.filter(function (f) { return f.stars != null; });
     $('shelf-title').textContent = 'The Yukon Picture House'; $('shelf-stack').hidden = true;
     var re = films.filter(function (f) { return f.rewatch; }).length;
@@ -2246,6 +2262,7 @@ document.write('<script src="parser.js?v=' + BUILD + '"><\/script><script src="t
   var KIND_TITLE = { lift: 'Lifting', run: 'Run', bike: 'Ride', commute: 'Bike commute', walk: 'Walk', hike: 'Hike', swim: 'Swim', row: 'Paddle', mtb: 'Mountain bike', xcski: 'Cross-country ski', snowboard: 'Snowboarding', sport: 'Sport', mobility: 'Mobility', stairs: 'Stairs', drink: 'Drinks', weight: 'Weigh-in', social: 'With friends', bible: 'Bible reading', book: 'Book finished', movie: 'Film watched' };
   function sourceOf(e) { return e.strava ? 'Strava' : e.kind === 'bible' ? 'Bible log' : e.kind === 'book' ? 'Book tracker' : e.kind === 'movie' ? 'Letterboxd' : 'Workout sheet'; }
   function openRecent() {
+    closeFolios('recent');
     var list = $('recent-list'); list.innerHTML = '';
     var real = events.filter(function (e) { return e.date && !e.projected && !e.planned; });
     var pick = real.map(function (e, i) { return { e: e, i: i }; }).sort(function (a, b) { return a.e.date < b.e.date ? 1 : a.e.date > b.e.date ? -1 : b.i - a.i; }).slice(0, 25);
@@ -2271,7 +2288,7 @@ document.write('<script src="parser.js?v=' + BUILD + '"><\/script><script src="t
   function openCrier() {
     var C = town.crier && town.crier();
     if (!C) { toast('The paper hasn\u2019t come yet'); return; }
-    $('recent').hidden = true;
+    closeFolios('crier');
     var h = '<div class="mast"><b>The Whitehorse Town Crier</b><span>No. ' + C.issue + ' \u00b7 ' + esc(C.date) + ' \u00b7 ' + esc(C.weather) + '</span></div>';
     h += '<div class="lead"><h3>' + esc(C.lead.h) + '</h3><p>' + esc(C.lead.b) + '</p></div><div class="cols">';
     C.stories.forEach(function (st) { h += '<div class="story"><h4>' + esc(st.h) + '</h4><p>' + esc(st.b) + '</p></div>'; });
@@ -2292,7 +2309,7 @@ document.write('<script src="parser.js?v=' + BUILD + '"><\/script><script src="t
     var wh = new Date(Date.now() - 7 * 3600000); if (wh.getUTCDay() === 1 && wh.getUTCHours() < 6) return;
     // (wait until any other card, like a secret just unlocked, has been closed)
     var tries = 0;
-    (function land() { if (++tries > 120) return; if (!$('recent').hidden || !$('crier').hidden || ($('secret') && !$('secret').hidden)) { setTimeout(land, 1500); return; } openCrier(); toast('The Town Crier has arrived!'); })();
+    (function land() { if (++tries > 120) return; if (panelOpen() || ($('secret') && !$('secret').hidden)) { setTimeout(land, 1500); return; } openCrier(); toast('The Town Crier has arrived!'); })();
   };
   // Monday's week in review: the first visit of each week, once any other card has closed.
   function openReview(R) {
@@ -2334,9 +2351,12 @@ document.write('<script src="parser.js?v=' + BUILD + '"><\/script><script src="t
     else if (k === 'cinema') openCinema();
   });
 
+  // A new toast restarts the clock, so the last one's fade can't cut it short.
+  var toastFade = null, toastHide = null;
   function toast(msg) {
-    var t = $('toast'); t.textContent = msg; t.hidden = false; t.style.opacity = 1;
-    setTimeout(function () { t.style.opacity = 0; setTimeout(function () { t.hidden = true; }, 450); }, 3200);
+    var t = $('toast'); clearTimeout(toastFade); clearTimeout(toastHide);
+    t.textContent = msg; t.hidden = false; t.style.opacity = 1;
+    toastFade = setTimeout(function () { t.style.opacity = 0; toastHide = setTimeout(function () { t.hidden = true; }, 450); }, 3200);
   }
 
   // ---- data ----
@@ -2395,7 +2415,7 @@ document.write('<script src="parser.js?v=' + BUILD + '"><\/script><script src="t
     var FUTURE_DAYS = Math.round(365.25 * years);
     var DAY = 86400000, now = new Date(); now.setHours(12, 0, 0, 0);
     var T0 = now.getTime();
-    var sheetDated = base.filter(function (e) { return e.date && !e.strava && e.kind !== 'bible' && e.kind !== 'book'; }).map(function (e) { return e.date; }).sort();
+    var sheetDated = base.filter(function (e) { return e.date && !e.strava && e.kind !== 'bible' && e.kind !== 'book' && e.kind !== 'movie'; }).map(function (e) { return e.date; }).sort();
     if (!sheetDated.length) return [];
     var sheetStart = sheetDated[0], byKind = {};
     base.forEach(function (e) { if (e.date && e.date <= now.toISOString().slice(0, 10)) (byKind[e.kind] = byKind[e.kind] || []).push(e); });
@@ -2520,6 +2540,7 @@ document.write('<script src="parser.js?v=' + BUILD + '"><\/script><script src="t
   function setStatus(text, state) {
     $('status').textContent = text;
     $('dot').className = 'dot' + (state ? ' ' + state : '');
+    syncRecords();
   }
   function setNotice(html) {
     var n = $('notice');
@@ -2559,11 +2580,17 @@ document.write('<script src="parser.js?v=' + BUILD + '"><\/script><script src="t
   }
   function sheetsOf(result) {
     if (typeof XLSX === 'undefined') throw readFail('The spreadsheet reader didn’t load. Reload the page.');
-    var b64 = findBase64(result);
-    if (!b64) throw readFail('Google Drive answered, but without the file in it.');
-    var wb;
-    try { wb = XLSX.read(b64.replace(/\s+/g, ''), { type: 'base64', cellStyles: true }); }
-    catch (e) { throw readFail('The file Google Drive sent isn’t a readable spreadsheet.'); }
+    // On the website the file arrives as raw bytes; through Google Drive it's base64 text.
+    var raw = result && result.payload && result.payload.arrayBuffer, wb;
+    if (raw instanceof ArrayBuffer || ArrayBuffer.isView(raw)) {
+      try { wb = XLSX.read(raw instanceof ArrayBuffer ? new Uint8Array(raw) : raw, { type: 'array', cellStyles: true }); }
+      catch (e) { throw readFail('The saved spreadsheet isn’t readable.'); }
+    } else {
+      var b64 = findBase64(result);
+      if (!b64) throw readFail('Google Drive answered, but without the file in it.');
+      try { wb = XLSX.read(b64.replace(/\s+/g, ''), { type: 'base64', cellStyles: true }); }
+      catch (e) { throw readFail('The file Google Drive sent isn’t a readable spreadsheet.'); }
+    }
     // Keep each cell's text and its fill colour (green is done, yellow rest, red missed). Google
     // Sheets saves its palette colours as theme colours, so look those up in the workbook's theme.
     var THEME = ['FFFFFF', '000000', 'FFFFFF', '000000', '4285F4', 'EA4335', 'FBBC04', '34A853', 'FF6D01', '46BDC6'];
@@ -2705,7 +2732,7 @@ document.write('<script src="parser.js?v=' + BUILD + '"><\/script><script src="t
   // ---- Bible reading log ----
   // A second spreadsheet: each chapter read builds the church.
   var BIBLE_ID = '18H8UIzPnUcA-tuPPp8i17TbBM9CE_TSY3s4U0hl5XuA', bibleEvents = null, bibleBusy = false, bibleUnwatch = null;
-  function setBible(text, state) { $('bstatus').textContent = text; $('bdot').className = 'dot' + (state ? ' ' + state : ''); }
+  function setBible(text, state) { $('bstatus').textContent = text; $('bdot').className = 'dot' + (state ? ' ' + state : ''); syncRecords(); }
   // The plan only knows the day a reading was scheduled; the updater remembers the day each tick
   // first appeared, so use that. A tick newer than the last update was made since then: today.
   function fixBibleDates(evs) {
@@ -2752,7 +2779,7 @@ document.write('<script src="parser.js?v=' + BUILD + '"><\/script><script src="t
   var READING_ID = '12y_x_81x0vXwEpqRJrU5eJaUcmWHCnVl7XMGSq_guTE';
   function lsGet(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
   function lsSet(k, v) { try { if (v) localStorage.setItem(k, v); else localStorage.removeItem(k); } catch (e) {} }
-  function setReading(text, state) { $('rstatus').textContent = text; $('rdot').className = 'dot' + (state ? ' ' + state : ''); }
+  function setReading(text, state) { $('rstatus').textContent = text; $('rdot').className = 'dot' + (state ? ' ' + state : ''); syncRecords(); }
   function readingLoaded(evs, from) {
     var changed = JSON.stringify(evs) !== JSON.stringify(readingEvents);
     readingEvents = evs;
@@ -2812,7 +2839,7 @@ document.write('<script src="parser.js?v=' + BUILD + '"><\/script><script src="t
     var fl = allFilms(), last = fl[fl.length - 1];
     setMovies('Films: ' + fl.length + ' from Letterboxd' + (last ? ' \u00b7 latest: ' + last.title + ' (' + last.day + ')' : ''), 'live'); $('films-open').hidden = false;
   }
-  function setMovies(text, state) { $('mstatus').textContent = text; $('mdot').className = 'dot' + (state ? ' ' + state : ''); }
+  function setMovies(text, state) { $('mstatus').textContent = text; $('mdot').className = 'dot' + (state ? ' ' + state : ''); syncRecords(); }
   // A Letterboxd export is a CSV. Converted to a Google Sheet it exports as xlsx; left as a CSV
   // file Drive hands it over as-is, so try both.
   function movieSheets(r) {
@@ -2885,7 +2912,7 @@ document.write('<script src="parser.js?v=' + BUILD + '"><\/script><script src="t
   var STRAVA_SINCE = '2026-06-22'; // the Monday Phase 2 began
   var stravaActs = null, stravaBusy = false, sheetData = null;
   function stravaWanted() { try { return localStorage.getItem(STRAVA_KEY) === '1'; } catch (e) { return false; } }
-  function setStrava(text, state) { $('sstatus').textContent = text; $('sdot').className = 'dot' + (state ? ' ' + state : ''); }
+  function setStrava(text, state) { $('sstatus').textContent = text; $('sdot').className = 'dot' + (state ? ' ' + state : ''); syncRecords(); }
 
   var STRAVA_KINDS = [
     [/^(run|trailrun|virtualrun)$/i, 'run'], [/mountainbike/i, 'mtb'], [/swim/i, 'swim'], [/nordicski|rollerski/i, 'xcski'], [/ride|velomobile|handcycle/i, 'bike'], [/^hike$/i, 'hike'], [/^walk$/i, 'walk'],
@@ -2970,30 +2997,49 @@ document.write('<script src="parser.js?v=' + BUILD + '"><\/script><script src="t
   $('strava').addEventListener('click', function () { setNotice(''); connectStrava(); });
 
   // ---- Refresh everything: the workout sheet, Strava, the Bible log, the reading log and films ----
+  // On the website the saved data files (films, weather, commute temperatures, the Bible plan's
+  // ticks, the aurora forecast) are scripts: swap each for a fresh copy, then go on. Live numbers
+  // fetched since the page opened aren't replaced by an older saved copy.
+  var SITE_DATA = ['films', 'weather', 'commute_wx', 'bible_ticks', 'aurora'];
+  function reloadSiteData(then) {
+    var left = SITE_DATA.length, liveWx = window.COMMUTE_WX, liveKp = window.AURORA_KP;
+    function done() {
+      if (--left) return;
+      if (liveWx && window.COMMUTE_WX && window.COMMUTE_WX !== liveWx) for (var d in liveWx) if (!(d in window.COMMUTE_WX)) window.COMMUTE_WX[d] = liveWx[d];
+      if (liveKp && liveKp.live && (!window.AURORA_KP || !window.AURORA_KP.at || window.AURORA_KP.at < liveKp.at)) window.AURORA_KP = liveKp;
+      if (town && town.applyCommuteWx) town.applyCommuteWx();
+      then();
+    }
+    SITE_DATA.forEach(function (name) {
+      Array.prototype.forEach.call(document.querySelectorAll('script[src^="data/' + name + '.js"]'), function (old) { old.remove(); });
+      var sc = document.createElement('script');
+      sc.src = 'data/' + name + '.js?v=' + Date.now();
+      sc.onload = sc.onerror = done;
+      document.head.appendChild(sc);
+    });
+  }
   function refreshAll() {
     if (typeof loadNutrition === 'function') loadNutrition();
     setNotice('');
     var b = $('refresh-all'); b.disabled = true; b.textContent = '\u27F3 Refreshing\u2026';
     setTimeout(function () { b.disabled = false; b.innerHTML = '&#10227; Refresh everything'; }, 4000);
+    if (window.SITE_MODE) reloadSiteData(refreshData); else refreshData();
+  }
+  function refreshData() {
     bibleEvents = null; readingEvents = null; movieEvents = null;
     manualSync();
     loadBible();
     loadReading();
     if (lsGet(MOVIE_KEY)) loadMovies();
     if (stravaWanted()) connectStrava();
-    // On the website the Letterboxd diary is a saved file too: read the latest copy.
+    // On the website the Letterboxd diary is a saved file too (just reloaded): use the latest copy.
     if (window.SITE_MODE) {
-      var sc = document.createElement('script');
-      sc.src = 'data/films.js?v=' + Date.now();
-      sc.onload = function () {
-        if (window.SITE_FILMS) snapFilms = window.SITE_FILMS.map(function (f) {
-          return { kind: 'movie', title: f[0], year: f[1] ? String(f[1]) : '', stars: f[3], rewatch: !!f[4], date: f[2], cover: f[5] || '', review: f[6] || '',
-            day: new Date(f[2] + 'T12:00:00').toLocaleDateString('en-CA', { month: 'short', day: 'numeric' }), label: f[0], phase: 'Films', friends: [], dogs: [] };
-        });
-        if (!lsGet(MOVIE_KEY)) snapStatus();
-        if (sheetData) applyEvents(withBible(mergeStrava(sheetData.events)), sheetData.phases, true);
-      };
-      document.head.appendChild(sc);
+      if (window.SITE_FILMS) snapFilms = window.SITE_FILMS.map(function (f) {
+        return { kind: 'movie', title: f[0], year: f[1] ? String(f[1]) : '', stars: f[3], rewatch: !!f[4], date: f[2], cover: f[5] || '', review: f[6] || '',
+          day: new Date(f[2] + 'T12:00:00').toLocaleDateString('en-CA', { month: 'short', day: 'numeric' }), label: f[0], phase: 'Films', friends: [], dogs: [] };
+      });
+      if (!lsGet(MOVIE_KEY)) snapStatus();
+      if (sheetData) applyEvents(withBible(mergeStrava(sheetData.events)), sheetData.phases, true);
     }
   }
   $('refresh-all').addEventListener('click', refreshAll);
@@ -3024,7 +3070,7 @@ document.write('<script src="parser.js?v=' + BUILD + '"><\/script><script src="t
       if (!days.length) throw new Error('none yet');
       nutriDays = days; town.setNutrition(days, nutriTargets());
       var last = days[days.length - 1], T = nutriTargets();
-      $('cdot').className = 'dot live';
+      $('cdot').className = 'dot live'; syncRecords();
       $('cstatus').textContent = 'Cronometer: ' + days.length + ' days, to ' + dayLabel(last.date) + ' \u00b7 target ' + T.kcal + ' kcal, ' + T.protein + ' g protein';
     }).catch(function () { $('cstatus').textContent = 'Cronometer: not linked yet (see the setup steps)'; });
   }
@@ -3118,14 +3164,7 @@ document.write('<script src="parser.js?v=' + BUILD + '"><\/script><script src="t
       }
       // Basketball, hockey, climbing and every other sport come from the sheet only.
       if (a.kind === 'hockey' || a.kind === 'climb' || a.kind === 'sport') return;
-      if (a.kind === 'hockey') {
-        var hm = kept.filter(function (e) { return !e.strava && e.date === a.date && e.kind === 'sport' && e.sport === 'Hockey'; })[0];
-        if (hm) { hm.strava = true; hm.label += ' · Strava'; }
-        else added.push({ kind: 'sport', sport: 'Hockey', date: a.date, day: dayLabel(a.date), label: a.name, phase: 'Strava', strava: true, friends: [], dogs: [],
-          _t: new Date(a.when).getTime() || new Date(a.date + 'T12:00:00').getTime() });
-        return;
-      }
-      var kind = a.kind === 'climb' ? 'sport' : a.kind, sportName = a.kind === 'climb' ? 'Climbing' : a.sport;
+      var kind = a.kind, sportName = a.sport;
       var match = kept.filter(function (e) { return !e.strava && e.date === a.date && e.kind === kind && (kind !== 'sport' || e.sport === sportName); })[0]
         || (FAMILY[kind] === 'foot' ? kept.filter(function (e) { return !e.strava && e.date === a.date && FAMILY[e.kind] === 'foot'; })[0] : null);
       // New sports, yoga and stair sessions that are only in Strava still count.
@@ -3189,11 +3228,6 @@ document.write('<script src="parser.js?v=' + BUILD + '"><\/script><script src="t
   }
   minimizable($('title-card'), $('title-min'), 'fittertown:min:title', 'the title panel');
   minimizable($('timeline-card'), $('timeline-min'), 'fittertown:min:timeline', 'the timeline');
-  (function () {
-    var L = $('ledger');
-    if (lsGet('fittertown:min:ledger') === '1') L.open = false;
-    L.addEventListener('toggle', function () { lsSet('fittertown:min:ledger', L.open ? '' : '1'); });
-  })();
 
   var stage = 'claude';
   // If a step hangs, say which one instead of sitting on "Connecting".

@@ -14,11 +14,6 @@
   } catch (e) {}
 
   window.SITE_MODE = true;
-  function base64(buf) {
-    var bytes = new Uint8Array(buf), s = '';
-    for (var i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
-    return btoa(s);
-  }
   function file(path, as) {
     return fetch(path + '?v=' + Date.now(), { cache: 'no-store' }).then(function (r) {
       if (!r.ok) throw new Error(path + ': ' + r.status);
@@ -31,7 +26,8 @@
       if (server === 'Strava') return file('data/strava.json', 'json').catch(function () { return []; }).then(function (acts) { return { payload: { activities: acts, has_next_page: false } }; });
       var path = SHEETS[input && input.fileId];
       if (!path) return Promise.reject(new Error('No published copy of that file'));
-      return file(path).then(function (buf) { return { payload: { content: base64(buf) } }; });
+      // The raw bytes: the page reads them straight into the spreadsheet reader (no base64 round trip).
+      return file(path).then(function (buf) { return { payload: { arrayBuffer: buf } }; });
     },
     watchTool: function () { return function () {}; },
     describeTool: function () { return Promise.resolve({ inputSchema: { properties: {} } }); }
