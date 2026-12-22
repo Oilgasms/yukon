@@ -19304,7 +19304,7 @@
           'Every run plants a tree, plus one more for each 5 km. Short or interval runs grow birches, 5\u201310 km road runs maples, 10 km+ giant oaks, trail runs spruces, a half marathon or more a sequoia. Longer runs grow bigger trees.',
           gl.length ? 'Groves: ' + gl.join(', ') + '.' : '',
           f.trees.length < FOREST.length ? (FOREST.length - f.trees.length) + ' spots left in the forest, then the wild woods spread out across the countryside.' : (f.wild || 0) < WILD.length ? 'The forest is full, so new trees spread into the wild woods: ' + (WILD.length - (f.wild || 0)) + ' spots left there.' : 'Every spot is planted, so new runs make each grove\u2019s smallest trees grow.', tail] };
-        if (rev) { RI.title = 'A tree from a run'; RI.lines.unshift(rev.day + ' \u00b7 ' + (rev.label || 'Run') + ' \u00b7 ' + km(rev.exactKm || rev.km || 0) + (rev.elev ? ' \u00b7 ' + Math.round(rev.elev) + ' m climbed' : '')); RI.ev = rev; }
+        if (rev) { RI.title = 'A tree from a run'; RI.lines = RI.lines.filter(function (l) { return !/^Last: /.test(l); }); RI.lines.unshift(rev.day + ' \u00b7 ' + (rev.label || 'Run') + ' \u00b7 ' + km(rev.exactKm || rev.km || 0) + (rev.elev ? ' \u00b7 ' + Math.round(rev.elev) + ' m climbed' : '')); RI.ev = rev; }
         return RI;
       case 'bike':
         var fl = s.bike.fields, cur = fl[fl.length - 1], left = cur ? cur.cols * cur.rows - cur.n : 0;
@@ -20911,9 +20911,6 @@
       case 'fiddle': // a bar of a reel, somewhere over in the pub
         (function () { var tunes = [[659, 587, 523, 587, 659, 659, 659], [784, 659, 587, 523, 440, 523, 587], [523, 587, 659, 784, 659, 587, 523], [440, 523, 659, 587, 523, 494, 440]], tn = tunes[Math.floor(Math.random() * tunes.length)];
           tn.forEach(function (fq, i) { tone('sawtooth', fq, 0, 0.022 * v, 0.02, 0.17, t + i * 0.19, 1700); tone('sawtooth', fq / 2, 0, 0.008 * v, 0.02, 0.17, t + i * 0.19, 900); }); })(); break;
-      case 'crackle': // a log popping in the fire: a sharp tick, sometimes a little run of them
-        for (var ck = 0, nk = 1 + Math.floor(Math.random() * 3); ck < nk; ck++) noise('highpass', 2200 + Math.random() * 2500, 0.8, (0.05 + Math.random() * 0.06) * v, 0.012 + Math.random() * 0.02, t + ck * (0.03 + Math.random() * 0.07));
-        break;
       case 'clink': // two glasses touching across the room, muffled
         [0, 0.05 + Math.random() * 0.04].forEach(function (d, i) { var f0 = 2600 + Math.random() * 1400 + i * 180; tone('sine', f0, f0 * 0.995, 0.02 * v, 0.002, 0.35, t + d, 5200); tone('sine', f0 * 2.7, 0, 0.006 * v, 0.002, 0.15, t + d); });
         break;
