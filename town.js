@@ -12816,6 +12816,9 @@
     f.runs++; f.km += km;
     f.kinds[kind] = (f.kinds[kind] || 0) + 1;
     var main = this.plantRunTree(kind, grove, 0.8 + Math.min(km, 30) / 40, delay);
+    // the run's own tree answers to that run when you hover it (its climb drawn in the card)
+    var ri = (f.evs || (f.evs = [])).push(ev) - 1;
+    if (main) main.traverse(function (m) { if (m.userData && m.userData.pick === 'run') m.userData.pick = 'run:' + ri; });
     this.endurancePRs('run', ev, main, delay);
     var extra = Math.min(12, Math.floor(km / 5));
     for (var e = 0; e < extra; e++) this.plantRunTree(UNDERSTORY[kind] || 'maple', grove, 0.75 + (e % 3) * 0.08, delay + 120 + e * 70);
@@ -18945,7 +18948,7 @@
     if (key === 'lostitem' && this.lostHere) return { title: 'A lost ' + this.lostHere.what, lines: ['Somebody left it behind. Press E to pick it up and find its owner.'] };
     if (key === 'gift' && this.giftTo) return { title: 'A gift for ' + this.giftTo.name, lines: ['Press E to give them what you’re carrying.'] };
     if (key === 'icehole') return { title: 'Fish through the ice', lines: ['A hole cut in the lake ice, a stool beside it. Press E to drop a line.'] };
-    var s = this.st, p = key.split(':'), last = s.last[p[0] === 'balloon' ? 'bike' : key];
+    var s = this.st, p = key.split(':'), last = s.last[p[0] === 'balloon' ? 'bike' : p[0] === 'run' ? 'run' : key];
     var tail = last ? 'Last: ' + last.day + ' · ' + last.label : '';
     var km = function (v) { return Math.round(v) + ' km'; };
     var plural = function (n, w) { return n + ' ' + w + (n === 1 ? '' : 's'); };
@@ -19149,10 +19152,13 @@
       case 'run':
         var f = s.forest, mix = Object.keys(f.kinds).map(function (k) { return f.kinds[k] + ' ' + TREE_NAMES[k]; }).join(', ');
         var gl = Object.keys(GROVES).filter(function (k) { return f.groves && f.groves[k] && f.groves[k].length; }).map(function (k) { return f.groves[k].length + ' in ' + GROVES[k].name; });
-        return { title: 'The running forest', lines: [plural(f.runs, 'run') + ' · ' + km(f.km) + ' · ' + plural(f.trees.length, 'tree'),
+        var rev = p[1] != null && f.evs ? f.evs[+p[1]] : null;
+        var RI = { title: 'The running forest', lines: [plural(f.runs, 'run') + ' · ' + km(f.km) + ' · ' + plural(f.trees.length, 'tree'),
           'Every run plants a tree, plus one more for each 5 km. Short or interval runs grow birches, 5\u201310 km road runs maples, 10 km+ giant oaks, trail runs spruces, a half marathon or more a sequoia. Longer runs grow bigger trees.',
           gl.length ? 'Groves: ' + gl.join(', ') + '.' : '',
           f.trees.length < FOREST.length ? (FOREST.length - f.trees.length) + ' spots left in the forest, then the wild woods spread out across the countryside.' : (f.wild || 0) < WILD.length ? 'The forest is full, so new trees spread into the wild woods: ' + (WILD.length - (f.wild || 0)) + ' spots left there.' : 'Every spot is planted, so new runs make each grove\u2019s smallest trees grow.', tail] };
+        if (rev) { RI.title = 'A tree from a run'; RI.lines.unshift(rev.day + ' \u00b7 ' + (rev.label || 'Run') + ' \u00b7 ' + km(rev.exactKm || rev.km || 0) + (rev.elev ? ' \u00b7 ' + Math.round(rev.elev) + ' m climbed' : '')); RI.ev = rev; }
+        return RI;
       case 'bike':
         var fl = s.bike.fields, cur = fl[fl.length - 1], left = cur ? cur.cols * cur.rows - cur.n : 0;
         return { title: 'The farmland', lines: [plural(s.bike.sessions, 'ride') + ' · ' + km(s.bike.km) + ' · ' + plural(s.bike.crops.length, 'crop') + ' in ' + plural(fl.length, 'field'),
@@ -19160,7 +19166,8 @@
           'A new barn every 8 fields. Rides of ' + BALLOON_KM + ' km or more also launch a balloon. Rides come from Strava (not tagged Commute).', tail] };
       case 'balloon':
         var b = s.bike.balloons[+p[1]];
-        return { title: 'Long ride balloon', lines: [b.ev.day + ' · ' + b.ev.label, km(b.ev.km) + (b.ev.elev ? ' · ' + Math.round(b.ev.elev) + ' m climbed' : ''), plural(s.bike.balloons.length, 'balloon') + ' in the sky. Bigger rides fly bigger balloons.'] };
+        if (!b) return null;
+        return { title: 'Long ride balloon', ev: b.ev, lines: [b.ev.day + ' · ' + b.ev.label, km(b.ev.km) + (b.ev.elev ? ' · ' + Math.round(b.ev.elev) + ' m climbed' : ''), plural(s.bike.balloons.length, 'balloon') + ' in the sky. Bigger rides fly bigger balloons.'] };
       case 'commute':
         var c = s.commute;
         return { title: 'The commute to Yukon University', lines: [plural(c.n, 'commute') + ' · ' + km(c.km),
@@ -19195,7 +19202,7 @@
       case 'hike':
         var h = s.hike, peaks = h.peaks.filter(Boolean), done = peaks.filter(function (x) { return x.done; }).length;
         var cur = peaks[peaks.length - 1];
-        return { title: 'The mountain range', lines: [plural(h.sessions, 'hike') + ' · ' + km(h.km) + (h.elev ? ' · ' + Math.round(h.elev) + ' m climbed' : ''),
+        return { title: 'The mountain range', ev: s.last.hike && s.last.hike.strava ? s.last.hike : null, evLabel: 'your last hike', lines: [plural(h.sessions, 'hike') + ' · ' + km(h.km) + (h.elev ? ' · ' + Math.round(h.elev) + ' m climbed' : ''),
           plural(peaks.length, 'peak') + ' so far, ' + done + ' at full height.',
           cur && !cur.done ? 'Current peak: ' + cur.h.toFixed(1) + ' of ' + cur.def.h.toFixed(1) + ' tall.' : '',
           'Each hike raises the range, more for bigger climbs. New peaks rise along the ridge as older ones top out, and every finished peak gets a summit cairn.', s.stairs.n ? plural(s.stairs.n, 'stair session') + ' helped too.' : '', tail] };

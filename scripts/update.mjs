@@ -53,6 +53,17 @@ async function saveToken(secret, token) {
   await mkdir(new URL('../state/', import.meta.url), { recursive: true });
   await writeFile(TOKEN_FILE, [iv, c.getAuthTag(), data].map((b) => b.toString('base64')).join('.') + '\n');
 }
+// n heights at even steps along the distance (or the samples, without distance), in whole metres.
+function resample(alt, dist, n) {
+  const out = [], D = dist && dist.length === alt.length ? dist : alt.map((_, i) => i), end = D[D.length - 1] || 1;
+  for (let k = 0, j = 0; k < n; k++) {
+    const at = end * k / (n - 1);
+    while (j < D.length - 2 && D[j + 1] < at) j++;
+    const span = D[j + 1] - D[j] || 1, u = Math.max(0, Math.min(1, (at - D[j]) / span));
+    out.push(Math.round(alt[j] + (alt[j + 1] - alt[j]) * u));
+  }
+  return out;
+}
 async function strava() {
   const { STRAVA_CLIENT_ID: id, STRAVA_CLIENT_SECRET: secret, STRAVA_CODE: code } = process.env;
   if (!id || !secret) return `skipped (secrets missing: ${[!id && 'STRAVA_CLIENT_ID', !secret && 'STRAVA_CLIENT_SECRET'].filter(Boolean).join(', ')})`;
@@ -74,12 +85,28 @@ async function strava() {
     acts = acts.concat(batch);
     if (batch.length < 100) break;
   }
-  // Keep only what the town uses (no maps or GPS).
+  // Keep only what the town uses (no maps or GPS): the summary, plus a rough elevation profile
+  // (about 18 heights in metres, evenly spaced along the distance) for anything that climbs.
+  const old = {};
+  try { for (const o of JSON.parse(await readFile(new URL('strava.json', DATA), 'utf8'))) if (o.id && o.profile) old[o.id] = o.profile; } catch {}
   const slim = acts
-    .map((a) => ({ name: a.name, sport_type: a.sport_type || a.type, start_date_local: a.start_date_local, distance: a.distance, total_elevation_gain: a.total_elevation_gain, moving_time: a.moving_time, commute: !!a.commute }))
+    .map((a) => ({ id: a.id, name: a.name, sport_type: a.sport_type || a.type, start_date_local: a.start_date_local, distance: a.distance, total_elevation_gain: a.total_elevation_gain, moving_time: a.moving_time, commute: !!a.commute, profile: old[a.id] }))
     .sort((a, b) => (a.start_date_local < b.start_date_local ? -1 : 1));
+  // New profiles, newest first, a few dozen a run (Strava allows 100 requests every 15 minutes).
+  const want = slim.filter((a) => !a.profile && a.id && a.distance >= 1500 && a.total_elevation_gain >= 10 && !a.commute).reverse().slice(0, 40);
+  let got = 0;
+  for (const a of want) {
+    try {
+      const res = await fetch(`https://www.strava.com/api/v3/activities/${a.id}/streams?keys=altitude,distance&key_by_type=true&series_type=distance&resolution=low`, { headers: { authorization: 'Bearer ' + tok.access_token } });
+      if (res.status === 429) break; // rate limited: the rest wait for tomorrow
+      if (!res.ok) continue;
+      const st = await res.json(), alt = st.altitude && st.altitude.data, dist = st.distance && st.distance.data;
+      if (!alt || alt.length < 4) { a.profile = []; continue; }
+      a.profile = resample(alt, dist, 18); got++;
+    } catch {}
+  }
   await writeFile(new URL('strava.json', DATA), JSON.stringify(slim));
-  return `${slim.length} activities`;
+  return `${slim.length} activities, ${got} new elevation profiles`;
 }
 
 // Letterboxd: the public feed shows the last 50 diary entries, so new ones are added to

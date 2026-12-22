@@ -435,6 +435,12 @@ h2 { font-family: var(--display); font-weight: 400; }
 .al-chart .bar2 { fill: var(--cold); opacity: 0.35; }
 .al-chart .dot2 { fill: var(--card); stroke: var(--cold); stroke-width: 2; }
 .al-chart text.l2 { fill: var(--cold); }
+.spark { margin: 6px 0 2px; }
+.spark svg { width: 220px; max-width: 100%; height: auto; display: block; overflow: visible; }
+.spark .sf { fill: var(--ink); opacity: 0.08; }
+.spark .sl { fill: none; stroke: var(--ink); stroke-width: 1.4; stroke-linejoin: round; stroke-linecap: round; }
+.spark circle { fill: var(--rubric); }
+.spark text { font: italic 400 10.5px var(--body); fill: var(--muted); }
 .al-keys { display: flex; flex-wrap: wrap; gap: 2px 0; margin: 3px 0 1px; font: 400 12.5px var(--body); color: var(--muted); }
 .al-key { display: inline-flex; align-items: center; gap: 5px; margin-right: 12px; }
 .al-key i { display: inline-block; width: 14px; height: 3px; border-radius: 2px; background: var(--bar); }
@@ -2238,6 +2244,27 @@ document.write('<script src="parser.js?v=' + BUILD + '"><\/script><script src="t
   var tip = $('tip'), tipKey = null, tipFull = false, tipAt = [0, 0];
   function showTip(x, y) { var k = town.pick(x, y); if (k === tipKey && !tip.hidden) { tipAt = [x, y]; placeTip(x, y); return; } showInfo(k, x, y, false); }
   function placeTip(x, y) { tip.style.left = Math.min(Math.max(x, 140), innerWidth - 140) + 'px'; tip.style.top = Math.max(y, tipFull ? 160 : 60) + 'px'; }
+  // Elevation profiles (about 18 heights per activity) saved by the nightly update in data/strava.json,
+  // matched to a Strava event by its start time. Read once; on claude.ai from the public repo.
+  var PROFILES = null;
+  function profKey(w) { return String(w || '').replace(' ', 'T').slice(0, 16); }
+  (function loadProfiles() {
+    var get = function (u) { return fetch(u, { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }); };
+    get('data/strava.json').catch(function () { return get('https://raw.githubusercontent.com/Oilgasms/yukon/main/data/strava.json'); }).then(function (list) {
+      PROFILES = {}; (list || []).forEach(function (a) { if (a.profile && a.profile.length > 2) PROFILES[profKey(a.start_date_local)] = a.profile; });
+    }).catch(function () { PROFILES = {}; });
+  })();
+  function profileOf(ev) { return PROFILES && ev.when ? PROFILES[profKey(ev.when)] || null : null; }
+  // a tiny ink sparkline of the climb: filled under the line, the high point marked
+  function sparkSvg(h, label) {
+    var W = 220, H = 46, lo = Math.min.apply(null, h), hi = Math.max.apply(null, h), sp = Math.max(hi - lo, 20), n = h.length;
+    var x = function (i) { return 2 + (W - 4) * i / (n - 1); }, y = function (v) { return H - 6 - (H - 14) * (v - lo) / sp; };
+    var d = h.map(function (v, i) { return (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(v).toFixed(1); }).join(''), top = h.indexOf(hi);
+    return '<svg viewBox="0 0 ' + W + ' ' + H + '" aria-label="Elevation profile"><path class="sf" d="' + d + 'L' + x(n - 1) + ' ' + (H - 2) + 'L2 ' + (H - 2) + 'Z"/><path class="sl" d="' + d + '"/>' +
+      '<circle cx="' + x(top).toFixed(1) + '" cy="' + y(hi).toFixed(1) + '" r="2.2"/><text x="' + Math.min(W - 2, Math.max(30, x(top))).toFixed(1) + '" y="8" text-anchor="' + (x(top) > W - 30 ? 'end' : 'middle') + '">' + Math.round(hi) + ' m</text>' +
+      '<text x="2" y="' + H + '" class="lo">' + (label ? label + ': ' : '') + Math.round(hi - lo) + ' m high to low</text></svg>';
+  }
+  window.showInfo = function (key) { showInfo(key, innerWidth / 2, innerHeight / 2, true); }; // (for the console)
   function showInfo(key, x, y, full) {
     if (full === undefined) full = true;
     var info = key && town.info(key);
@@ -2251,6 +2278,8 @@ document.write('<script src="parser.js?v=' + BUILD + '"><\/script><script src="t
       tip.classList.remove('wide'); placeTip(x, y); tip.hidden = false; return;
     }
     info.lines.filter(Boolean).forEach(function (l) { var p = document.createElement('p'); p.textContent = l; tip.append(p); });
+    var prof = info.ev && profileOf(info.ev);
+    if (prof) { var sk = document.createElement('div'); sk.className = 'spark'; sk.innerHTML = sparkSvg(prof, info.evLabel); tip.append(sk); }
     tip.classList.toggle('wide', !!info.books);
     if (info.books) {
       var ul = document.createElement('ul'), shown2 = info.books.slice(0, 12);
@@ -3259,7 +3288,7 @@ document.write('<script src="parser.js?v=' + BUILD + '"><\/script><script src="t
     acts.forEach(function (a) {
       if (fromStrava[a.kind]) {
         var ev = { kind: a.kind, km: a.km != null ? Math.round(a.km * 10) / 10 : 5, elev: a.elev, date: a.date, day: dayLabel(a.date),
-          label: a.name, phase: 'Strava', strava: true, friends: [], dogs: [], sub: a.sub, secs: a.secs, exactKm: a.km, legs: a.legs || 1 };
+          label: a.name, phase: 'Strava', strava: true, friends: [], dogs: [], sub: a.sub, secs: a.secs, exactKm: a.km, legs: a.legs || 1, when: a.when };
         // a green commute day where Strava caught only one leg: the standard there-and-back distance
         if (a.kind === 'commute' && sheetCommute[a.date] && (a.legs || 1) < 2 && ev.km < 10) { ev.secs = ev.secs && a.km > 0 ? Math.round(ev.secs * 10 / a.km) : null; ev.km = 10; ev.exactKm = 10; } // (the time scaled with it, so the ride's speed stays true)
         // Keep training partners from the sheet's run or ride on the same day.
