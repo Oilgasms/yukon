@@ -9019,6 +9019,7 @@
     function wallOf(x, z) { return Math.abs(z) > R.hz - 0.7 ? walls[z < 0 ? 0 : 2].g : Math.abs(x) > R.hx - 0.7 ? walls[x < 0 ? 1 : 3].g : g; }
     function lamp(x, y, z) { var par = wallOf(x, z), c = new T.Mesh(self.geo.box, G.lamp); c.scale.set(0.16, 0.2, 0.16); c.position.set(x, y, z); par.add(c); var h = new T.Mesh(self.geo.ball, G.halo); h.scale.setScalar(0.5); h.position.set(x, y, z); par.add(h); }
     function fireplace(x, z, ry, stove) {
+      D.hearth = true; // (stepAmbient crackles while you're in a room with a fire)
       var f = new T.Group(); f.position.set(x, F, z); f.rotation.y = ry; wallOf(x, z).add(f);
       if (stove) {
         // a little iron wood stove with a pipe up through the roof
@@ -20855,6 +20856,12 @@
       case 'fiddle': // a bar of a reel, somewhere over in the pub
         (function () { var tunes = [[659, 587, 523, 587, 659, 659, 659], [784, 659, 587, 523, 440, 523, 587], [523, 587, 659, 784, 659, 587, 523], [440, 523, 659, 587, 523, 494, 440]], tn = tunes[Math.floor(Math.random() * tunes.length)];
           tn.forEach(function (fq, i) { tone('sawtooth', fq, 0, 0.022 * v, 0.02, 0.17, t + i * 0.19, 1700); tone('sawtooth', fq / 2, 0, 0.008 * v, 0.02, 0.17, t + i * 0.19, 900); }); })(); break;
+      case 'crackle': // a log popping in the fire: a sharp tick, sometimes a little run of them
+        for (var ck = 0, nk = 1 + Math.floor(Math.random() * 3); ck < nk; ck++) noise('highpass', 2200 + Math.random() * 2500, 0.8, (0.05 + Math.random() * 0.06) * v, 0.012 + Math.random() * 0.02, t + ck * (0.03 + Math.random() * 0.07));
+        break;
+      case 'clink': // two glasses touching across the room, muffled
+        [0, 0.05 + Math.random() * 0.04].forEach(function (d, i) { var f0 = 2600 + Math.random() * 1400 + i * 180; tone('sine', f0, f0 * 0.995, 0.02 * v, 0.002, 0.35, t + d, 5200); tone('sine', f0 * 2.7, 0, 0.006 * v, 0.002, 0.15, t + d); });
+        break;
       case 'wood': noise('lowpass', 900, 1, 0.22 * v, 0.07, t); tone('sine', 140, 90, 0.18 * v, 0.003, 0.06, t); break;
       case 'gravel': noise('bandpass', 2600, 0.6, 0.12 * v, 0.06, t); noise('bandpass', 4200, 0.8, 0.06 * v, 0.04, t + 0.02); break;
       case 'snow': noise('lowpass', 1300, 0.5, 0.16 * v, 0.11, t); break;
@@ -23023,7 +23030,7 @@
   // ---- the sound of the place: wind, running water, loons, distant bells, a train's whistle ----
   Town.prototype.stepAmbient = function (dt, now) {
     var A = this.audio;
-    if (!this.soundOn || !A) { if (this.amb) { this.amb.wind.g.gain.value = 0; this.amb.water.g.gain.value = 0; } return; }
+    if (!this.soundOn || !A) { if (this.amb) { this.amb.wind.g.gain.value = 0; this.amb.water.g.gain.value = 0; this.amb.hearth.g.gain.value = 0; } return; }
     var ctx = A.ctx, self = this;
     if (!this.amb) {
       var loop = function (type, freq, q) {
@@ -23032,7 +23039,7 @@
         var g = ctx.createGain(); g.gain.value = 0; src.connect(f); f.connect(g); g.connect(A.out); src.start();
         return { src: src, f: f, g: g };
       };
-      this.amb = { wind: loop('lowpass', 420, 0.6), water: loop('bandpass', 900, 0.5), rapids: loop('highpass', 1400, 0.4), crowd: loop('bandpass', 520, 1.6), rain: loop('highpass', 2600, 0.3), loonAt: now + 20000, bellAt: now + 30000, whistleAt: now + 45000, gullAt: now + 6000, laughAt: now + 8000 };
+      this.amb = { hearth: loop('lowpass', 260, 0.9), wind: loop('lowpass', 420, 0.6), water: loop('bandpass', 900, 0.5), rapids: loop('highpass', 1400, 0.4), crowd: loop('bandpass', 520, 1.6), rain: loop('highpass', 2600, 0.3), loonAt: now + 20000, bellAt: now + 30000, whistleAt: now + 45000, gullAt: now + 6000, laughAt: now + 8000 };
       // a little echo for things far off
       var d = ctx.createDelay(1.5), fb = ctx.createGain(), wet = ctx.createGain(); d.delayTime.value = 0.42; fb.gain.value = 0.35; wet.gain.value = 0.5;
       d.connect(fb); fb.connect(d); d.connect(wet); wet.connect(A.out); this.amb.echo = d;
@@ -23048,11 +23055,23 @@
     // gulls by the sea; rain hissing.
     var cy = 0; for (var ci = 0; ci < RIVER.length; ci += 6) { var cq = RIVER[ci]; if (canyonDepth(cq.x, cq.z) > 0.5) { var cdd = Math.hypot(cq.x - L.x, cq.z - L.z); if (cdd < 30) cy = Math.max(cy, 1 - cdd / 30); } }
     if (E_SITES.legs) { var dmd = Math.hypot(E_SITES.legs.x - L.x, E_SITES.legs.z - L.z); if (dmd < 20) cy = Math.max(cy, 1 - dmd / 20); }
+    // the waterfall across the lake roars as you walk up to it (frozen quiet in deep winter)
+    var fdd = Math.hypot(FALL.x - L.x, FALL.z - L.z); if (fdd < 32) cy = Math.max(cy, (1 - fdd / 32) * (this.season === 'winter' ? 0.35 : 1.1));
     B.rapids.g.gain.setTargetAtTime(inDen ? 0 : 0.05 * cy, t, 0.8);
     var high = Math.max(0, Math.min(1, ((L.y || 0) - 4) / 10));
+    // exposed places: the airport up on its escarpment, and the slopes of Mount Sima
+    var apd = Math.hypot(AIRPORT.x - L.x, AIRPORT.z - L.z), smd = SNOW && SNOW.c ? Math.hypot(SNOW.c.x - L.x, SNOW.c.z - L.z) - (SNOW.R || 0) : 99;
+    high = Math.max(high, apd < 30 ? 0.7 * (1 - apd / 30) : 0, smd < 12 ? 0.9 * (1 - Math.max(0, smd) / 12) : 0);
     B.wind.g.gain.setTargetAtTime(inDen ? 0 : (0.018 + 0.03 * Math.min(1.6, g)) * (1 + high * 2.5), t, 0.8);
     var pubD = Math.hypot(PUB.x - L.x, PUB.z - L.z), busy = this.pubNight() || (!this.dark && !this.mouseNight());
     B.crowd.g.gain.setTargetAtTime(inDen ? 0 : (busy ? (this.pubNight() ? 0.03 : 0.012) : 0) * (1 - smooth(4, 18, pubD)), t, 1.0);
+    // Indoors by a fire (the den, Jo's cottage, the pub, any room with a hearth): a low rumble
+    // and the odd pop; in the pub, glasses clinking now and then.
+    var room = this.player && this.player.inRoom ? this.st.room : null, byFire = !!(this.player && this.player.inDen) || !!(room && room.hearth);
+    B.hearth.g.gain.setTargetAtTime(byFire ? 0.035 : 0, t, 0.6);
+    if (byFire && now > (B.crackAt || 0)) { B.crackAt = now + 300 + Math.random() * 1700; this.sfx('crackle', 0.7 + Math.random() * 0.6); }
+    var inPubNow = room && room.kind === 'pub';
+    if ((inPubNow || (pubD < 9 && busy)) && now > (B.clinkAt || 0)) { B.clinkAt = now + (inPubNow ? 1800 : 4500) + Math.random() * 5000; this.sfx('clink', inPubNow ? 1 : 0.35); }
     B.rain.g.gain.setTargetAtTime(inDen ? 0 : this.weatherNow === 'rain' ? 0.03 : this.weatherNow === 'storm' ? 0.06 : 0, t, 1.5);
     if (now > B.gullAt) { B.gullAt = now + 7000 + Math.random() * 14000; if (coastSd(L.x, L.z) > -28 && !this.dark) this.sfx('gull'); }
     if (now > B.laughAt) { B.laughAt = now + 5000 + Math.random() * 9000; if (pubD < 14 && this.pubNight()) this.sfx('laugh'); }
