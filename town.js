@@ -16294,6 +16294,67 @@
     'if anyone asks, I was never here and I’ve never seen that wheel of cheese',
     'I sang to the carrots in the garden so they’d grow faster. they’ve all left'
   ];
+  // The mice have been listening to a philosophy podcast in the Slow Pour's back room.
+  var PONDER = [
+    'if I replace every whisker one at a time, am I still me? Bramble says no and has started calling me “Brian”',
+    'trolley problem, but the trolley is full of cheese and the five mice on the track are lactose intolerant. I’ve been up all night',
+    'Old Tom says there’s no free will. then he spent forty minutes choosing a biscuit. checkmate, Tom',
+    'is a hot dog a sandwich? the council voted. there was a fistfight. Mabel won’t say who started it',
+    'I read Hume. you can’t get an “ought” from an “is.” so I can’t get a “you ought to share that muffin” from “there is a muffin.” very convenient for me',
+    'Camus said one must imagine Sisyphus happy. I imagine he had great glutes. rolling that rock uphill every day? that’s a leg day',
+    ['the barbell is Sisyphus’s rock and you are Sisyphus', 'except you put it down and go have a coffee. Sisyphus never got a coffee. you’re winning'],
+    'Clementine asked me if I’d plug into a machine that gives me a perfect life. I said does it have crumbs. she said simulated crumbs. I need to think about it',
+    'what if we’re all just characters in some raccoon’s computer game? *stares at you for a very long time*',
+    'Fennimore says beauty is objective. then he showed me his painting of a turnip. I have doubts',
+    'they say you can’t step in the same river twice. I can’t even step in it once. it’s minus thirty',
+    'Wilfred’s doing a psychology study. he gives mice a cookie and then watches them feel guilty. the results won’t replicate. nothing replicates',
+    'disgust is a moral emotion, the podcast says. which explains how I feel about Rupert’s soup',
+    'moral luck: two mice both forget to close the barn door. only one lets the goose out. is one of them worse? the goose thinks so',
+    ['Nietzsche says what doesn’t kill you makes you stronger', 'Mr. Pemberton has taken this much too literally'],
+    'Kant says never lie. so I told Hazel her hat looks like a mushroom. now Kant and I are both banned from her house',
+    'if a mouse eats a cheese in the woods and nobody sees it, were there calories? I say no. science says yes. science is rude',
+    'Descartes said “I think, therefore I am.” I think, therefore I’m peckish',
+    'I can’t prove other mice have minds. I’ve looked behind Bartholomew’s eyes. it’s just horseshoes back there',
+    'Primrose has been a utilitarian since Tuesday. she ate everyone’s jam “for the greatest good.” the greatest good was her',
+    'Bramble asked whether a scarecrow can be morally responsible. it’s been staring at the crows for years. it KNOWS',
+    'the ship of Theseus, but it’s your muscles. every cell replaced in a few years. so technically your PRs were set by a stranger. congratulate him for me',
+    'we did the marshmallow test on Old Tom. he ate the marshmallow, the plate and the researcher’s pencil',
+    'I’ve been reading Dostoevsky. I feel like I’ve committed a crime. I haven’t. I just feel like it',
+    'the podcast said the self is an illusion. I told my landlord. he said the rent isn’t',
+    ['is it virtuous to lift if you only do it to look good?', 'Aristotle would say do it till it’s a habit, then it’s just who you are. so: yes. flex away'],
+    'stoics say you can only control your reaction. I reacted to the sleet by lying face down in the hay. very stoic',
+    'Madame Zelda says the future is fixed. I asked her for next week’s lottery numbers. suddenly it’s “a spiritual matter”',
+    'Hazel thinks we live in the best of all possible worlds. she’s never stepped on a Lego',
+    'if the Chinese Room can speak Chinese without understanding it, then I can do Bulgarian split squats without understanding why. and I do',
+    'I tried to be a moral realist but the moral facts kept hiding under the stove',
+    'Mrs. Whiskers says she’s a compatibilist. she’s free to knit, and also determined to knit. the scarf grows either way',
+    'we argued about whether animals have rights at the town meeting. then we remembered we’re all animals and it got awkward',
+    ['would you rather be a happy pig or a sad Socrates?', 'I’m a mildly content mouse. I feel like nobody ever asks about the middle options'],
+    'the experience machine sounds nice but I’d miss the real thing. the real thing being Clementine’s cinnamon buns. are those real? oh no',
+    'Rupert says everyone is secretly selfish, even when they help. then he helped me carry my turnips. I watched him VERY closely',
+    'do you think the moose has an inner life? it stood by the lake all morning. either deep thoughts or no thoughts. I respect both',
+    'I asked the podcast wizards to settle whether a mitten is a glove. they said “it depends.” cowards',
+    'the problem of evil: why would a good universe make the wind come from four directions at once',
+    'if your workout log is a story, are you the author or the character? because the character really doesn’t like burpees',
+    'Plato thought there’s a perfect Form of every chair. Mr. Pemberton says there’s a perfect Form of the squat and he’s seen it. it was you. he cried',
+    'we tried a social contract. Bartholomew signed it with a hammer. the contract is now three contracts',
+    'evolutionary psychology says I like sweets because my ancestors were starving. I like sweets because they’re sweets, Wilfred',
+    'Locke said you are your memories. I can’t remember where I put my acorns. so who am I, really. a squirrel? am I a squirrel'
+  ];
+  // Things about your training, but with a philosophy seminar attached.
+  Town.prototype.ponderData = function () {
+    var s = this.st, B = s.best || {}, L = [];
+    if (B.squat) L.push('you squat ' + B.squat + ' lb. but is it really YOU, or your quads, which were made by your genes, which you didn’t choose? anyway, great squat', 'if a ' + B.squat + ' lb squat happens and nobody films it, did it count? the podcast says yes. the gym bros say no');
+    if (B.bench) L.push('is a ' + B.bench + ' lb bench an achievement or just very lucky parents? the moral luck people would have opinions. I think it’s ace', 'Nietzsche would’ve loved your ' + B.bench + ' lb bench. he’d have written something deeply unsettling about it');
+    if (B.deadlift) L.push('a ' + B.deadlift + ' lb deadlift is just you, the earth and gravity arguing. and you keep winning the argument');
+    if (s.sessions) L.push(s.sessions + ' sessions in, Aristotle would say it’s not what you do, it’s who you’ve become. you’ve become someone with very sore lats');
+    var books = (s.library && s.library.books || []).filter(function (b) { return !b.projected; });
+    if (books.some(function (b) { return /fountainhead/i.test(b.title); })) L.push('after The Fountainhead I tried to be an uncompromising individualist. lasted till lunch. lunch was a group thing', 'Rand says selfishness is a virtue. Primrose says she’s been virtuous with my jam for years');
+    if (books.some(function (b) { return /fifteen dogs/i.test(b.title); })) L.push('Fifteen Dogs made me wonder: if the gods gave mice language, would we be happier? we HAVE language. we mostly use it to complain about the weather');
+    if (s.bible && s.bible.chapters) L.push('you read Ecclesiastes? “vanity of vanities.” Mr. Pemberton read it in a mirror. he missed the point');
+    return L.length ? pickOne(L) : null;
+  };
+
   // Things about you, said sideways.
   Town.prototype.sillyDataLine = function (m) {
     var s = this.st, t = this.today, L = [], B = s.best || {}, self = this;
@@ -16326,12 +16387,15 @@
     return L.length ? pickOne(L) : null;
   };
   Town.prototype.absurdLine = function (m) {
-    var memo = this.absurdSeen || (this.absurdSeen = []), pool = ABSURD.filter(function (x) { return memo.indexOf(x) < 0; });
-    if (!pool.length) { memo.length = 0; pool = ABSURD; }
-    var line = pickOne(pool); memo.push(line); if (memo.length > 40) memo.shift();
+    // About two lines in five are the philosophy podcast talking.
+    var src = Math.random() < 0.4 ? PONDER : ABSURD;
+    var memo = this.absurdSeen || (this.absurdSeen = []), pool = src.filter(function (x) { return memo.indexOf(x) < 0; });
+    if (!pool.length) { memo.length = 0; pool = src; }
+    var line = pickOne(pool); memo.push(line); if (memo.length > 60) memo.shift();
     // Don't have a mouse gossip about themselves in the third person.
-    if (m && m.name && line.indexOf(m.name) >= 0) line = line.replace(m.name, pickOne(MOUSE_NAMES.filter(function (n) { return n !== m.name; })));
-    return line;
+    var other = m && m.name ? pickOne(MOUSE_NAMES.filter(function (n) { return n !== m.name; })) : null;
+    function fix(x) { return other && x.indexOf(m.name) >= 0 ? x.replace(m.name, other) : x; }
+    return Array.isArray(line) ? line.map(fix) : fix(line);
   };
 
   Town.prototype.mouseRemark = function (m) {
@@ -16340,6 +16404,8 @@
     if (ms && ms.lines && Math.random() < 0.12) return pickOne(ms.lines);
     // Half the time: pure nonsense. The other half is about you, mostly sideways.
     if (Math.random() < 0.5) return this.absurdLine(m);
+    var pd = Math.random() < 0.12 ? this.ponderData() : null;
+    if (pd) return pd;
     var sd = Math.random() < 0.45 ? this.sillyDataLine(m) : null;
     if (sd) return sd;
     if (!t || !s.byDay) return this.absurdLine(m);
