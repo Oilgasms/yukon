@@ -7259,10 +7259,13 @@
     if (wh >= 2.6) for (var k = 0; k < 8; k++) {
       var sd = k < 4 ? -1 : 1, z = -2.2 + (k % 4) * 1.45;
       P(this.geo.box, this.mat('plaster', 0), 0.08, 1.6, 0.6, sd * 2.19, 1.75, z);
-      P(this.geo.box, k < books ? this.mat('glass', k) : this.mat('stoneDark'), 0.07, 1.35, 0.42, sd * 2.22, 1.75, z);
+      // stained glass for each finished book; the rest plain panes that glow warm once the lamps are lit
+      P(this.geo.box, k < books ? this.mat('glass', k) : this.mat('window'), 0.07, 1.35, 0.42, sd * 2.22, 1.75, z);
+      P(this.geo.box, this.mat('whitewood'), 0.2, 0.06, 0.55, sd * 2.25, 1.05, z); // sill
     }
     var ridge = 0.2 + wh;
     P(this.geo.gable, this.mat('shingle'), 2.75, 2.4, 4.6, 0, ridge, 0);
+    this.cozyChurch(P, ridge, C);
     if (C >= 180) {
       // a little bell in the front gable, and a canopy with lanterns over the door
       P(this.geo.cone, this.mat('gold'), 0.28, 0.4, 0.28, 0, ridge + 0.9, 3.42);
@@ -7285,6 +7288,47 @@
       P(this.geo.cyl6, this.mat('trunk'), 0.15, 1.2, 0.15, -2.9, 0.6, -3.4);
       P(this.geo.blob, this.mat('leaf', 0), 0.9, 0.8, 0.9, -2.9, 1.7, -3.4);
     }
+  };
+  // The brick church made homely: a chimney with the stove going, a wreath on the door, a stone
+  // path between two lanterns, a bench, planters, firewood stacked by the side wall, and snow
+  // on the roof in winter.
+  Town.prototype.cozyChurch = function (P, ridge, C) {
+    var self = this, M = function (n, i) { return self.mat(n, i); };
+    // chimney at the back, poking through the roof, with a smoke point for stepSmoke
+    var chim = P(this.geo.box, M('brick', 2), 0.5, 1.5, 0.5, 1.15, ridge + 1.05, -2.3);
+    P(this.geo.box, M('stone', 2), 0.62, 0.12, 0.62, 1.15, ridge + 1.84, -2.3);
+    var sp = new T.Object3D(); sp.position.set(1.15, ridge + 2.0, -2.3); chim.parent.add(sp); this.st.bible.chim = sp;
+    // wreath and bow on the door
+    var wr = P(this.geo.torus, M('pine', 1), 0.26, 0.26, 0.5, 0, 1.38, 3.6); wr.scale.z = 0.12;
+    [-1, 1].forEach(function (sd) { P(self.geo.box, M('flag', 0), 0.1, 0.07, 0.03, sd * 0.06, 1.16, 3.62).rotation.z = sd * 0.5; });
+    // planters either side of the step, a bench under the front windows
+    [-1, 1].forEach(function (sd) {
+      P(self.geo.box, M('wood'), 0.4, 0.3, 0.4, sd * 1.15, 0.35, 3.85);
+      P(self.geo.blob, M('leaf', 1), 0.32, 0.3, 0.32, sd * 1.15, 0.62, 3.85);
+    });
+    P(this.geo.box, M('wood'), 0.9, 0.07, 0.3, -1.55, 0.48, 3.75); P(this.geo.box, M('wood'), 0.9, 0.35, 0.05, -1.55, 0.7, 3.58);
+    [-1.9, -1.2].forEach(function (x) { P(self.geo.box, M('wood'), 0.06, 0.4, 0.26, x, 0.25, 3.75); });
+    // a stone path out the front, lanterns on posts either side
+    for (var i = 0; i < 5; i++) P(this.geo.cyl, M('stone', i % 3), 0.32 + (i % 2) * 0.05, 0.05, 0.28, (i % 2 ? 0.08 : -0.08), 0.04, 4.6 + i * 0.6);
+    [-1, 1].forEach(function (sd) {
+      P(self.geo.cyl6, M('stoneDark'), 0.05, 1.3, 0.05, sd * 0.85, 0.65, 5.4);
+      P(self.geo.box, M('lantern'), 0.2, 0.26, 0.2, sd * 0.85, 1.42, 5.4);
+      P(self.geo.cone4, M('stoneDark'), 0.18, 0.14, 0.18, sd * 0.85, 1.62, 5.4).rotation.y = Math.PI / 4;
+    });
+    // firewood stacked against the side wall, under a little lean-to
+    for (var r = 0; r < 3; r++) for (var l = 0; l < 6 - r; l++) { var lg = P(this.geo.cyl6, M('logwood', (r + l) % 2), 0.12, 1.1, 0.12, 2.45 + r * 0.0, 0.32 + r * 0.22, -2.0 + l * 0.25 + r * 0.12); lg.rotation.x = Math.PI / 2; lg.rotation.z = Math.PI / 2; }
+    P(this.geo.box, M('wood'), 0.75, 0.05, 1.8, 2.5, 1.25, -1.4).rotation.z = -0.35;
+    [-2.25, -0.55].forEach(function (z) { P(self.geo.box, M('wood'), 0.06, 1.05, 0.06, 2.8, 0.6, z); });
+    // a round window up in the front gable, and a lamp over the door
+    var rw = P(this.geo.cyl, M('whitewood'), 0.42, 0.05, 0.42, 0, ridge + 0.65, 3.5); rw.rotation.x = Math.PI / 2;
+    var rg = P(this.geo.cyl, M('window'), 0.34, 0.05, 0.34, 0, ridge + 0.65, 3.53); rg.rotation.x = Math.PI / 2;
+    P(this.geo.box, M('whitewood'), 0.03, 0.66, 0.03, 0, ridge + 0.65, 3.56); P(this.geo.box, M('whitewood'), 0.66, 0.03, 0.03, 0, ridge + 0.65, 3.56);
+    P(this.geo.box, M('stoneDark'), 0.05, 0.05, 0.25, 0, 2.15, 3.62); P(this.geo.box, M('lantern'), 0.16, 0.2, 0.16, 0, 2.0, 3.75);
+    // snow on the roof in winter (the slopes of the gable: 2.34 out, 1.8 up)
+    [-1, 1].forEach(function (sd) {
+      var sn = P(self.geo.box, M('snow'), 3.0, 0.08, 7.0, sd * 1.15, ridge + 0.95, 0); sn.rotation.z = -sd * 0.656;
+      sn.visible = self.season === 'winter'; (self.roofSnows = self.roofSnows || []).push(sn);
+    });
   };
   // A climbing vine up a wall: a wandering stem with leaves either side and the odd flower.
   // (x, z) is a point on the wall's face, (nx, nz) the way the wall faces.
@@ -11356,6 +11400,7 @@
     var out = [], s = this.st, v;
     for (var k in s.friends) { var f = s.friends[k]; if (f.roof) { f.roof.updateMatrixWorld(true); v = new T.Vector3(0.4, 0.85, -0.3); f.roof.localToWorld(v); out.push(v); } }
     [s.nordic.chim, s.mtb.chim].forEach(function (c) { if (c) { c.updateMatrixWorld(true); out.push(c.getWorldPosition(new T.Vector3())); } });
+    if (s.bible && s.bible.chim && s.bible.chim.parent) out.push(s.bible.chim.getWorldPosition(new T.Vector3()), s.bible.chim.getWorldPosition(new T.Vector3()));
     if (s.pub) { s.pub.updateMatrixWorld(true); v = new T.Vector3(-1.0, 3.85, -0.4); s.pub.localToWorld(v); out.push(v); }
     if (s.snow.lodge) { s.snow.lodge.roof.updateMatrixWorld(true); v = new T.Vector3(0.6, 1.0, -0.3); s.snow.lodge.roof.localToWorld(v); out.push(v); }
     // The towns' chimneys smoke too (a few in each, so the main town still gets its share).
