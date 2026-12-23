@@ -389,7 +389,7 @@ async function aurora() {
 // link (run setupMixtape in it). It becomes the record corner in the Slow Pour.
 async function mixtape() {
   // (read-only: it gives out the songs and nothing else, so it can live here rather than in a secret)
-  const url = process.env.MIXTAPE_URL || 'https://script.google.com/macros/s/AKfycbyQeDOx5ceRrazG746y_A_HOjKcEiNU_hT7XoVrWC0sVB8nHxkKo3oguCQZboW8WLTGDw/exec?mix=0f0814ff2b7d48e0936c753a16555fde';
+  const url = process.env.MIXTAPE_URL || 'https://script.google.com/macros/s/AKfycbyQeDOx5ceRrazG746y_A_HOjKcEiNU_hT7XoVrWC0sVB8nHxkKo3oguCQZboW8WLTGDw/exec?mix=241ecf2026b34469b03a78dbc5f2b578';
   const res = await fetch(url, { redirect: 'follow' });
   if (!res.ok) throw new Error('relay ' + res.status);
   const body = await res.text();
