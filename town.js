@@ -9306,8 +9306,23 @@
     D.light = t === 'chapel' ? { hemi: '#c99a68', ground: '#2a1c10', i: 0.85 } : t === 'brick' ? { hemi: '#e0cdb4', ground: '#3a2e26', i: 0.95 } : { hemi: '#cdb8a0', ground: '#2c241e', i: 0.9 };
   };
   // The record corner, right of the bar: a cabinet with a turntable going round, a crate of
-  // records on the floor, and the last few albums you've had on (from Spotify) face-out on a shelf.
-  function musicNow() { var M = window.MUSIC; return M && M.recent && M.recent.length ? M : null; }
+  // records on the floor, and the top songs of your week (the phone's mixtape) face-out on a shelf.
+  // window.MUSIC is the phone's mixtape: weeks (newest first) of the top 10 songs, some with little covers.
+  // Shaped here into what the corner uses: recent (most played first), the week it's from, and its sleeves.
+  var musicSeen = null, musicView = null;
+  function musicNow() {
+    var M = window.MUSIC;
+    if (M !== musicSeen) {
+      musicSeen = M; musicView = null;
+      if (M && M.weeks && M.weeks.length) {
+        var full = M.weeks.filter(function (w) { return !w.soFar && w.tracks.length; })[0], cur = M.weeks.filter(function (w) { return w.soFar && w.tracks.length; })[0];
+        var wk = full || cur;
+        if (wk) musicView = { at: M.at, week: wk, soFar: cur && cur !== wk ? cur : null,
+          recent: wk.tracks.map(function (t) { return { track: t.title, artist: t.artist, album: t.title, plays: t.plays, cover: t.cover, at: t.last ? new Date(t.last).toISOString() : M.at }; }) };
+      } else if (M && M.recent && M.recent.length) musicView = M;
+    }
+    return musicView;
+  }
   function albumsOf(M) { var seen = {}, out = []; (M ? M.recent : []).forEach(function (r) { var k = r.album + '|' + r.artist; if (!seen[k]) { seen[k] = 1; out.push(r); } }); return out; }
   function sleeveTex(r, i) {
     return cachedSign(['slv', r ? r.album : 'blank' + i, r ? r.artist : ''].join('|'), function () {
@@ -9319,7 +9334,13 @@
       var shape = (h >>> 8) % 3; if (shape === 0) { x.beginPath(); x.arc(64, 54, 30, 0, Math.PI * 2); x.fill(); } else if (shape === 1) { for (var k = 0; k < 5; k++) x.fillRect(0, 14 + k * 18, 128, 8); } else { x.beginPath(); x.moveTo(20, 96); x.lineTo(64, 18); x.lineTo(108, 96); x.fill(); }
       if (r) { x.fillStyle = 'rgba(250,244,230,0.92)'; x.fillRect(0, 96, 128, 32); x.fillStyle = '#231a12'; x.font = '600 12px Georgia, serif'; x.textAlign = 'center';
         var t = r.album.length > 20 ? r.album.slice(0, 19) + '\u2026' : r.album; x.fillText(t, 64, 110); x.font = 'italic 10px Georgia, serif'; x.fillText(r.artist.length > 22 ? r.artist.slice(0, 21) + '\u2026' : r.artist, 64, 123); }
-      var tx = new T.CanvasTexture(cv); tx.anisotropy = 2; return tx;
+      var tx = new T.CanvasTexture(cv); tx.anisotropy = 2;
+      if (r && r.cover) {                                      // the real cover, from the phone, once it loads
+        var im = new Image();
+        im.onload = function () { x.drawImage(im, 0, 0, 128, 96); tx.needsUpdate = true; };
+        im.src = 'data:image/jpeg;base64,' + r.cover;
+      }
+      return tx;
     });
   }
   Town.prototype.pubRecords = function (D, T0) {
@@ -10042,7 +10063,7 @@
     if (this.weather) this.weather.visible = false;
     var cx = cam.position.x - c.target.x, cz = cam.position.z - c.target.z;
     D.walls.forEach(function (w) { w.g.visible = w.nx * cx + w.nz * cz < 0; });
-    if (D.platter && window.MUSIC && window.MUSIC.recent && window.MUSIC.recent.length) D.platter.rotation.y = -now / 1000 * 3.5; // 33 1/3
+    if (D.platter && musicNow()) D.platter.rotation.y = -now / 1000 * 3.5; // 33 1/3
     D.flames.forEach(function (f) {
       if (f.fire) { f.fire.scale.y = f.h * (1 + Math.sin(now / 70 + f.ph) * 0.25 + Math.sin(now / 29 + f.ph) * 0.1); f.fire.rotation.z = Math.sin(now / 110 + f.ph) * 0.15; return; }
       var k = 1 + Math.sin(now / 90 + f.ph) * 0.12 + Math.sin(now / 37 + f.ph * 2) * 0.08; f.f.scale.y = 0.06 * k; f.f.rotation.z = Math.sin(now / 160 + f.ph) * 0.12;
@@ -10080,7 +10101,13 @@
     if (k === 'door') return { title: 'The door', lines: ['Back out into town.'] };
     if (k === 'records' && D.kind === 'pub') {
       var MU = musicNow();
-      if (!MU) return { title: 'The record player', lines: ['A turntable and a crate of records, waiting for your music.', 'Connect Spotify in the nightly update and what you\u2019ve been listening to turns up here.'] };
+      if (!MU) return { title: 'The record player', lines: ['A turntable and a crate of records, waiting for your music.', 'Once your phone\u2019s mixtape reaches the nightly update, your week\u2019s songs turn up here.'] };
+      if (MU.week) {
+        var wk = MU.week, wd = new Date(wk.from + 'T12:00:00'), fmt = function (d) { return d.toLocaleDateString('en-CA', { month: 'short', day: 'numeric' }); };
+        var top3 = MU.recent.slice(0, 10).map(function (r, i) { return (i + 1) + '. ' + r.track + ' \u2014 ' + r.artist + (r.plays > 1 ? ' (' + r.plays + ')' : ''); });
+        return { title: wk.soFar ? 'The mixtape so far' : 'This week\u2019s mixtape', lines: ['Side A, week of ' + fmt(wd) + (wk.plays ? ' \u00b7 ' + plural(wk.plays, 'play') : '') + '.'].concat(top3,
+          MU.soFar && MU.soFar.tracks[0] ? ['On it this week so far: ' + MU.soFar.tracks[0].title + ' \u2014 ' + MU.soFar.tracks[0].artist + '.'] : []) };
+      }
       var al = albumsOf(MU), now = MU.recent[0], tops = (MU.top || []).slice(0, 5).map(function (a) { return a.name; });
       var ago = Math.round((Date.now() - Date.parse(now.at)) / 3600000);
       return { title: 'On the turntable', lines: ['\u266a ' + now.track + ' \u2014 ' + now.artist + ' (' + (ago < 1 ? 'just now' : ago < 48 ? ago + ' h ago' : Math.round(ago / 24) + ' days ago') + ')',

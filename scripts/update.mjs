@@ -384,31 +384,22 @@ async function aurora() {
   return `${blocks.length} blocks, max Kp ${Math.max(...blocks.map((b) => b[1]))}`;
 }
 
-// Spotify: what's been on lately, for the record corner in the Slow Pour. Like Strava: an app's
-// client ID and secret (SPOTIFY_CLIENT_ID, SPOTIFY_CLIENT_SECRET), and the first run swaps a one-time
-// SPOTIFY_CODE (from signing in at the authorize link, redirecting to SPOTIFY_REDIRECT) for a
-// refresh token, kept encrypted in state/spotify-token from then on.
-const SPOTIFY_TOKEN = new URL('../state/spotify-token', import.meta.url);
-async function spotify() {
-  const { SPOTIFY_CLIENT_ID: id, SPOTIFY_CLIENT_SECRET: secret, SPOTIFY_CODE: code } = process.env;
-  const redirect = process.env.SPOTIFY_REDIRECT || 'http://127.0.0.1:8888/callback';
-  if (!id || !secret) return 'skipped (add SPOTIFY_CLIENT_ID and SPOTIFY_CLIENT_SECRET to connect)';
-  const refresh = process.env.SPOTIFY_REFRESH_TOKEN || await readToken(secret, SPOTIFY_TOKEN);
-  if (!refresh && !code) return 'skipped (add the SPOTIFY_CODE secret to connect)';
-  const grant = refresh ? { grant_type: 'refresh_token', refresh_token: refresh } : { grant_type: 'authorization_code', code: code.replace(/^.*[?&]code=([^&]+).*$/, '$1'), redirect_uri: redirect };
-  const tok = await fetch('https://accounts.spotify.com/api/token', {
-    method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded', authorization: 'Basic ' + Buffer.from(id + ':' + secret).toString('base64') },
-    body: new URLSearchParams(grant),
-  }).then((r) => r.json());
-  if (!tok.access_token) throw new Error((refresh ? 'token refresh' : 'connecting with SPOTIFY_CODE (codes expire fast: sign in again, update the secret, rerun)') + ' refused: ' + JSON.stringify(tok).slice(0, 200));
-  if (tok.refresh_token && tok.refresh_token !== refresh) await saveToken(secret, tok.refresh_token, SPOTIFY_TOKEN);
-  const get = (u) => fetch('https://api.spotify.com/v1/' + u, { headers: { authorization: 'Bearer ' + tok.access_token } }).then((r) => { if (!r.ok) throw new Error(u + ': ' + r.status); return r.json(); });
-  const rp = await get('me/player/recently-played?limit=50');
-  const recent = (rp.items || []).map((i) => ({ track: i.track.name, artist: i.track.artists.map((a) => a.name).join(', '), album: i.track.album.name, at: i.played_at }));
-  let top = [];
-  try { top = ((await get('me/top/artists?time_range=short_term&limit=8')).items || []).map((a) => ({ name: a.name, genres: (a.genres || []).slice(0, 2) })); } catch {}
-  await writeFile(new URL('music.js', DATA), 'window.MUSIC = ' + JSON.stringify({ at: new Date().toISOString(), recent, top }) + ';\n');
-  return `${recent.length} recent plays, ${top.length} top artists`;
+// The mixtape: the phone launcher (growup-blocker) counts every song you play and sends the week's
+// top 10, with little covers, to your relay script once a day. MIXTAPE_URL is that script's read-only
+// link (run setupMixtape in it). It becomes the record corner in the Slow Pour.
+async function mixtape() {
+  const url = process.env.MIXTAPE_URL;
+  if (!url) return 'skipped (add the MIXTAPE_URL secret: run setupMixtape in your relay script)';
+  const j = await fetch(url, { redirect: 'follow' }).then((r) => { if (!r.ok) throw new Error('relay ' + r.status); return r.json(); });
+  if (j.error) throw new Error(j.error);
+  const weeks = (j.weeks || []).filter((w) => w && w.from && Array.isArray(w.tracks)).slice(0, 5).map((w, i) => ({
+    from: w.from, soFar: !!w.soFar, plays: w.plays || 0,
+    tracks: w.tracks.slice(0, 10).map((t) => ({ title: String(t.title || ''), artist: String(t.artist || ''), plays: t.plays || 0, last: t.last || 0,
+      ...(i < 2 && typeof t.cover === 'string' && /^[A-Za-z0-9+/=]+$/.test(t.cover) && t.cover.length < 12000 ? { cover: t.cover } : {}) })),
+  }));
+  if (!weeks.length) return 'nothing yet (open the launcher once the relay link is set)';
+  await writeFile(new URL('music.js', DATA), 'window.MUSIC = ' + JSON.stringify({ at: new Date(j.at || Date.now()).toISOString(), source: 'mixtape', weeks }) + ';\n');
+  return weeks.map((w) => `${w.from}${w.soFar ? ' (so far)' : ''}: ${w.tracks.length} songs`).join(', ');
 }
 
 // Weather: what it's doing in Whitehorse right now, saved for when the page itself can't ask.
@@ -496,7 +487,7 @@ async function bibleTicks() {
 
 await step('Google Sheets', sheets);
 await step('Strava', strava);
-await step('Spotify', spotify);
+await step('Mixtape', mixtape);
 await step('Letterboxd', letterboxd);
 await step('Book lines', bookLines);
 await step('Covers', covers);
