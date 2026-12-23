@@ -388,9 +388,13 @@ async function aurora() {
 // top 10, with little covers, to your relay script once a day. MIXTAPE_URL is that script's read-only
 // link (run setupMixtape in it). It becomes the record corner in the Slow Pour.
 async function mixtape() {
-  const url = process.env.MIXTAPE_URL;
-  if (!url) return 'skipped (add the MIXTAPE_URL secret: run setupMixtape in your relay script)';
-  const j = await fetch(url, { redirect: 'follow' }).then((r) => { if (!r.ok) throw new Error('relay ' + r.status); return r.json(); });
+  // (read-only: it gives out the songs and nothing else, so it can live here rather than in a secret)
+  const url = process.env.MIXTAPE_URL || 'https://script.google.com/macros/s/AKfycbyQeDOx5ceRrazG746y_A_HOjKcEiNU_hT7XoVrWC0sVB8nHxkKo3oguCQZboW8WLTGDw/exec?mix=0f0814ff2b7d48e0936c753a16555fde';
+  const res = await fetch(url, { redirect: 'follow' });
+  if (!res.ok) throw new Error('relay ' + res.status);
+  const body = await res.text();
+  let j;
+  try { j = JSON.parse(body); } catch { throw new Error(/isn.t valid/.test(body) ? 'the relay is running old code (Deploy > Manage deployments > edit > New version)' : 'the relay sent a page, not the mixtape'); }
   if (j.error) throw new Error(j.error);
   const weeks = (j.weeks || []).filter((w) => w && w.from && Array.isArray(w.tracks)).slice(0, 5).map((w, i) => ({
     from: w.from, soFar: !!w.soFar, plays: w.plays || 0,
