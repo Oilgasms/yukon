@@ -46,5 +46,7 @@ window.COVERS = {
  "book:fifteen dogs": "data/covers/62780ef042895bc7.jpg",
  "film:children of men|2006": "data/covers/32685f2529958547.jpg",
  "film:tokyo godfathers|2003": "data/covers/453073611936f8c8.jpg",
- "film:a charlie brown christmas|1965": "data/covers/2a56f8e4a1e31398.jpg"
+ "film:a charlie brown christmas|1965": "data/covers/2a56f8e4a1e31398.jpg",
+ "film:love actually|2003": "data/covers/28149f854683db92.jpg",
+ "film:it's a wonderful life|1946": "data/covers/cd8949237f269e09.jpg"
 };
