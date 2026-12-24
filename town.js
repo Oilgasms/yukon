@@ -10104,9 +10104,9 @@
       if (!MU) return { title: 'The record player', lines: ['A turntable and a crate of records, waiting for your music.', 'Once your phone\u2019s mixtape reaches the nightly update, your week\u2019s songs turn up here.'] };
       if (MU.week) {
         var wk = MU.week, wd = new Date(wk.from + 'T12:00:00'), fmt = function (d) { return d.toLocaleDateString('en-CA', { month: 'short', day: 'numeric' }); };
-        var top3 = MU.recent.slice(0, 10).map(function (r, i) { return (i + 1) + '. ' + r.track + ' \u2014 ' + r.artist + (r.plays > 1 ? ' (' + r.plays + ')' : ''); });
-        return { title: wk.soFar ? 'The mixtape so far' : 'This week\u2019s mixtape', lines: ['Side A, week of ' + fmt(wd) + (wk.plays ? ' \u00b7 ' + plural(wk.plays, 'play') : '') + '.'].concat(top3,
-          MU.soFar && MU.soFar.tracks[0] ? ['On it this week so far: ' + MU.soFar.tracks[0].title + ' \u2014 ' + MU.soFar.tracks[0].artist + '.'] : []) };
+        var top3 = MU.recent.slice(0, 3).map(function (r, i) { return (i + 1) + '. ' + r.track + ' \u2014 ' + r.artist; });
+        return { title: wk.soFar ? 'The mixtape so far' : 'This week\u2019s mixtape', lines: ['Week of ' + fmt(wd) + (wk.plays ? ' \u00b7 ' + plural(wk.plays, 'play') : '') + '.'].concat(top3,
+          ['Press E to put a song on and read the whole tape.']) };
       }
       var al = albumsOf(MU), now = MU.recent[0], tops = (MU.top || []).slice(0, 5).map(function (a) { return a.name; });
       var ago = Math.round((Date.now() - Date.parse(now.at)) / 3600000);
@@ -10159,6 +10159,15 @@
     if (D.kind === 'cafe') { var MM = s.mtb; if (k === 'counter') { this.getCoffee(); if (D.barkeep) this.say(pickOne(['coming right up', 'here you go, speedy', 'that\u2019ll be one acorn']), D.barkeep.g, 0.75, 1.8); return; } if (k === 'map') { this.say(MM.rides + ' rides \u00b7 ' + Math.round(MM.km) + ' km on the trails', pl.g, 1.1, 2.6); return; } if (k === 'bikes') { this.say(pickOne(['ooh, that one\u2019s fast', 'one day I\u2019ll own them all', 'look at the tyres on that']), pl.g, 1.0, 2); return; } if (k === 'stand') { this.say('*tightens a bolt* good as new', pl.g, 1.0, 2); this.sfx('clang'); return; } if (k === 'stove') { this.say(pickOne(['ahh, toasty', '*warms paws*']), pl.g, 1.0, 1.6); return; } }
     if (D.kind === 'library' && k === 'justread' && this.onInteract) { this.onInteract('library'); return; }
     if (D.kind === 'cinema') { if (k === 'screen') { var nf2 = this.showFilm(D); if (nf2) this.say(nf2.title + (nf2.year ? ' (' + nf2.year + ')' : ''), pl.g, 1.1, 2.6); this.sfx('wood'); return; } if (k === 'posters' && this.onInteract) { this.onInteract('cinema'); return; } if (k === 'popcorn') { this.say(pickOne(['*munch munch*', 'extra butter please', 'pop pop pop!']), pl.g, 1.0, 1.8); return; } }
+    if (D.kind === 'pub' && k === 'records') {
+      var MX = musicNow();
+      if (!MX) { this.say('no records yet. the phone hasn\u2019t sent a mixtape', pl.g, 1.0, 2.4); return; }
+      var song = MX.recent[(D.recI = ((D.recI == null ? -1 : D.recI) + 1) % MX.recent.length)];
+      this.sfx('wood');
+      this.say('\u266a ' + song.track + ' \u2014 ' + song.artist, pl.g, 1.1, 3.2);
+      if (this.onInteract) this.onInteract('mixtape');
+      return;
+    }
     if (k === 'guest') { var gq = (D.guests || [])[+(this.near || '').split(':')[2]]; if (gq) this.guestTalk(gq); return; }
     var spot = D.spots.filter(function (q) { return q.k === k; })[0];
     if (spot && spot.seat) {

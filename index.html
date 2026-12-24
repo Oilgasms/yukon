@@ -611,6 +611,11 @@ body:has(.folio:not([hidden])) .stick, body:has(.folio:not([hidden])) .act { dis
 .secret-card .eyebrow { color: var(--rubric); }
 .secret-card h2 { font-weight: 400; font-size: 25px; }
 .secret-card { border-color: var(--edge); box-shadow: inset 0 0 0 3px var(--card), inset 0 0 0 4px var(--gold), 0 8px 18px rgba(30, 15, 5, 0.32); }
+.shelf.mix .books { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px; }
+.shelf.mix .book { grid-template-columns: 48px 1fr; gap: 10px; padding: 6px; align-items: center; }
+.shelf.mix .book .cover, .shelf.mix .book .spine { width: 48px; height: 48px !important; object-fit: cover; }
+.shelf .mix-h { grid-column: 1 / -1; margin: 14px 0 2px; font-variant: small-caps; letter-spacing: 0.06em; color: var(--accent, #8a2e1e); border-bottom: 1px dashed rgba(90,60,30,0.35); padding-bottom: 3px; }
+.shelf .mix-h:first-child { margin-top: 0; }
 </style>
 
 <canvas id="scene" aria-label="Your town, built from your workouts. Walk around as the raccoon with WASD or the arrow keys (Shift runs, E looks, M for the map), or drag to look around and scroll or pinch to zoom."></canvas>
@@ -835,7 +840,7 @@ try { fetch('https://services.swpc.noaa.gov/products/noaa-planetary-k-index-fore
 }).catch(function () {}); } catch (e) {}</script>
 <script src="site.js"></script>
 <script>// The game's code, tagged with the build so a browser never runs a stale copy after an update.
-var BUILD = 'v248';
+var BUILD = 'v249';
 document.write('<script src="parser.js?v=' + BUILD + '"><\/script><script src="town.js?v=' + BUILD + '"><\/script>');</script>
 <script>
 (function () {
@@ -1082,6 +1087,7 @@ document.write('<script src="parser.js?v=' + BUILD + '"><\/script><script src="t
   town.onInteract = function (key) {
     if (key === 'library' && town.st.library.books.length) return openShelf();
     if (key === 'cinema') return openCinema();
+    if (key === 'mixtape') return openMixtape();
     if (key === 'fox') return town.hearts();
     if (key === 'railway' && town.toot) { town.toot(); return; }
     if (key === 'pub' && town.getBeer) { town.getBeer(); return; }
@@ -2343,7 +2349,7 @@ document.write('<script src="parser.js?v=' + BUILD + '"><\/script><script src="t
     txt.append(big, p1); el.append(pile, txt); el.hidden = !books.length;
   }
   function openShelf() {
-    closeFolios('shelf');
+    closeFolios('shelf'); $('shelf').classList.remove('mix');
     $('shelf-title').textContent = 'The Yukon Library';
     var books = (town.st.library.books || []).filter(function (b) { return !b.projected; }).slice().reverse();
     stackHeight(books);
@@ -2373,8 +2379,34 @@ document.write('<script src="parser.js?v=' + BUILD + '"><\/script><script src="t
   }
   $('shelf-open').addEventListener('click', openShelf);
   // The cinema's film list, newest first.
-  function openCinema() {
+  // The mixtape from the phone, as a cassette insert: last week's top 10, then this week so far.
+  function openMixtape() {
+    var M = window.MUSIC;
+    if (!M || !M.weeks || !M.weeks.length) return;
     closeFolios('shelf');
+    var all = M.weeks.filter(function (w) { return w.tracks && w.tracks.length; }), cur = all.filter(function (w) { return w.soFar; })[0], done = all.filter(function (w) { return !w.soFar; });
+    var weeks = done.slice(0, 1).concat(cur ? [cur] : [], done.slice(1, 3)), fmt = function (d) { return new Date(d + 'T12:00:00').toLocaleDateString('en-CA', { month: 'short', day: 'numeric' }); };
+    $('shelf-title').textContent = 'The Mixtape'; $('shelf-stack').hidden = true;
+    $('shelf-sub').textContent = 'Your most played songs, week by week, from the phone. Sent ' + new Date(M.at).toLocaleDateString('en-CA', { weekday: 'short', month: 'short', day: 'numeric' }) + '.';
+    var el = $('shelf-books'); el.innerHTML = '';
+    weeks.forEach(function (w, wi) {
+      var h = document.createElement('div'); h.className = 'mix-h';
+      h.textContent = (w.soFar ? 'This week so far' : w === done[0] ? 'Last week\u2019s tape' : 'Older tape') + ' \u00b7 week of ' + fmt(w.from) + (w.plays ? ' \u00b7 ' + w.plays + ' plays' : '');
+      el.append(h);
+      w.tracks.forEach(function (t, i) {
+        var card = document.createElement('div'); card.className = 'book';
+        var spine = document.createElement('div'); spine.className = 'spine'; spine.style.background = SPINES[(i + wi) % SPINES.length]; spine.style.height = '56px'; spine.textContent = '\u266a';
+        if (t.cover) { var img = document.createElement('img'); img.className = 'cover'; img.alt = ''; img.src = 'data:image/jpeg;base64,' + t.cover; spine = img; }
+        var body = document.createElement('div'), tt = document.createElement('div'), m = document.createElement('div');
+        tt.className = 'bt'; tt.textContent = (i + 1) + '. ' + t.title;
+        m.className = 'bm'; m.textContent = t.artist + (t.plays ? ' \u00b7 ' + t.plays + ' play' + (t.plays === 1 ? '' : 's') : '');
+        body.append(tt, m); card.append(spine, body); el.append(card);
+      });
+    });
+    $('shelf').classList.add('mix'); $('shelf').hidden = false; $('shelf').scrollTop = 0; tip.hidden = true;
+  }
+  function openCinema() {
+    closeFolios('shelf'); $('shelf').classList.remove('mix');
     var films = (town.st.cinema.films || []).filter(function (f) { return !f.projected; }).slice().reverse(), rated = films.filter(function (f) { return f.stars != null; });
     $('shelf-title').textContent = 'The Yukon Picture House'; $('shelf-stack').hidden = true;
     var re = films.filter(function (f) { return f.rewatch; }).length;
