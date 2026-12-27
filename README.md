@@ -12,6 +12,7 @@ republishes the site on GitHub Pages. The **Run workflow** button on the Actions
 | Bible sheet | `data/bible.xlsx` | Same |
 | Whitehorse Book Tracker | `data/books.xlsx` | Same |
 | Strava | `data/strava.json` | Repository secrets `STRAVA_CLIENT_ID`, `STRAVA_CLIENT_SECRET`, and `STRAVA_CODE` for the first run (the token is then kept, encrypted, in `state/`) |
+| Phone runs | merged into `data/strava.json` (copy in `data/phone-runs.json`) | Runs recorded in OpenTracks, sent by the launcher to the relay; read with the mixtape link plus `&runs=1`. Same start as a Strava activity counts once. |
 | Letterboxd (`oilgasms`) | `data/films.js` | Nothing: the public feed. New films are added; old ones are kept. |
 
 If one source fails, the others still update and the town keeps the last good copy.

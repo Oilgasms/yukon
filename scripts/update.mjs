@@ -384,12 +384,52 @@ async function aurora() {
   return `${blocks.length} blocks, max Kp ${Math.max(...blocks.map((b) => b[1]))}`;
 }
 
+const MIX_URL = process.env.MIXTAPE_URL || 'https://script.google.com/macros/s/AKfycbyQeDOx5ceRrazG746y_A_HOjKcEiNU_hT7XoVrWC0sVB8nHxkKo3oguCQZboW8WLTGDw/exec?mix=241ecf2026b34469b03a78dbc5f2b578';
+
+// Runs recorded on the phone (OpenTracks): the launcher sends each one to the relay in Strava's shape
+// (summary and an 18-height elevation profile, no map), and they're read here with the mixtape's link
+// plus &runs=1. They're merged into strava.json so the town counts them like Strava activities; a run
+// that also reached Strava (a start within 10 minutes) counts once. A saved copy covers a night the
+// relay doesn't answer.
+async function phoneRuns() {
+  const cache = new URL('phone-runs.json', DATA);
+  let runs, note = '';
+  try {
+    const res = await fetch(MIX_URL + '&runs=1', { redirect: 'follow' });
+    if (!res.ok) throw new Error('relay ' + res.status);
+    let j;
+    try { j = JSON.parse(await res.text()); } catch { throw new Error('the relay sent a page, not runs'); }
+    if (j.error) throw new Error(j.error);
+    if (!Array.isArray(j.runs)) throw new Error('the relay is running old code (Deploy > Manage deployments > edit > New version)');
+    runs = j.runs.filter((r) => /^phone-\d+$/.test(String(r.id)) && /^\d{4}-\d{2}-\d{2}T/.test(String(r.start_date_local)));
+    await writeFile(cache, JSON.stringify(runs));
+  } catch (e) {
+    note = ` (relay: ${e.message}; used the saved copy)`;
+    try { runs = JSON.parse(await readFile(cache, 'utf8')); } catch { runs = []; }
+  }
+  let acts = [];
+  try { acts = JSON.parse(await readFile(new URL('strava.json', DATA), 'utf8')); } catch {}
+  acts = acts.filter((a) => !String(a.id).startsWith('phone-'));
+  const at = (s) => Date.parse(String(s).slice(0, 19) + 'Z');
+  const starts = acts.map((a) => at(a.start_date_local));
+  let added = 0;
+  for (const r of runs) {
+    const s = at(r.start_date_local);
+    if (!s || starts.some((x) => Math.abs(x - s) < 10 * 60e3)) continue;
+    acts.push(r); added++;
+  }
+  acts.sort((a, b) => (a.start_date_local < b.start_date_local ? -1 : 1));
+  if (!runs.length && !note) return 'none yet (record one in OpenTracks with the launcher\'s Strava page set up)';
+  await writeFile(new URL('strava.json', DATA), JSON.stringify(acts));
+  return `${added} of ${runs.length} phone runs added${runs.length - added ? ` (${runs.length - added} already on Strava)` : ''}${note}`;
+}
+
 // The mixtape: the phone launcher (growup-blocker) counts every song you play and sends the week's
 // top 10, with little covers, to your relay script once a day. MIXTAPE_URL is that script's read-only
 // link (run setupMixtape in it). It becomes the record corner in the Slow Pour.
 async function mixtape() {
   // (read-only: it gives out the songs and nothing else, so it can live here rather than in a secret)
-  const url = process.env.MIXTAPE_URL || 'https://script.google.com/macros/s/AKfycbyQeDOx5ceRrazG746y_A_HOjKcEiNU_hT7XoVrWC0sVB8nHxkKo3oguCQZboW8WLTGDw/exec?mix=241ecf2026b34469b03a78dbc5f2b578';
+  const url = MIX_URL;
   const res = await fetch(url, { redirect: 'follow' });
   if (!res.ok) throw new Error('relay ' + res.status);
   const body = await res.text();
@@ -491,6 +531,7 @@ async function bibleTicks() {
 
 await step('Google Sheets', sheets);
 await step('Strava', strava);
+await step('Phone runs', phoneRuns);
 await step('Mixtape', mixtape);
 await step('Letterboxd', letterboxd);
 await step('Book lines', bookLines);
