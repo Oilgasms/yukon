@@ -49,5 +49,6 @@ window.COVERS = {
  "film:a charlie brown christmas|1965": "data/covers/2a56f8e4a1e31398.jpg",
  "film:love actually|2003": "data/covers/28149f854683db92.jpg",
  "film:it's a wonderful life|1946": "data/covers/cd8949237f269e09.jpg",
- "film:the lord of the rings: the fellowship of the ring|2001": "data/covers/56facfcd866b13fd.jpg"
+ "film:the lord of the rings: the fellowship of the ring|2001": "data/covers/56facfcd866b13fd.jpg",
+ "film:the lord of the rings: the two towers|2002": "data/covers/055feacb2bd510c1.jpg"
 };
