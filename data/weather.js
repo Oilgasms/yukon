@@ -1,1 +1,1 @@
-window.WX_SAVED = {"at":"2026-12-31T07:55:52.840Z","code":3,"temp":-9.7,"wind":9.3};
+window.WX_SAVED = {"at":"2026-12-31T20:31:01.775Z","code":2,"temp":-10.1,"wind":10};
