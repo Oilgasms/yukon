@@ -103,8 +103,8 @@ flowchart LR
 | **Launcher** (`launcher/src/...`, ~130 Java files) | growup-blocker | phone | The home screen and nearly every app |
 | **Computer page** (`launcher/assets/texts/index.html`) | growup-blocker | phone serves it, laptop shows it | Texts, notes, lists, LOG, DIARY... on a big screen |
 | **relay.gs** | growup-blocker → my Google account | Apps Script | Computer page from anywhere; sheet reads and writes; mixtape and runs mailbox |
-| **Workout web app** (`workout/apps-script/standalone.gs`) | → Google | Apps Script | Today's workout page + TODAY blurb |
-| **Bible reading** (`bible/apps-script/reading.gs`) | → Google | Apps Script add-on | Today's M'Cheyne page + blurb |
+| **Workout** (`google/Workout.gs`) | → Google | Apps Script | Today's workout page + TODAY blurb |
+| **Bible** (`google/Bible.gs`) | → Google | Apps Script | Today's M'Cheyne page + blurb |
 | **books.gs** | → Google | Apps Script | Adds finished books to the Book Tracker |
 | **Morning Paper** (`paper/`) | → Google (and a GitHub workflow) | Apps Script / Python | One daily email; headlines on TODAY |
 | **Grow Up blocker** (`src/com/growup/`) | growup-blocker | phone | Kicks me out of Reels / Facebook |
@@ -264,17 +264,17 @@ sequenceDiagram
 
 ---
 
-## 7. The Apps Scripts
+## 7. The Apps Script (one project)
 
-All of them are deployed as **web apps** from my own account ("Execute as: Me", "Anyone"), with a secret token in the URL. The links live **only on the phone** (APPS → setup), never in the repos.
+Since Jan 2027 it's **one** Apps Script project: the M'Cheyne one attached to the BIBLE TRACKER sheet, with the files from growup-blocker's `google/` folder (`Main.gs` routes each request by its token). It's deployed once as a **web app** ("Execute as: Me", "Anyone"); every link is that one URL plus its own secret token. `showLinks` logs and emails them all. The links live **only on the phone** (APPS → setup), never in the repos. People who get the M'Cheyne email are rows on the sheet's **Readers** tab.
 
-| Script | Setup function | Link pasted into | Ops |
+| File | Setup function | Link pasted into | Ops |
 |---|---|---|---|
-| `relay.gs` | `setupRelay` (link), `setupLog` (sheet access), `setupMixtape` (read-only link) | phone: texts on computer → relay link; the mixtape link → yukon secret `MIXTAPE_URL` | relay calls; `v=sheet` ops **books, book, day, week, save**; mixtape in; runs in |
-| `standalone.gs` (workout) | `setupWorkoutListen` | phone setup → Workout | today's page; `&v=brief` |
-| `reading.gs` (Bible add-on) | in the M'Cheyne project | phone setup → Bible reading (`&v=read`) | `&v=read`, `&v=brief` |
-| `books.gs` | `setupBooks` | phone setup → Book tracker | add a row; list rows |
-| `paper/Code.gs` | `setup` | phone setup → News brief | sends the daily email; the web app shows it |
+| `Relay.gs` | `setupRelay` (link), `setupLog` (sheet access), `setupMixtape` (read-only link) | phone: texts on computer → relay link; the mixtape link → yukon secret `MIXTAPE_URL` | relay calls; `v=sheet` ops **books, book, day, week, save**; mixtape in; runs in |
+| `Workout.gs` | `setupWorkoutListen` | phone setup → Workout | today's page; `&v=brief` |
+| `Bible.gs` (M'Cheyne emails + pages) | `setupListen`, `setupDailyTrigger` | phone setup → Bible reading (`&v=read`) | `&v=read`, `&v=brief` |
+| `Books.gs` | `setupBooks` | phone setup → Book tracker | add a row; list rows |
+| `Paper.gs` | `setup` | phone setup → News brief | sends the daily email; the web app shows it |
 
 > [!note] After changing any script
 > Paste the new code → **Deploy → Manage deployments → ✏️ → Version: New version → Deploy**. The link stays the same.
