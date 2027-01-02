@@ -1,15 +1,15 @@
 {
-  "ran": "2027-01-01T20:50:58.640Z",
+  "ran": "2027-01-02T07:41:52.179Z",
   "Google Sheets": "workouts.xlsx, bible.xlsx, books.xlsx",
-  "Strava": "73 activities, 0 new elevation profiles",
-  "Phone runs": "0 of 2 phone runs added (2 already on Strava)",
+  "Strava": "74 activities, 1 new elevation profiles",
+  "Phone runs": "0 of 3 phone runs added (3 already on Strava)",
   "Mixtape": "2026-12-27 (so far): 10 songs, 2026-12-20: 10 songs, 2026-12-13: 10 songs",
   "Letterboxd": "66 films (0 new)",
   "Book lines": "13 books (none new)",
   "Covers": "51 saved (0 new)",
-  "Weather": "-8.6°C, code 3",
-  "Commute weather": "401 days (20 refreshed)",
-  "Bible ticks": "176 ticked (0 new, dated 2027-01-01)",
-  "Aurora": "81 blocks, max Kp 4.67",
+  "Weather": "-11°C, code 45",
+  "Commute weather": "401 days (21 refreshed)",
+  "Bible ticks": "178 ticked (2 new, dated 2027-01-01)",
+  "Aurora": "81 blocks, max Kp 4.33",
   "Cronometer": "5 days (to 2026-11-13)"
 }
